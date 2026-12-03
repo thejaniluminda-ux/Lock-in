@@ -1379,6 +1379,12 @@ function unitUnlocks(k){return CLASSES.filter(u=>unitNeeds(u.k).includes(k)).map
 /* round 3: one source for Needs/Unlocks on Library cards AND the map: extras count as their main unit */
 function unitNeedsMain(k){return [...new Set(unitNeeds(k).map(x=>/x$/.test(x)&&UNIT_BY[x.slice(0,-1)]?x.slice(0,-1):x))].filter(x=>x!==k&&UNIT_BY[x]&&!/x$/.test(x))}
 function unitUnlocksMain(k){return CLASSES.filter(u=>!/x$/.test(u.k)&&unitNeedsMain(u.k).includes(k)).map(u=>u.k)}
+/* plan v18 (3 Dec 2026, his call): difficulty tiers. Hardness = exam share x tier factor (Hardest 4, Hard 3, Medium 2, Easier 1).
+   Extras take their main unit's tier. Hard and Hardest units get a same-day consolidation, a 45-day recall and 1.5x practice picks */
+const TIER={mech:'Hardest',wave:'Hardest',equil:'Hardest',org:'Hardest',cur:'Hardest',calc:'Hardest',therm:'Hard',kin:'Hard',echem:'Hard',mag:'Hard',estat:'Hard',
+  light:'Medium',elec:'Medium',bond:'Medium',ener:'Medium',gas:'Medium',pblock:'Medium',dblock:'Medium',
+  matter:'Easier',mprop:'Easier',grav:'Easier',meas:'Easier',period:'Easier',sblock:'Easier',ind:'Easier',atom:'Easier',isom:'Easier',guna:'Easier',redox:'Easier'};
+const mainK=k=>{k=String(k||'');return UNIT_BY[k]&&UNIT_BY[k].at?k.slice(0,-1):k}/* extras (calcx...) count as their unit; redox is a unit */,isXU=k=>!!(UNIT_BY[k]&&UNIT_BY[k].at),tierOf=k=>TIER[mainK(k)]||'Easier',isHardU=k=>!!k&&/^Hard/.test(tierOf(k)),TIER_F={Hardest:4,Hard:3,Medium:2,Easier:1};
 
 /* ---------- Combined Maths revision blueprint (Vikum Harshana, 2027) ---------- */
 const BP=[
@@ -1425,6 +1431,20 @@ function buildPlan(hist){
       for(const p of ((W.chem||{}).p2y2026||[]))T[p[3]]=(T[p[3]]||0)+p[2]/20;
       const U=(W.phy||{}).units||{};for(const k in U)T[k]=(U[k].pct+9)/2}catch(e){}return T})();
   const tg=u=>TGT[u]!=null?TGT[u]:/x$/.test(u)?.3*(TGT[u.slice(0,-1)]||0):1;
+  /* plan v18 hardness: SH = share of the subject's exam marks (Physics: WEIGHTS.phy pct; Chemistry: Paper I MCQs + Paper II marks, TGT),
+     HS = share x tier factor, HP = the unit's own HS or the highest HS of anything that needs it (a foundation is as urgent as the hard
+     unit it unlocks). FJ = foundations (w 28+) that are real prerequisites of a Hard/Hardest unit: only these jump the subject turn. */
+  const HP={},FJ=new Set();{const P=((window.WEIGHTS||{}).phy||{}).units||{},sh={},sum={phy:0,chem:0};
+    for(const u of CLASSES){if(isXU(u.k))continue;const v=u.subj==='phy'?(P[u.k]?P[u.k].pct:2):Math.max(TGT[u.k]||0,.3);sh[u.k]=v;sum[u.subj]+=v}
+    for(const k in sh)HP[k]=sh[k]/sum[UNIT_BY[k].subj]*100*TIER_F[tierOf(k)];
+    const mains=k=>unitNeeds(k).map(mainK).filter(x=>x!==k&&HP[x]!=null);
+    for(let it=0;it<20;it++)for(const k in HP)for(const d of mains(k))if(HP[d]<HP[k])HP[d]=HP[k]+.01;
+    for(const u of CLASSES)if(isXU(u.k))HP[u.k]=HP[mainK(u.k)]||1;
+    const anc=new Set(),walk=k=>{for(const d of mains(k))if(!anc.has(d)){anc.add(d);walk(d)}};for(const k in TIER)if(isHardU(k)&&UNIT_BY[k])walk(k);
+    for(const u of CLASSES)if((u.w||0)>=28&&anc.has(u.k))FJ.add(u.k)}
+  /* CP = classes in the longest chain that waits on this unit (period -> p block -> d block -> extras -> Industrial = 28): the weekly lighter class goes to the longest chain first, so the easy tail still ends on time */
+  const CP={};{const len=k=>unitLen(UNIT_BY[k]),dep=k=>CLASSES.filter(u=>unitNeeds(u.k).includes(k)).map(u=>u.k),cp=(k,s)=>{if(CP[k]!=null)return CP[k];if(s.has(k))return 0;s.add(k);const v=len(k)+Math.max(0,...dep(k).map(x=>cp(x,s)));s.delete(k);return CP[k]=v};for(const u of CLASSES)cp(u.k,new Set())}
+  const WKL={},WKH={},RUN={};/* v18: light (Medium/Easier) and hard classes taken per week: at least one lighter class a week */
   const gH={},WKP={},PHYCAP=18,SATC=true;let CURW=0,CURK='';/* plan v13: Physics classes capped at 18 h a week; SATC = Saturday class until January */
   const mAdd=t=>{const i=mDone.findIndex(x=>x.en===t.en);if(i>=0)mDone.splice(i,1);mDone.push(t)};/* classes taken so far, finished units, Maths topics covered */
   const lastSubj={A:'chem',B:'phy'};/* alternate Physics and Chemistry inside each track */
@@ -1442,9 +1462,11 @@ function buildPlan(hist){
   for(const it of PRE){SEQ.push(it);compl[it.iid]={k:'',e:0};[3,7,21].forEach(n=>recallQ.push({it,n,due:kOf(addD(START,n))}))}
   const finishIt=it=>{if(--left[it.unit]===0){const u=UNIT_BY[it.unit];finished[it.unit]=null;if(!/x$/.test(u.k))fin[u.subj].push(u.k);if(!u.day&&!/x$/.test(u.k)&&!u.self)papers.push({subj:u.subj,title:`${u.si}: ඒකක පසුගිය ප්‍රශ්න`,sub:`${u.en}: unit past-paper questions, then log your score`,tag:u.tag,rec:'',unit:u.k,refs:[it.iid]})}};
   const complete=(it,e)=>{taken.add(it.iid);compl[it.iid]={k:CK,e};SEQ.push(it);finishIt(it);consPend.push(it);
-    [3,7,21].forEach(n=>recallQ.push({it,n,due:kOf(addD(new Date(CK+'T00:00'),n))}))};
+    [3,7,21,...(isHardU(it.unit)&&!isXU(it.unit)?[45]:[])].forEach(n=>recallQ.push({it,n,due:kOf(addD(new Date(CK+'T00:00'),n))}))};
   function take(names,cap,allowDay,split){
     const tr=names[0].slice(-1),pref=lastSubj[tr]==='phy'?'chem':'phy';
+    /* v18: a unit that would stall on a class it needs from another unit (Thermal waits for mech:7) does not start before that class */
+    const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_BY[u])&&Object.values(N).some(x=>!taken.has(x))?1:0};
     const order=[...names].sort((a,b)=>(a.startsWith(pref)?0:1)-(b.startsWith(pref)?0:1));
     let best=null;const cands=[];
     for(const n of order){
@@ -1456,12 +1478,22 @@ function buildPlan(hist){
          3. otherwise start the biggest, most exam-heavy unit whose foundations are done */
       const ch=chain[n];
       /* Current Electricity and Thermal take turns on the 3 h track, so both big units run alongside Mechanics */
-      const alt=ch&&PAIR[ch],pick=fits.find(([it])=>it.x)||(alt&&fits.find(([it])=>it.unit===alt))||fits.find(([it])=>it.unit===ch)||fits.slice().sort((a,b)=>b[0].w-a[0].w||a[1]-b[1])[0];
-      cands.push({n,i:pick[1],it:pick[0]})}
+      /* v18: no Current Electricity / Thermal turn-taking (hard units run in compact runs); a new unit = the highest hardness HP */
+      const hpS=(a,b)=>stall(a[0].unit)-stall(b[0].unit)||(HP[b[0].unit]||0)-(HP[a[0].unit]||0)||a[1]-b[1],pick=fits.find(([it])=>it.x)||fits.find(([it])=>it.unit===ch)||fits.slice().sort(hpS)[0];
+      const lt=fits.filter(([it])=>!it.x&&!isHardU(it.unit)).sort((a,b)=>(left[b[0].unit]<unitLen(UNIT_BY[b[0].unit]))-(left[a[0].unit]<unitLen(UNIT_BY[a[0].unit]))||CP[b[0].unit]-CP[a[0].unit]||hpS(a,b))[0];/* a lighter unit already started goes on first */
+      cands.push({n,i:pick[1],it:pick[0],lt:lt&&{n,i:lt[1],it:lt[0],lw:true}})}
     /* foundations (w 28+) jump the Physics/Chemistry turn-taking so the big units they unlock can start early */
-    best=cands.filter(c=>c.it.w>=28).sort((a,b)=>b.it.w-a.it.w)[0]||cands[0]||null;
+    /* v18: only foundations of a Hard/Hardest unit jump the turn. After 2 hard classes in a week with no lighter one, the next class is a Medium/Easier class (one already started first, then the one
+       with the longest chain waiting on it, CP), never in place of a Hardest 5 h class; it does not take over the track: the hard unit carries on next time */
+    /* the turn (measured best of 6 rules, 3 Dec): hardness bands by HP (50+ = top band: Mechanics, Waves, Organic, Equilibrium and
+       their foundations; 25+ = Thermal, Current, Magnetism; then the rest). A higher band takes the slot; in the same band Physics and
+       Chemistry take turns (so both keep their finish dates). Never more than 2 turns in a row for one subject on a track. */
+    const hk=c=>{const h=HP[c.it.unit]||0;return h>=50?3:h>=25?2:1};
+    const turn=cands.slice().sort((a,b)=>{const rb=b.it.subj===lastSubj[tr]&&RUN[tr]>=2,ra=a.it.subj===lastSubj[tr]&&RUN[tr]>=2;return ra-rb||hk(b)-hk(a)||(a.it.subj===pref?-1:1)})[0];
+    const lw=!WKL[CURW]&&(WKH[CURW]||0)>=2&&!(turn&&tr==='A'&&TIER[turn.it.unit]==='Hardest')?cands.map(c=>c.lt).filter(Boolean).sort((a,b)=>CP[b.it.unit]-CP[a.it.unit]||(HP[b.it.unit]||0)-(HP[a.it.unit]||0))[0]:null;
+    best=cands.filter(c=>FJ.has(c.it.unit)).sort((a,b)=>(HP[b.it.unit]||0)-(HP[a.it.unit]||0))[0]||lw||turn||null;
     if(!best)return null;
-    Q[best.n].splice(best.i,1);const it=best.it;last[it.subj]=it;lastSubj[tr]=it.subj;if(!it.x)chain[best.n]=it.unit;
+    Q[best.n].splice(best.i,1);const it=best.it;last[it.subj]=it;RUN[tr]=lastSubj[tr]===it.subj?(RUN[tr]||1)+1:1;lastSubj[tr]=it.subj;if(!it.x&&!best.lw)chain[best.n]=it.unit;if(isHardU(it.unit))WKH[CURW]=(WKH[CURW]||0)+1;else WKL[CURW]=(WKL[CURW]||0)+1;
     today.push(it);done[it.subj].push(it);
     return it;
   }
@@ -1481,6 +1513,17 @@ function buildPlan(hist){
   {const L=MCU.map(m=>({si:m[0],en:m[1],tag:m[2],rec:REC[m[3]],from:m[3]==='mSep'?'September':'October'}));
     const seen={};for(const ds of (()=>{const o=[];for(let x=new Date(2026,10,1);x<START;x=addD(x,1))if(x.getDay()===2||x.getDay()===5)o.push(kOf(x));return o})()){const t=liveTopic(new Date(ds+'T00:00'));if(!t)continue;seen[t[1]]=(seen[t[1]]||0)+1;
       const dec=ds.slice(5,7)==='12';L.push({si:t[0]+(seen[t[1]]>1?' '+seen[t[1]]:''),en:t[1]+(seen[t[1]]>1?' (class '+seen[t[1]]+')':''),tag:'Live '+ds.slice(8)+(dec?' Dec':' Nov'),rec:dec?'':REC.mNov,from:dec?'December':'November'})}
+    /* v18 (his call): hardest catch-up recordings first, never before their base topic. Hardness = exam marks (blueprint) x tier
+       (Hardest 4: Coplanar forces, Series, Relative velocity, Vectors, Complex numbers; Hard 3: Quadratics, Polynomials, Permutations,
+       Motion graphs, Matrices; Medium 2: the rest; Easier 1: Modulus, Induction). A base topic is as urgent as what needs it. */
+    {const base=m=>m.en.replace(/ \(class \d+\)$/,''),MK={'Modulus functions':25,'Momentum and impulse':25,'Binomial expansion':25,'Projectiles':25,'Mathematical induction':25,'Velocity-time graphs':60,'Motion graphs':60,'Quadratic equations':90,'Relative velocity':90,'Polynomials':60,'Work, energy and power':50,'Equilibrium of forces':25,'Friction':25,'Permutations and combinations':60,'Series':90,'Vectors':85,'Coplanar forces':90,'Matrices':60,'Complex numbers':115},
+      TF={'Coplanar forces':4,'Series':4,'Relative velocity':4,'Vectors':4,'Complex numbers':4,'Quadratic equations':3,'Polynomials':3,'Permutations and combinations':3,'Velocity-time graphs':3,'Motion graphs':3,'Matrices':3,'Modulus functions':1,'Mathematical induction':1},
+      NEED={'Coplanar forces':['Equilibrium of forces','Vectors'],'Series':['Mathematical induction'],'Polynomials':['Quadratic equations'],'Relative velocity':['Velocity-time graphs','Motion graphs'],'Friction':['Equilibrium of forces']},
+      I=L.map((m,i)=>({m,i,b:base(m),s:(MK[base(m)]||25)*(TF[base(m)]||2)}));
+      const deps=x=>I.filter(y=>y!==x&&((NEED[x.b]||[]).includes(y.b)||(y.b===x.b&&y.i<x.i)));
+      for(let r=0;r<20;r++)for(const x of I)for(const y of deps(x))if(y.s<x.s)y.s=x.s+.01;
+      const out=[],left=I.slice();while(left.length){const av=left.filter(x=>deps(x).every(y=>out.includes(y))).sort((a,c)=>c.s-a.s||a.i-c.i);const x=av[0]||left[0];out.push(x);left.splice(left.indexOf(x),1)}
+      L.splice(0,L.length,...out.map(x=>x.m))}
     L.forEach((m,i)=>mcu.push({iid:'mcu:'+(i+1),unit:'',deps:[],subj:'maths',h:5,title:`ගණිත පසු පන්තිය: ${m.si}`,sub:`Combined Maths catch-up recording: ${m.en} (${m.from} live class you missed)`,tag:'Maths catch-up',rec:m.rec,topic:{si:m.si,en:m.en,rec:m.rec}}))}
   let ADD=null;
   let MPEND=null;/* a Maths catch-up recording whose Part 2 is still to come */
@@ -1518,7 +1561,8 @@ function buildPlan(hist){
       const mk=order[off||0],me=U.find(u=>u.key===mk),lx=me.last;
       const ds=sj==='maths'?[lx]:me.items.slice(-2);pc[sj]++;
       const mainT=sj==='maths'?lx.topic.si:ds.map(x=>x.title).join(' + '),mainE=sj==='maths'?lx.topic.en:`${UNIT_BY[mk].en}, class ${ds.map(x=>+x.iid.split(':')[1]).join(' and ')}`;
-      const per=u=>u.subj==='maths'?(PU[u.key]||0):(gH[u.key]||0)/Math.max(tg(u.key),.05)/60+(PU[u.key]||0);
+      /* v18: Hard/Hardest units count as 2x hungrier for the partner pick. Measured: hard units get 67% of partner picks (v17: 46%), 120 picks vs 85, about 1.5x */
+      const per=u=>u.subj==='maths'?(PU[u.key]||0):((gH[u.key]||0)/Math.max(tg(u.key),.05)/60+(PU[u.key]||0))/(isHardU(u.key)?2:1);
       const others=U.filter(u=>u.key!==mk&&!(u.subj!=='maths'&&UNIT_BY[u.key]&&/x$/.test(u.key))).sort((a,b)=>((a.subj===sj)-(b.subj===sj))||per(a)-per(b));
       const p=others[0];
       if(!p)return{subj:sj,title:`ප්‍රශ්න: ${mainT}`,sub:`${mainE}: topic questions (your latest learned class)`,tag:sj==='maths'?'':(UNIT_BY[mk].tag||''),rec:lx.rec||'',unit:sj==='maths'?'':mk,refs:ds.map(x=>x.iid)};
@@ -1530,6 +1574,10 @@ function buildPlan(hist){
     const put=(s,e,c)=>c.free?L(s,e,'Free time'):add(s,e,c.subj,c.kind||'study',c);
     /* v17: an evening filler over 2.5 h becomes two blocks (two different practice topics, a second subject when possible) */
     const putEve=(s,e,sj)=>{if(e-s>150){const m=s+Math.round((e-s)/2/15)*15;put(s,m,pick(sj));const o=['phy','chem','maths'].filter(x=>x!==sj);put(m,e,pick(o[rot++%2]))}else put(s,e,pick(sj))};
+    /* v18: same-day consolidation for Hard/Hardest classes learned today: 45 min per class (at most mx classes) in the evening, before
+       recall and practice. The 1-day review next morning stays; together about 1.5 h per hard class */
+    const consX=(t,mx)=>{const hc=SEQ.filter(x=>x.unit&&isHardU(x.unit)&&!isXU(x.unit)&&compl[x.iid]&&compl[x.iid].k===k).slice(-(mx||2));if(!hc.length)return 0;const len=45*hc.length,a=hc[0];
+      add(t,t+len,a.subj,'study',{title:`ඒකාබද්ධ කිරීම (අදම): ${hc.map(x=>x.title).join(' + ')}`,sub:'Same-day consolidation (hard unit): notes closed, work today’s examples again from a blank page, then check. Tomorrow morning is the 1-day review.',tag:'Consolidate',unit:a.unit,rec:a.rec||'',cons:true,refs:hc.map(x=>x.iid)});return len};
     /* fe: latest end for a filler block (a real class may run past it, e.g. a 3 h recording to 17:15) */
     let slotEnd=0;
     const slotClass=(s,cap,names,allowDay,fe)=>{
@@ -1539,7 +1587,8 @@ function buildPlan(hist){
       if(PEND){const P=PEND;PEND=null;const m=Math.round(P.rem*60);add(t,t+m,P.it.subj,'class',Object.assign({},P.it,{title:P.it.title+' · Part 2',sub:P.it.sub+' (part 2)'}),{part:2,iid:P.it.iid+'b',deps:[P.it.iid+'a'],full:P.it.h});today.push(P.it);complete(P.it,t+m);t+=m;c-=P.rem;got=P.it}
       if(buffer&&t===s){if(cap>=5&&mcu.length&&!MPEND){mcuPut(s,5);slotEnd=s+300;return null}
         const sj=['phy','chem'][rot++%2];add(s,fill,sj,'study',s<860?{title:'Buffer: catch up anything skipped',sub:'Buffer week. First anything skipped or owed, then the oldest unticked block.',tag:'Buffer week',refs:['buffer']}:{title:'Buffer: redo your weakest learned unit',sub:'Buffer week. The weakest unit on the Report radar: questions from a blank page, then check.',tag:'Buffer week',refs:['buffer']});slotEnd=fill;return null}
-      if(!buffer&&c>=1.5){const it=take(t===s?names:[...names,'phyB','chemB'],c,allowDay&&t===s);
+      if(!buffer&&c>=1.5){
+        const it=take(t===s?names:[...names,'phyB','chemB'],c,allowDay&&t===s);
         if(it&&it.day){add(s,s+300,it.subj,'class',it);slotEnd=915+Math.round((it.h-5)*60);add(915,slotEnd,it.subj,'class',{title:it.title+' (after lunch)',sub:it.sub+' (same seminar, continued after lunch: one sitting, not a split)',tag:it.tag,rec:it.rec,unit:it.unit},{iid:it.iid+'b',deps:[it.iid],part:2,cont:true});complete(it,slotEnd);
           if(slotEnd<1060){put(slotEnd,1080,pick(it.subj));slotEnd=1080}else if(slotEnd<1080){L(slotEnd,1080,'Short break');slotEnd=1080}return it}
         if(it){const e=t+Math.round(it.h*60);add(t,e,it.subj,'class',it);complete(it,e);t=e;c-=it.h;got=it}
@@ -1551,7 +1600,7 @@ function buildPlan(hist){
     };
     /* v16 frame (3 Dec 2026, his call): wake 07:00 (Friday 06:30), sleep 01:00. Minutes run past midnight: 00:15 = 1455.
        20:00 evening study until 00:15: spaced recall first, then practice (the day budget trims the end) */
-    const evening=()=>{const hard=[1,3,5].includes(w),t=1200+recall(1200,hard?60:45);putEve(t,1455,['maths','phy','chem'][rot++%3])};
+    const evening=()=>{const hard=[1,3,5].includes(w);let t=1200+consX(1200);t+=recall(t,hard?60:45);putEve(t,1455,['maths','phy','chem'][rot++%3])};
     const afternoonOff=t=>{L(t,t+30,'Workout');L(t+30,t+60,'Shower');L(t+60,1200,'Free time and dinner')};
     const night=()=>{L(1455,1485,'Review and check tomorrow',{kind:'review'});L(1485,1500,'Screens off, sleep')};
     const paperOr=(s,e,subj)=>{const i=papers.findIndex(x=>!subj||x.subj===subj);const p=i>=0?papers.splice(i,1)[0]:(papers.length?papers.shift():null);if(p)add(s,e,p.subj,'study',p);else put(s,e,pick(subj||'phy'))};
@@ -1608,7 +1657,7 @@ function buildPlan(hist){
       live(900,1200,lt);
       L(1200,1260,'Shower and dinner');
       study(1260,1350,'maths',lt?`අද පන්තියේ සටහන් සමාලෝචනය: ${lt[0]}`:'අද පන්තියේ සටහන් සමාලෝචනය',lt?`Review today’s Maths notes (${lt[1]}): blank-page recall first, then the notes`:'Review today’s Maths class notes','','',{refs:['live:'+k],keep:true,cons:true});
-      putEve(1350,1455,['phy','chem'][rot++%2]);
+      {const t=1350+consX(1350,1);putEve(t,1455,['phy','chem'][rot++%2])}
       night();
     }else if(w===5){
       /* v16 Friday: wake 06:30, shower, breakfast, live Maths 08:00-13:00. No morning study, so the consolidation of earlier
@@ -1622,7 +1671,7 @@ function buildPlan(hist){
       slotClass(900,3,['phyB','chemB'],false,1080);
       afternoonOff(Math.max(1080,slotEnd));
       study(1200,1290,'maths',lt?`ගණිත සටහන් සහ ප්‍රශ්න: ${lt[0]}`:'ගණිත පන්තියේ සටහන් සහ ප්‍රශ්න',lt?`Notes and questions on ${lt[1]} (today’s class)`:'Maths class notes and questions','','',{refs:['live:'+k],keep:true,cons:true});
-      const t=1290+recall(1290,60);putEve(t,1455,['phy','chem'][rot++%2]);night();
+      let t=1290+consX(1290,1);t+=recall(t,60);putEve(t,1455,['phy','chem'][rot++%2]);night();
     }else if(w===6){
       if(d>=new Date(2027,0,1)){
         const sj=paperSubj();formula(sj);L(510,525,'Shower');L(525,555,'Breakfast');
@@ -1720,7 +1769,7 @@ function buildPlan(hist){
 }
 
 /* the plan lives in the browser; it is built once from the data above */
-const CKEY='lockin-plan-v2',PLAN_V=17;/* plan format version inside the key (v16: restart Fri 4 Dec 2026, 07:00-01:00 day) */
+const CKEY='lockin-plan-v2',PLAN_V=18;/* v18: hardness order, fresh rebuild *//* plan format version inside the key (v16: restart Fri 4 Dec 2026, 07:00-01:00 day) */
 let CS=null;
 try{const s=JSON.parse(localStorage.getItem(CKEY)||'null');if(s&&s.v>=2&&s.v<=PLAN_V)CS=s/* every saved version up to PLAN_V must load: with <=14 (v61-v62) or <=15 after a bump, every reload rebuilt the plan and dropped every tick (bug in v61-v62, fixed 26 Nov 2026) */}catch(e){}
 if(!CS)CS={v:PLAN_V,days:buildPlan().days,off:{},fresh:true};
@@ -2546,13 +2595,34 @@ function v17Upgrade(){const before=v13Ticks(CS),tk=planKey();let F=null;try{F=ap
     if(t<g.e)L.push({date:tk,s:t,e:g.e,title:'Free time',sub:g.sub,tag:'',subj:'life',kind:'life'})}
   if(L){L.sort((a,c)=>a.s-c.s);L.forEach((e,i)=>{if(!e.user&&!e.cu&&!e.early)e.id=tk+'-v17-'+i})}
   const after=v13Ticks(CS);try{localStorage.setItem('lockin-v17-check',JSON.stringify({t:Date.now(),before,after,back:[],seen:!before.length}))}catch(e){}}
+/* plan v18 (3 Dec 2026, his call): classes re-ordered by hardness (exam share x difficulty tier), hardest units early and in compact
+   runs, easy units last; Hard/Hardest units get a same-day consolidation, a 45-day recall and 1.5x practice picks; Maths catch-up
+   hardest first. He said "Don't keep my ticks": a full fresh rebuild like the v16 restart, START stays Fri 4 Dec 2026 = Day 1.
+   Old plan in lockin-plan-v2-pre18 (pre16/pre17, then pre13-15, are dropped only if storage is full). His own blocks from today on stay (unticked). */
+function v18Restart(){const old=CS,sk=kOf(START),tk=planKey(),from=tk>sk?tk:sk,n=v13Ticks(old).length;let copy=false;
+  const put=()=>{try{localStorage.setItem('lockin-plan-v2-pre18',JSON.stringify(old));return true}catch(e){return false}};
+  copy=put();if(!copy)for(const g of [[16,17],[13,14,15]]){try{for(const v of g)localStorage.removeItem('lockin-plan-v2-pre'+v)}catch(e){}if((copy=put()))break}
+  const days=applyBlueprint(buildPlan().days);
+  for(const k in old.days)if(k>=from)for(const e of old.days[k])if(e.user){const u=Object.assign({},e,{done:false});delete u.missed;delete u.cu;delete u.conf;(days[k]||(days[k]=[])).push(u)}
+  CS={v:PLAN_V,days,off:{},slid:[]};
+  for(const v of [13,14,15,16,17])try{const K='lockin-v'+v+'-check',R=JSON.parse(localStorage.getItem(K)||'null');if(R&&!R.seen){R.seen=true;localStorage.setItem(K,JSON.stringify(R))}}catch(e){}
+  try{localStorage.setItem('lockin-v18-check',JSON.stringify({t:Date.now(),old:n,copy,seen:false}))}catch(e){}
+  try{const S=JSON.parse(localStorage.getItem('lockin-system-v1')||'null');if(S){for(const f of ['ses','radio','msg','misSeen','mbSnap','mbFix','sleep','phone','away'])if(S[f])for(const d in S[f])if(d<sk)delete S[f][d];S.started=null;S.seenL=null;S.seenRank=null;S.guard=null;localStorage.setItem('lockin-system-v1',JSON.stringify(S))}}catch(e){}}
+function v18Report(){let R;try{R=JSON.parse(localStorage.getItem('lockin-v18-check')||'null')}catch(e){}if(!R||R.seen||document.getElementById('v13chk'))return;
+  const last=f=>{let o='';for(const k in CS.days)for(const e of CS.days[k])if(e.kind==='class'&&f(e)&&k>o)o=k;return o?fmtD(o):'not in the plan'};
+  const unit=u=>last(e=>(e.iid||'').split(':')[0]===u),U=k=>`<span class="si">${esc(UNIT_BY[k].si)}</span> ${esc(unit(k))}`;
+  const d=document.createElement('div');d.id='v13chk';d.setAttribute('role','dialog');d.setAttribute('aria-label','Plan re-ordered by hardness');
+  d.innerHTML=`<div class="v13c"><h2>Plan re-ordered by hardness</h2>
+    <p>The hardest units (exam marks x difficulty) now start early and run back to back, with one lighter class a week; easy units come last. Hard units also get a same-day consolidation, a 45-day recall and more practice.</p>
+    <p>Hard units finish: ${U('mech')}, ${U('wave')}, ${U('equil')}, ${U('kin')}, ${U('echem')}. Chemistry classes finish ${esc(last(e=>e.subj==='chem'))}, Physics ${esc(last(e=>e.subj==='phy'))}, Maths catch-up ${esc(last(e=>/^mcu:/.test(e.iid||'')))} (hardest topics first).</p>
+    <p>It starts fresh from Day 1, ${esc(fmtD(kOf(START)))}: no tick carries over. ${R.copy?`Your old plan${R.old?` (with its ${R.old} ticked block${R.old>1?'s':''})`:''} is kept as a copy in this browser and goes into your next backup.`:'<b style="color:#ff8a7a">The old plan copy could not be saved (storage full).</b> Restore your last backup if you need it.'} Your own blocks, workout, papers, marks, mistakes and formulas are untouched.</p>
+    <button class="pbtn pri" id="v13ok">OK</button></div>`;
+  document.body.appendChild(d);d.querySelector('#v13ok').addEventListener('click',()=>{R.seen=true;try{localStorage.setItem('lockin-v18-check',JSON.stringify(R))}catch(e){}d.remove()})}
 (function migrate(){
   if(CS.fresh){delete CS.fresh;applyBlueprint(CS.days);saveCS();return}
-  if(CS.v===17){applyBlueprint(CS.days);saveCS();return}
-  /* v16 to v17: more study in the evening; every tick and own block kept, no restart */
-  if(CS.v===16){v17Upgrade();saveCS();return}
-  /* v12 to v15 go straight to the v16 restart (nothing counts, Day 1 = Fri 4 Dec 2026, new 07:00-01:00 day) */
-  if(CS.v===15||CS.v===14||CS.v===13||CS.v===12){v16Restart();saveCS();return}
+  if(CS.v===18){applyBlueprint(CS.days);saveCS();return}
+  /* v12 to v17 go to the v18 fresh rebuild (hardness order, nothing ticked carries over, START stays Fri 4 Dec 2026) */
+  if(CS.v>=12&&CS.v<=17){v18Restart();saveCS();return}
   /* v13 to v14 (18 Nov 2026, day 1, his rules): learn before practise, only 5 h recordings split (3 h + 2 h), Maths catch-up
      recordings for every live class before day 1, spaced recall at 1/3/7/21 days, interleaved practice, 12 h hard days
      (Mon/Wed/Fri) and 11 h other days. The plan is rebuilt from 18 Nov; every ticked block is kept and listed for him to confirm */
@@ -2598,7 +2668,7 @@ function v17Upgrade(){const before=v13Ticks(CS),tk=planKey();let F=null;try{F=ap
   CS=fresh;saveCS();
 })();
 
-setTimeout(()=>{try{v13Report();v13Report('lockin-v14-check',14);v16Report();v13Report('lockin-v17-check',17)}catch(e){}},3500);
+setTimeout(()=>{try{v13Report();v13Report('lockin-v14-check',14);v16Report();v13Report('lockin-v17-check',17);v18Report()}catch(e){}},3500);
 /* ---------- A3 coaching rules (his, 18 Nov 2026) ----------
    1. Completion under 70% for 3 days in a row: say so plainly and offer ONE lighter day (tomorrow's evening practice becomes
       free time; classes, papers, consolidation and recall stay). Not a reset. Offered at most once a week. lockin-light-v1.
