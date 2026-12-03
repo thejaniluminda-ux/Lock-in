@@ -1444,7 +1444,7 @@ function buildPlan(hist){
     for(const u of CLASSES)if((u.w||0)>=28&&anc.has(u.k))FJ.add(u.k)}
   /* CP = classes in the longest chain that waits on this unit (period -> p block -> d block -> extras -> Industrial = 28): the weekly lighter class goes to the longest chain first, so the easy tail still ends on time */
   const CP={};{const len=k=>unitLen(UNIT_BY[k]),dep=k=>CLASSES.filter(u=>unitNeeds(u.k).includes(k)).map(u=>u.k),cp=(k,s)=>{if(CP[k]!=null)return CP[k];if(s.has(k))return 0;s.add(k);const v=len(k)+Math.max(0,...dep(k).map(x=>cp(x,s)));s.delete(k);return CP[k]=v};for(const u of CLASSES)cp(u.k,new Set())}
-  const WKL={},WKH={},RUN={};/* v18: light (Medium/Easier) and hard classes taken per week: at least one lighter class a week */
+  const WKL={},WKH={},RUN={},UF={};/* v18: light (Medium/Easier) and hard classes taken per week: at least one lighter class a week */
   const gH={},WKP={},PHYCAP=18,SATC=true;let CURW=0,CURK='';/* plan v13: Physics classes capped at 18 h a week; SATC = Saturday class until January */
   const mAdd=t=>{const i=mDone.findIndex(x=>x.en===t.en);if(i>=0)mDone.splice(i,1);mDone.push(t)};/* classes taken so far, finished units, Maths topics covered */
   const lastSubj={A:'chem',B:'phy'};/* alternate Physics and Chemistry inside each track */
@@ -1466,7 +1466,7 @@ function buildPlan(hist){
   function take(names,cap,allowDay,split){
     const tr=names[0].slice(-1),pref=lastSubj[tr]==='phy'?'chem':'phy';
     /* v18: a unit that would stall on a class it needs from another unit (Thermal waits for mech:7) does not start before that class */
-    const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_BY[u])&&Object.values(N).some(x=>!taken.has(x))?1:0};
+const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_BY[u])&&Object.values(N).some(x=>!taken.has(x))?1:0};
     const order=[...names].sort((a,b)=>(a.startsWith(pref)?0:1)-(b.startsWith(pref)?0:1));
     let best=null;const cands=[];
     for(const n of order){
@@ -1479,21 +1479,24 @@ function buildPlan(hist){
       const ch=chain[n];
       /* Current Electricity and Thermal take turns on the 3 h track, so both big units run alongside Mechanics */
       /* v18: no Current Electricity / Thermal turn-taking (hard units run in compact runs); a new unit = the highest hardness HP */
-      const hpS=(a,b)=>stall(a[0].unit)-stall(b[0].unit)||(HP[b[0].unit]||0)-(HP[a[0].unit]||0)||a[1]-b[1],pick=fits.find(([it])=>it.x)||fits.find(([it])=>it.unit===ch)||fits.slice().sort(hpS)[0];
-      const lt=fits.filter(([it])=>!it.x&&!isHardU(it.unit)).sort((a,b)=>(left[b[0].unit]<unitLen(UNIT_BY[b[0].unit]))-(left[a[0].unit]<unitLen(UNIT_BY[a[0].unit]))||CP[b[0].unit]-CP[a[0].unit]||hpS(a,b))[0];/* a lighter unit already started goes on first */
+      const hpS=(a,b)=>stall(a[0].unit)-stall(b[0].unit)||(!isHardU(a[0].unit)&&!isHardU(b[0].unit)&&(HP[a[0].unit]||0)<50&&(HP[b[0].unit]||0)<50?CP[b[0].unit]-CP[a[0].unit]:0)||(HP[b[0].unit]||0)-(HP[a[0].unit]||0)||a[1]-b[1],pick=fits.find(([it])=>it.x)||fits.find(([it])=>it.unit===ch)||fits.slice().sort(hpS)[0];
+      const lt=fits.filter(([it])=>!it.x&&!isHardU(it.unit)&&(left[it.unit]<=1||UF[it.unit]))/* v18b: the weekly lighter class only starts a one-class seminar, or goes on with a lighter unit already running: no trickling */.sort((a,b)=>(left[b[0].unit]<unitLen(UNIT_BY[b[0].unit]))-(left[a[0].unit]<unitLen(UNIT_BY[a[0].unit]))||CP[b[0].unit]-CP[a[0].unit]||hpS(a,b))[0];/* a lighter unit already started goes on first */
       cands.push({n,i:pick[1],it:pick[0],lt:lt&&{n,i:lt[1],it:lt[0],lw:true}})}
     /* foundations (w 28+) jump the Physics/Chemistry turn-taking so the big units they unlock can start early */
-    /* v18: only foundations of a Hard/Hardest unit jump the turn. After 2 hard classes in a week with no lighter one, the next class is a Medium/Easier class (one already started first, then the one
-       with the longest chain waiting on it, CP), never in place of a Hardest 5 h class; it does not take over the track: the hard unit carries on next time */
-    /* the turn (measured best of 6 rules, 3 Dec): hardness bands by HP (50+ = top band: Mechanics, Waves, Organic, Equilibrium and
-       their foundations; 25+ = Thermal, Current, Magnetism; then the rest). A higher band takes the slot; in the same band Physics and
-       Chemistry take turns (so both keep their finish dates). Never more than 2 turns in a row for one subject on a track. */
-    const hk=c=>{const h=HP[c.it.unit]||0;return h>=50?3:h>=25?2:1};
-    const turn=cands.slice().sort((a,b)=>{const rb=b.it.subj===lastSubj[tr]&&RUN[tr]>=2,ra=a.it.subj===lastSubj[tr]&&RUN[tr]>=2;return ra-rb||hk(b)-hk(a)||(a.it.subj===pref?-1:1)})[0];
+    /* v18: only foundations of a Hard/Hardest unit jump the turn. After 2 hard classes in a week with no lighter one, the next class is a Medium/Easier class: a one-class seminar or a lighter
+       unit already running (the longest chain waiting on it first, CP), never in place of a Hardest 5 h class. Otherwise none that week. */
+    /* the turn (v18b, measured against many variants, 3 Dec): bands by HP (50+ = Mechanics, Waves, Organic, Equilibrium and their
+       foundations; 25+ = Thermal, Current, Magnetism; then the rest). A started non-Hardest unit outranks every band, so it runs to its
+       end in one compact run (3 weeks at most; his "Fix Electronics first"). A higher band takes the slot. In the same band the subject
+       that needs more class hours per day left goes first (NEED: Chemistry measured against 17 May, Physics 24 May; these are balance
+       points, the finish dates come out 26 May and 21 Jun). Never more than 2 turns in a row for one subject on a track. */
+    const NEED=sj=>{let h=0;for(const n in Q)if(n.startsWith(sj))for(const x of Q[n])h+=x.h;const dl=new Date(sj==='chem'?'2027-05-17T00:00':'2027-05-24T00:00');return h/Math.max(1,(dl-new Date(CK))/864e5)};
+    const hk=c=>{const u=c.it.unit,h=HP[u]||0;if(UF[u]&&TIER[mainK(u)]!=='Hardest')return 4;return h>=50?3:h>=25?2:1};
+    const turn=cands.slice().sort((a,b)=>{const rb=b.it.subj===lastSubj[tr]&&RUN[tr]>=2,ra=a.it.subj===lastSubj[tr]&&RUN[tr]>=2;return ra-rb||hk(b)-hk(a)||NEED(b.it.subj)-NEED(a.it.subj)||(a.it.subj===pref?-1:1)})[0];
     const lw=!WKL[CURW]&&(WKH[CURW]||0)>=2&&!(turn&&tr==='A'&&TIER[turn.it.unit]==='Hardest')?cands.map(c=>c.lt).filter(Boolean).sort((a,b)=>CP[b.it.unit]-CP[a.it.unit]||(HP[b.it.unit]||0)-(HP[a.it.unit]||0))[0]:null;
     best=cands.filter(c=>FJ.has(c.it.unit)).sort((a,b)=>(HP[b.it.unit]||0)-(HP[a.it.unit]||0))[0]||lw||turn||null;
     if(!best)return null;
-    Q[best.n].splice(best.i,1);const it=best.it;last[it.subj]=it;RUN[tr]=lastSubj[tr]===it.subj?(RUN[tr]||1)+1:1;lastSubj[tr]=it.subj;if(!it.x&&!best.lw)chain[best.n]=it.unit;if(isHardU(it.unit))WKH[CURW]=(WKH[CURW]||0)+1;else WKL[CURW]=(WKL[CURW]||0)+1;
+    Q[best.n].splice(best.i,1);const it=best.it;if(!UF[it.unit])UF[it.unit]=CK;last[it.subj]=it;RUN[tr]=lastSubj[tr]===it.subj?(RUN[tr]||1)+1:1;lastSubj[tr]=it.subj;if(!it.x&&!best.lw)chain[best.n]=it.unit;if(isHardU(it.unit))WKH[CURW]=(WKH[CURW]||0)+1;else WKL[CURW]=(WKL[CURW]||0)+1;
     today.push(it);done[it.subj].push(it);
     return it;
   }
