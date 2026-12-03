@@ -419,6 +419,10 @@ body.page-cal #calPage{display:grid}
 .cp-subj button[aria-pressed="true"]{background:rgba(255,255,255,.1);color:var(--ink);border-color:rgba(255,255,255,.25)}
 .cp-subj button:disabled{opacity:.5;cursor:default}
 .cp-tag{margin-top:12px}
+.cp-rep{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}.cp-rl{font-size:11px;color:var(--ink-3);margin-right:4px}
+.cp-rep button{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--edge);color:var(--ink-2)}
+.cp-rep button[aria-pressed="true"]{background:rgba(255,255,255,.1);color:var(--ink);border-color:rgba(255,255,255,.25)}
+#calPop .cp-until{flex-direction:row;align-items:center;gap:6px;margin-left:4px}.cp-until[hidden]{display:none!important}
 .cp-err{font-size:12px;color:#ff8a7a;min-height:0;margin-top:6px}
 .cp-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .cp-btns button{font-size:13px;padding:8px 14px;border-radius:999px;border:1px solid var(--edge);color:var(--ink)}
@@ -2117,8 +2121,8 @@ function renderCU(){}
 function cuSummary(r){const c=k=>r.filter(x=>x===k).length,p=[];
   if(c('placed')+c('recording'))p.push(`${c('placed')+c('recording')} to catch-up`);if(c('slid'))p.push(`${c('slid')} slid forward (no room in 14 days)`);if(c('dropped'))p.push(`${c('dropped')} practice block${c('dropped')===1?'':'s'} dropped`);if(c('norec'))p.push(`no room for ${c('norec')} live-class recording${c('norec')===1?'':'s'}, watch it when you can`);
   return p.join(', ')||'nothing to move'}
-function snapAct(label,key){lastAct={label,key,snap:JSON.stringify({days:CS.days,off:CS.off})}}
-function undoAct(){if(!lastAct)return;const o=JSON.parse(lastAct.snap);CS.days=o.days;CS.off=o.off;lastAct=null;saveCS();closePop();hideUT();renderWeek();renderMini();try{renderRoutine();renderCU()}catch(e){}}
+function snapAct(label,key){lastAct={label,key,snap:JSON.stringify({days:CS.days,off:CS.off,series:CS.series||null})}}
+function undoAct(){if(!lastAct)return;const o=JSON.parse(lastAct.snap);CS.days=o.days;CS.off=o.off;if(o.series)CS.series=o.series;else delete CS.series;lastAct=null;saveCS();closePop();hideUT();renderWeek();renderMini();try{renderRoutine();renderCU()}catch(e){}}
 let utT;function undoToast(t){ut.querySelector('span').textContent=t;ut.classList.add('show');clearTimeout(utT);utT=setTimeout(hideUT,7000)}
 function hideUT(){ut.classList.remove('show')}
 ut.querySelector('button').addEventListener('click',undoAct);
@@ -2136,7 +2140,7 @@ function takeOff(k){
 
 /* ---- popover: block editor ---- */
 function showPop(r){popRect=r;pop.classList.add('show');const w=pop.offsetWidth,h=pop.offsetHeight;let x=r.right+10;if(x+w>innerWidth-10)x=r.left-w-10;if(x<10)x=Math.max(10,(innerWidth-w)/2);let y=Math.min(r.top,innerHeight-h-10);y=Math.max(10,y);pop.style.left=x+'px';pop.style.top=y+'px'}
-function closePop(){if(pop)pop.classList.remove('show');formEv=null}
+function closePop(){if(pop)pop.classList.remove('show');formEv=null;serPend=null}
 function openForm(ev,isNew,r){
   formEv=ev;formNew=isNew;fSubj=ev.subj||'phy';
   const fx=!!ev.fixed,plan=!isNew&&!ev.user&&ev.kind!=='life'&&!fx,dis=fx?'disabled':'';
@@ -2145,22 +2149,62 @@ function openForm(ev,isNew,r){
     (fx?'<div class="cp-note">Live class, so the time is fixed.</div>':'')+
     `<div class="cp-grid"><label>Day<input type="date" id="fDate" value="${ev.date}" ${dis}></label><label>Start<input type="time" id="fS" step="900" value="${hm(ev.s)}" ${dis}></label><label>End<input type="time" id="fE" step="900" value="${hm(ev.e)}" ${dis}></label></div>`+
     `<div class="cp-subj" role="group" aria-label="Subject">${['phy','chem','maths','paper','life'].map(s=>`<button data-sj="${s}" aria-pressed="${s===fSubj}" ${dis}><i style="background:${dotC(s)}"></i>${s==='life'?'Other':SUBJ[s]}</button>`).join('')}</div>`+
-    `<label class="cp-tag">Exam question tag<input id="fTag" value="${esc(ev.tag)}" placeholder="For example Pure B Q12" ${dis}></label><div class="cp-err" id="fErr"></div>`+
+    `<label class="cp-tag">Exam question tag<input id="fTag" value="${esc(ev.tag)}" placeholder="For example Pure B Q12" ${dis}></label>`+
+    ((isNew||(ev.user&&!ev.busy))&&!fx?serRow(ev):'')+`<div class="cp-err" id="fErr"></div>`+
     `<div class="cp-btns">${fx?'':`<button class="pri" data-a="save">${isNew?'Add':'Save'}</button>`}${isNew?'':`<button data-a="done">${ev.done?'Not done':'Mark done'}</button>`}${plan?'<button data-a="skip">Skip</button>':''}${isNew||fx?'':'<button class="warn" data-a="del">Delete</button>'}${!isNew&&(ev.rec||recFor(ev.title))?`<a class="cp-rec" href="${ev.rec||recFor(ev.title)}" target="_blank" rel="noopener">▶ Recordings</a>`:''}</div>`+
     (plan?`<p class="cp-hint">Skip slides this and every later ${SUBJ[ev.subj]} block forward one slot, so nothing gets lost.</p>`:'');
   showPop(r);
   if(isNew)setTimeout(()=>{const t=$('#fTitle');if(t)t.focus()},30);
 }
+/* ---- weekly repeat for own blocks (his request, 4 Dec 2026). A series is a set of ordinary own blocks (user:true) that share
+   ser = series id, plus CS.series [{id,dow,s,e,title,until,from,subj,tag,kind}]. Because they are own blocks, plan rebuilds,
+   catch-up and backups keep them like any other; they never count as class hours. Edit/delete asks: only this one, or this and
+   all later ones (the series ends the day before and a new one starts). Undo restores days and series together. */
+const SER_UNTIL='2027-08-02';let serPend=null;
+const serOf=id=>(CS.series||[]).find(x=>x.id===id);
+function serRow(ev){const S=ev.ser?serOf(ev.ser):null,on=!!S;
+  return `<div class="cp-rep" role="group" aria-label="Repeat"><span class="cp-rl">Repeat</span><button type="button" data-rp="off" aria-pressed="${!on}">Off</button><button type="button" data-rp="wk" aria-pressed="${on}">Every week</button><label class="cp-until"${on?'':' hidden'}>until<input type="date" id="fUntil" value="${S?S.until:SER_UNTIL}" min="${ev.date}" max="2027-12-31"></label></div>`+
+    (S?`<p class="cp-hint">Repeats every ${DOWL[S.dow]} until ${esc(fmtD(S.until))}.</p>`:'')}
+function serMake(v,doneK){const S={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),dow:dOf(v.k).getDay(),s:v.s,e:v.en,title:v.t,until:v.until,from:v.k,subj:v.subj,tag:v.tag,kind:v.kind};
+  (CS.series||(CS.series=[])).push(S);let n=0;
+  for(let d=dOf(v.k);kOf(d)<=v.until;d=addD(d,7)){const k=kOf(d);if(v.skip&&v.skip.has(k))continue;
+    (CS.days[k]||(CS.days[k]=[])).push(Object.assign({id:'u'+S.id+'-'+n,date:k,s:v.s,e:v.en,title:v.t,sub:'',tag:v.tag,subj:v.subj,kind:v.kind,user:true,ser:S.id},k===doneK?{done:true}:{}));n++}
+  return n}
+/* end series S the day before k: its blocks from k on go (ticked ones stay as single blocks); returns the days that kept a tick */
+function serCut(S,k){const kept=new Set();
+  for(const kk in CS.days){if(kk<k)continue;const a=CS.days[kk];for(let i=a.length-1;i>=0;i--){const x=a[i];if(x.ser!==S.id)continue;if(x.done){delete x.ser;kept.add(kk)}else a.splice(i,1)}}
+  S.until=kOf(addD(dOf(k),-1));if(S.until<S.from)CS.series=CS.series.filter(x=>x!==S);return kept}
+function serAsk(){const S=serOf(formEv.ser),del=serPend.a==='del';
+  pop.innerHTML=`<div class="cp-top"><b class="cp-day">${del?'Delete':'Change'} a weekly block</b><button class="cp-x" data-a="close" aria-label="Close">×</button></div>`+
+    `<p class="cp-p"><span class="si">${esc(formEv.title)}</span> repeats every ${DOWL[S.dow]} until ${esc(fmtD(S.until))}.</p>`+
+    `<div class="cp-btns"><button class="pri" data-a="ser1">Only this one</button><button data-a="serN">This and all later ones</button><button data-a="close">Cancel</button></div>`;
+  showPop(popRect);setTimeout(()=>{const b=pop.querySelector('[data-a="ser1"]');if(b)b.focus()},30)}
+function serApply(all){const p=serPend,ev=formEv,S=ev&&serOf(ev.ser);serPend=null;if(!p||!S)return closePop();
+  snapAct(p.a==='del'?'delete':'edit');let msg;
+  if(p.a==='del'){if(all){serCut(S,ev.date);msg=`Deleted this and every later ${DOWL[S.dow]}.`}else{const a=CS.days[ev.date];a.splice(a.indexOf(ev),1);msg='Deleted this one. The other weeks stay.'}}
+  else{const v=p.v;
+    if(all){const kept=serCut(S,ev.date);
+      if(v.rep){v.skip=kept;const n=serMake(v);msg=`Changed this and later: ${n} weekly block${n>1?'s':''}, every ${DOWL[dOf(v.k).getDay()]} until ${fmtD(v.until)}.`}
+      else{if(!kept.has(v.k))(CS.days[v.k]||(CS.days[v.k]=[])).push({id:'u'+Date.now(),date:v.k,s:v.s,e:v.en,title:v.t,sub:'',tag:v.tag,subj:v.subj,kind:v.kind,user:true});msg='Repeat stopped from this week on.'}}
+    else{Object.assign(ev,{title:v.t,s:v.s,e:v.en,tag:v.tag,subj:v.subj,kind:v.kind});delete ev.ser;if(v.k!==ev.date)moveTo(ev,v.k);msg='Changed this one only.'}
+    if(!curKeys.includes(v.k)){viewD=dOf(v.k);miniM=new Date(viewD.getFullYear(),viewD.getMonth(),1);renderMini()}}
+  saveCS();closePop();renderWeek();try{renderRoutine()}catch(e){}undoToast(msg)}
 function saveForm(){
   const t=$('#fTitle').value.trim()||'Untitled',k=$('#fDate').value,s=toMin($('#fS').value||'x:x'),en=toMin($('#fE').value||'x:x'),tag=$('#fTag').value.trim(),err=$('#fErr');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||isNaN(s)||isNaN(en)){err.textContent='Pick a day and both times.';return}
   if(en<=s){err.textContent='The end has to be after the start.';return}
   if(s<D0||en>D1){err.textContent='Keep it between 06:30 and 01:00.';return}
-  snapAct(formNew?'add':'edit');
-  const kind=fSubj==='life'?'life':fSubj==='paper'?'paper':(formEv.kind==='class'?'class':'study');
-  if(formNew){(CS.days[k]||(CS.days[k]=[])).push({id:'u'+Date.now(),date:k,s,e:en,title:t,sub:'',tag,subj:fSubj,kind,user:true})}
+  const rb=pop.querySelector('[data-rp="wk"]'),rep=!!rb&&rb.getAttribute('aria-pressed')==='true',until=rep?(($('#fUntil')||{}).value||''):'';
+  if(rep&&(!/^\d{4}-\d{2}-\d{2}$/.test(until)||until<k)){err.textContent='Pick a repeat end date on or after the day.';return}
+  let kind=fSubj==='life'?'life':fSubj==='paper'?'paper':(formEv.kind==='class'?'class':'study');
+  if(rep&&kind==='class')kind='study';/* a repeating own block never counts as class hours */
+  const v={t,k,s,en,tag,subj:fSubj,kind,rep,until};
+  if(!formNew&&formEv.ser&&serOf(formEv.ser)){serPend={a:'save',v};return serAsk()}
+  snapAct(formNew?'add':'edit');let n=0;
+  if(formNew){if(rep)n=serMake(v);else(CS.days[k]||(CS.days[k]=[])).push({id:'u'+Date.now(),date:k,s,e:en,title:t,sub:'',tag,subj:fSubj,kind,user:true})}
+  else if(rep){const ev=formEv,a=CS.days[ev.date];a.splice(a.indexOf(ev),1);n=serMake(v,ev.done?k:null)}
   else{const ev=formEv;Object.assign(ev,{title:t,s,e:en,tag,subj:fSubj,kind});if(k!==ev.date)moveTo(ev,k)}
-  saveCS();closePop();
+  saveCS();closePop();if(n)undoToast(`Added ${n} weekly block${n>1?'s':''}: every ${DOWL[dOf(k).getDay()]} until ${fmtD(until)}.`);
   if(!curKeys.includes(k)){viewD=dOf(k);miniM=new Date(viewD.getFullYear(),viewD.getMonth(),1);renderMini()}
   renderWeek();
 }
@@ -2176,8 +2220,11 @@ function openDay(k,r){
 pop.addEventListener('click',e=>{
   const sj=e.target.closest('[data-sj]');
   if(sj){fSubj=sj.dataset.sj;pop.querySelectorAll('[data-sj]').forEach(b=>b.setAttribute('aria-pressed',b===sj));pop.querySelector('.cp-dot').style.background=dotC(fSubj);return}
+  const rp=e.target.closest('[data-rp]');
+  if(rp){const on=rp.dataset.rp==='wk';pop.querySelectorAll('[data-rp]').forEach(x=>x.setAttribute('aria-pressed',x===rp));const u=pop.querySelector('.cp-until');if(u){u.hidden=!on;if(on)u.querySelector('input').focus()}return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
-  if(a==='close')return closePop();
+  if(a==='close'){serPend=null;return closePop()}
+  if(a==='ser1'||a==='serN')return serApply(a==='serN');
   if(a==='save')return saveForm();
   if(a==='done'){snapAct('done');const fe=formEv;fe.done=!fe.done;saveCS();closePop();renderWeek();renderRoutine();renderRings();if(fe.done)offerFinish(fe);return}
   if(a==='skip'){const ev=formEv;snapAct('skip');const r=skipToCU(ev);saveCS();closePop();renderWeek();renderRoutine();renderCU();
@@ -2190,7 +2237,7 @@ pop.addEventListener('click',e=>{
     const r=hit.map(skipToCU);
     (CS.days[k]||(CS.days[k]=[])).push({id:'u'+Date.now(),date:k,s,e:en,title:'Busy',sub:'You can’t follow the routine here',tag:'',subj:'life',kind:'life',user:true,busy:true});
     saveCS();closePop();renderWeek();renderRoutine();renderCU();undoToast(`Busy ${hm(s)}–${hm(en)}: ${cuSummary(r)}.`);return}
-  if(a==='del'){const ev=formEv;snapAct('delete');const arr=CS.days[ev.date];arr.splice(arr.indexOf(ev),1);saveCS();closePop();renderWeek();undoToast('Block deleted.');return}
+  if(a==='del'){const ev=formEv;if(ev.ser&&serOf(ev.ser)){serPend={a:'del'};return serAsk()}snapAct('delete');const arr=CS.days[ev.date];arr.splice(arr.indexOf(ev),1);saveCS();closePop();renderWeek();undoToast('Block deleted.');return}
   if(a==='off')return takeOff(pop.dataset.k);
   if(a==='undo')return undoAct();
   if(a==='routine'){const k=pop.dataset.k;closePop();return showDaySheet(k)}
@@ -2243,7 +2290,7 @@ $('#mNext').addEventListener('click',()=>{miniM=new Date(miniM.getFullYear(),min
 $('#mGrid').addEventListener('click',e=>{const b=e.target.closest('.md');if(!b)return;viewD=dOf(b.dataset.k);renderWeek();renderMini()});
 document.querySelectorAll('[data-f]').forEach(c=>c.addEventListener('change',()=>{filt[c.dataset.f]=c.checked;renderWeek()}));
 $('#cCreate').addEventListener('click',e=>{const tk=kOf(today0),k=curKeys.includes(tk)?tk:curKeys[0];openForm({date:k,s:1200,e:1260,title:'',sub:'',subj:'phy',tag:''},true,e.currentTarget.getBoundingClientRect())});
-$('#cReset').addEventListener('click',()=>{snapAct('reset');CS={v:PLAN_V,days:applyBlueprint(buildPlan().days),off:{}};saveCS();renderWeek();renderMini();renderRoutine();renderRings();renderBars();renderStreak();undoToast('Plan rebuilt from scratch.')});
+$('#cReset').addEventListener('click',()=>{snapAct('reset');const ser=CS.series,keepS=Object.values(CS.days).flat().filter(x=>x.user&&x.ser);CS={v:PLAN_V,days:applyBlueprint(buildPlan().days),off:{}};if(ser){CS.series=ser;for(const x of keepS)(CS.days[x.date]||(CS.days[x.date]=[])).push(x)}saveCS();renderWeek();renderMini();renderRoutine();renderRings();renderBars();renderStreak();undoToast('Plan rebuilt from scratch.')});
 /* ================= Report: weak-spot radar ================= */
 const UNITS={
   phy:[['Mechanics','Mechanics',16],['Waves','Waves',15],['Current electricity','Current el.',15],['Thermal physics','Thermal',14],['Light','Light',8],['Magnetic fields','Magnetism',8],['Electronics','Electronics',6],['Electrostatics','Electrostatics',5],['Matter and radiation','Matter & rad.',5],['Measurement','Measurement',5],['Mechanical properties','Mech. properties',4],['Gravitation','Gravitation',3]],
@@ -2540,7 +2587,7 @@ function rebuildOrder(keepPast,keepToday){
     if(m)m.done=true;
     else if(keepToday)(days[k]||(days[k]=[])).push(Object.assign({},e,{user:true,sub:(e.sub||'')+' · kept from your old plan'}));
   }
-  CS={v:PLAN_V,days,off:{},slid:old.slid||[]};
+  CS={v:PLAN_V,days,off:{},slid:old.slid||[],series:old.series};/* weekly own-block series ride along (their blocks are user blocks, kept above) */
   if(keepToday){const back=[];for(const k of Object.keys(CS.days).sort())if(k>=sk)for(const e of CS.days[k])if(e.kind==='class'&&e.iid&&!e.fixed&&!oldIid.has(base(e.iid))&&!back.some(b=>b.iid===base(e.iid)))back.push({iid:base(e.iid),title:e.title,to:k});CS.repaired=back}
   for(const e of redo)cuPlace(cuItem(e));
   for(const k in (old.off||{}))if(k>=sk&&old.off[k]){CS.off[k]=true;(CS.days[k]||[]).filter(x=>x.kind!=='life'&&x.kind!=='review'&&!x.fixed&&!x.done&&!x.user).forEach(skipToCU);CS.days[k]=(CS.days[k]||[]).filter(x=>x.fixed||x.user)}
