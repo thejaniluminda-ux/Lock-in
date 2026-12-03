@@ -16,7 +16,9 @@ const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const esc2=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const M3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const hm=m=>`${p2(Math.floor(m/60)%24)}:${p2(m%60)}`;
-const now=()=>new Date(),nowMin=()=>{const n=now();return n.getHours()*60+n.getMinutes()},todayK=()=>dk(now());
+/* v16 (3 Dec 2026): his day runs 07:00 to 01:00, so 00:00-00:59 is still the day before. now() is shifted back 1 hour
+   (its date is the plan day), nowMin() counts from that day's midnight and can pass 1440 (00:30 = 1470). */
+const now=()=>new Date(Date.now()-36e5),nowMin=()=>{const n=new Date(),m=n.getHours()*60+n.getMinutes();return m<60?m+1440:m},todayK=()=>dk(now());
 const isShadow=()=>document.documentElement.classList.contains('shadow');
 const logI=(type,extra)=>{SYS.log.push(Object.assign({type,t:Date.now()},extra||{}));saveSys()};
 
@@ -107,12 +109,12 @@ const phase=()=>{const n=now(),t=new Date(todayK()+"T00:00");if(t>EXAM_END)retur
 const dayNo=()=>Math.round((new Date(todayK()+'T00:00')-START)/864e5)+1;/* 0 or less before the start (19 Nov 2026) */
 const daysTotal=()=>Math.round((EXAM-START)/864e5)+1;/* exam day is the last day: day 258 of 258 */
 
-/* ---------- check-ins: sleep time (morning), phone out (22:30), confirmed next morning ---------- */
-const SLEEP=[['early','Before 23:00'],['ontime','23:00–23:30'],['late','23:30–00:30'],['vlate','00:30–02:00'],['xlate','After 02:00']];
+/* ---------- check-ins: sleep time (morning), phone out (00:15, v16), confirmed next morning ---------- */
+const SLEEP=[['early','Before 01:00'],['ontime','01:00–01:30'],['late','01:30–02:30'],['vlate','02:30–04:00'],['xlate','After 04:00']];/* v16: sleep is 01:00 */
 function checks(){const m=nowMin(),tk=todayK(),y=dk(add(now(),-1)),out=[];
-  if(m>=240&&m<840&&y>=dk(add(START,-1))&&!SYS.sleep[y])out.push(`<div class="sh-chk"><b>What time did you fall asleep last night?</b><div class="sh-opts">${SLEEP.map(([k,t])=>`<button data-sleep="${y}|${k}">${t}</button>`).join('')}</div></div>`);
-  if(m>=240&&m<840&&SYS.phone[y]&&SYS.phone[y].night&&SYS.phone[y].morning===undefined)out.push(`<div class="sh-chk"><b>Did the phone stay out of the room all night?</b><div class="sh-opts"><button data-phm="${y}|1">Yes</button><button data-phm="${y}|0">No</button></div></div>`);
-  if(m>=1350&&!SYS.phone[tk])out.push(`<div class="sh-chk"><b>22:30. Phone out of the room for the night?</b><div class="sh-opts"><button data-phn="${tk}|1">Done, it's out</button><button data-phn="${tk}|0">Not tonight</button></div></div>`);
+  if(m>=300&&m<900&&y>=dk(add(START,-1))&&!SYS.sleep[y])out.push(`<div class="sh-chk"><b>What time did you fall asleep last night?</b><div class="sh-opts">${SLEEP.map(([k,t])=>`<button data-sleep="${y}|${k}">${t}</button>`).join('')}</div></div>`);
+  if(m>=300&&m<900&&SYS.phone[y]&&SYS.phone[y].night&&SYS.phone[y].morning===undefined)out.push(`<div class="sh-chk"><b>Did the phone stay out of the room all night?</b><div class="sh-opts"><button data-phm="${y}|1">Yes</button><button data-phm="${y}|0">No</button></div></div>`);
+  if(m>=1455&&!SYS.phone[tk])out.push(`<div class="sh-chk"><b>00:15. Phone out of the room for the night?</b><div class="sh-opts"><button data-phn="${tk}|1">Done, it's out</button><button data-phn="${tk}|0">Not tonight</button></div></div>`);
   return out.join('')}
 
 
@@ -140,9 +142,9 @@ function logSessions(){if(todayK()<dk(START))return false;const tk=todayK(),t=(F
   const ks=Object.keys(SYS.ses).sort();while(ks.length>21)delete SYS.ses[ks.shift()];saveSys();return true}
 const cumAt=(d,t)=>(SYS.ses[d]||[]).filter(x=>x[0]<=t).reduce((a,x)=>a+x[1],0);
 function shadow(){const tk=todayK(),from=[dk(add(now(),-7)),dk(START)].sort().pop();/* the shadow race starts fresh on the start day */
-  const days=Object.keys(SYS.ses).filter(d=>d<tk&&d>=from&&SYS.ses[d].length).map(d=>({d,tot:cumAt(d,1440)})).sort((a,b)=>b.tot-a.tot).slice(0,3).map(x=>x.d);
+  const days=Object.keys(SYS.ses).filter(d=>d<tk&&d>=from&&SYS.ses[d].length).map(d=>({d,tot:cumAt(d,1500)})).sort((a,b)=>b.tot-a.tot).slice(0,3).map(x=>x.d);
   const at=t=>days.length?Math.round(days.reduce((a,d)=>a+cumAt(d,t),0)/days.length):null;
-  const right=d=>new Set(qlGet().filter(q=>q.r==='ok'&&dk(new Date(q.t))===d).map(q=>q.id)).size;
+  const right=d=>new Set(qlGet().filter(q=>q.r==='ok'&&dk(new Date(q.t-36e5))===d).map(q=>q.id)).size;
   const fixedToday=Math.max(0,MB.reduce((a,m)=>a+(m.st||0)+(m.ok?1:0),0)-(SYS.mbSnap[tk]??0));
   const avg=f=>days.length?Math.round(days.reduce((a,d)=>a+f(d),0)/days.length):null;
   /* Part C (his call, 18 Nov 2026): days 1-7, or any day with no session history yet, race the PLAN line: the focus minutes
@@ -196,9 +198,9 @@ function shell(){box.innerHTML=`<div class="sx-bar"><div class="sx-crumb">Shadow
     <div class="sx-col"><section class="sx-pl" id="sxMast"></section><section class="sx-pl sx-rec" id="sxRec"></section><section class="sx-pl sx-radio" id="sxRadio"></section></div></div>`;for(const k in PSIG)delete PSIG[k]}
 function rankHtml(T,lv,rank){const [nl,nr]=nextRank(lv.L),S=shadow(),seg=14,f=Math.floor(lv.into/lv.need*seg);
   let race;if(!S.days.length)race=`<div class="sx-g"><b class="num">${fmH(S.youTot)}</b><span>verified today</span></div><p class="sx-cap">Your shadow is built from your own timed Focus sessions. It appears after your first full day of them.</p>`;
-  else{const g=S.you-S.at(nowMin()),W=260,x=t=>((t-360)/(1380-360)*W).toFixed(1),mx=Math.max(60,S.at(1380),S.you)*1.1,y=v=>(38-(v/mx)*36).toFixed(1);
-    const pts=t0=>{const o=[];for(let t=360;t<=t0;t+=30)o.push(t);o.push(t0);return o};
-    const yl=pts(Math.min(nowMin(),1380)).map((t,i)=>(i?'L':'M')+x(t)+' '+y(cumAt(todayK(),t))).join(' '),sl=pts(1380).map((t,i)=>(i?'L':'M')+x(t)+' '+y(S.at(t))).join(' ');
+  else{const g=S.you-S.at(nowMin()),W=260,x=t=>((t-390)/(1500-390)*W).toFixed(1),mx=Math.max(60,S.at(1500),S.you)*1.1,y=v=>(38-(v/mx)*36).toFixed(1);
+    const pts=t0=>{const o=[];for(let t=390;t<=t0;t+=30)o.push(t);o.push(t0);return o};
+    const yl=pts(Math.min(nowMin(),1500)).map((t,i)=>(i?'L':'M')+x(t)+' '+y(cumAt(todayK(),t))).join(' '),sl=pts(1500).map((t,i)=>(i?'L':'M')+x(t)+' '+y(S.at(t))).join(' ');
     race=`<div class="sx-g"><b class="num">${g>=0?'+':'−'}${fmH(Math.abs(g))}</b><span>${g>=0?'ahead of':'behind'} ${S.foe}</span></div>
       <svg viewBox="0 0 ${W} 40" preserveAspectRatio="none"><path class="sl" d="${sl}"/><path class="yl" d="${yl}"/></svg>
       <div class="sx-who"><span>You today <b>${fmH(S.you)} h</b></span><span>${S.Foe} by now <b>${fmH(S.at(nowMin()))} h</b></span></div>`}
@@ -338,7 +340,7 @@ function bvBehind(){try{const S=shadow();return !!(S&&S.at&&S.you<S.at(nowMin())
 function bvDays(){return Math.ceil((EXAM-new Date(todayK()+'T00:00'))/864e5)}
 /* the app's own Focus code calls this at each moment (index.html) */
 window.bakuStudy=function(ev,x){x=x||{};const S=bvS();
-  if(ev==='start'){baku(nowMin()>=1290?'night':bvBehind()?'behind':'study.start');return}
+  if(ev==='start'){baku(nowMin()>=1410?'night':bvBehind()?'behind':'study.start');return}
   if(ev==='away'){baku(x.count>=2?'study.parents':'study.away',{left:Math.max(1,Math.min(50,x.left|0))});return}
   if(ev==='quit1'){S.quits=(S.quits||0)+1;wr(BVK,S);baku(S.quits===1?(Math.random()<.5?'quit.warn':'quit.man'):'quit.parents');return}
   if(ev==='sessDone'){baku(x.blockDone?'done':'break.start',x.blockDone?{}:{brk:x.brk});return}
@@ -466,8 +468,8 @@ function targetPop(){if(document.querySelector('.sx-pop'))return;const P=prof(),
     <label>Why I started<textarea data-prof="why" rows="3">${esc2(P.why)}</textarea></label><label>Worst-day line<input data-prof="line" value="${esc2(P.line)}"></label>
     <button class="sx-go" data-popclose>Done</button></div>`;document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-popclose]')){o.remove();render()}})}
 
-/* ---------- sleep guard: first open after 23:00 in this mode, once a night ---------- */
-function sleepGuard(){const m=nowMin();if(!isShadow()||!(m>=1380||m<270))return;const night=m<270?dk(add(now(),-1)):todayK();if(SYS.guard===night)return;SYS.guard=night;saveSys();
+/* ---------- sleep guard: first open after 01:00 (v16 sleep time) and before 05:30, once a night ---------- */
+function sleepGuard(){const m=nowMin();if(!isShadow()||!(m>=1500||m<330))return;const night=m<330?dk(add(now(),-1)):todayK();if(SYS.guard===night)return;SYS.guard=night;saveSys();
   logI('say:sleep');overlay(`<div class="sh-first"><div class="sh-k">${hm(m)}</div><h2>Sleep is part of the plan.</h2><p>Close it.</p></div>`,0)}
 
 /* ---------- Shadow fonts ---------- */
@@ -547,8 +549,8 @@ function focBlk(){const{b,cur}=blockNow(),el=q1('#sxfBlk');if(!el)return;
 function cfListF(){const el=q1('#sxfCfL');if(!el)return;const tk=todayK(),L=(typeof CF!=='undefined'?CF:[]).filter(x=>x.d===tk).slice(-3).reverse();
   el.innerHTML=L.map(x=>`<div class="q"><span class="num">${x.ok?'✓':'?'}</span><span>${esc2(x.q)}</span></div>`).join('');
   const s=q1('#sxfCfU'),src=q1('#cfUnit');if(s&&src&&document.activeElement!==s){s.innerHTML=src.innerHTML;s.value=src.value}}
-function raceSvg(S,tk){const t0=360,t1=1380,X=t=>((t-t0)/(t1-t0)*260).toFixed(1),you=SYS.ses[tk]||[],m=nowMin();
-  const shEnd=S.days.length?S.at(1440):0,vm=Math.max(60,shEnd,S.you+(fRun&&fPhase==='focus'?FMODES[fMode].f:0))*1.08,Y=v=>(80-v/vm*76).toFixed(1);
+function raceSvg(S,tk){const t0=390,t1=1500,/* v16 day 06:30-01:00 */X=t=>((t-t0)/(t1-t0)*260).toFixed(1),you=SYS.ses[tk]||[],m=nowMin();
+  const shEnd=S.days.length?S.at(1500):0,vm=Math.max(60,shEnd,S.you+(fRun&&fPhase==='focus'?FMODES[fMode].f:0))*1.08,Y=v=>(80-v/vm*76).toFixed(1);
   let yp=`M${X(t0)} ${Y(0)}`,c=0;you.slice().sort((a,b)=>a[0]-b[0]).forEach(([t,v])=>{yp+=` L${X(t)} ${Y(c)} L${X(t)} ${Y(c+v)}`;c+=v});yp+=` L${X(Math.min(m,t1))} ${Y(c)}`;
   let sp='';if(S.days.length)for(let t=t0;t<=t1;t+=15)sp+=(sp?' L':'M')+X(t)+' '+Y(S.at(t));
   const pend=fRun&&fPhase==='focus'?`<path class="pend" d="M${X(m)} ${Y(c)} L${X(Math.min(t1,m+fLeft/60))} ${Y(c+FMODES[fMode].f)}"/>`:'';

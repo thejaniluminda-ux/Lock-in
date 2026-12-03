@@ -5,7 +5,7 @@
 import {EX,SESS,MUSCLES,START,sessionFor,blocksFor,isDeload,lastSat,phase} from './plan.js';
 export const KEY='lockin-workout-v1',PKEY='lockin-wo-photos-v1';
 /* the app's own clock (the test copies replace Date, so module code follows the fake date too) */
-export const today=()=>new Date();
+export const today=()=>{const n=new Date();return n.getHours()<1?new Date(n.getFullYear(),n.getMonth(),n.getDate()-1,23,59):n};/* v16: 00:00-01:00 still belongs to the day before (his day ends at 01:00) */
 export const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 export const addD=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
 export const mondayOf=d=>addD(d,-((d.getDay()+6)%7));

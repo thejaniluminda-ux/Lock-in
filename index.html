@@ -368,7 +368,7 @@ body.page-cal #calPage{display:grid}
 .dh.today span{color:var(--lav)}
 .dh.today b{background:var(--lav);color:#16121f;font-weight:500;box-shadow:0 0 16px rgba(185,168,255,.5)}
 .dh.off span{color:#ff8a7a}
-.cbody{position:relative;height:calc(17 * 64px);margin-top:8px}
+.cbody{position:relative;height:calc(18.5 * 64px);margin-top:8px}
 .gut div{height:64px;font-size:10.5px;color:var(--ink-3);text-align:right;padding-right:9px;transform:translateY(-7px);font-variant-numeric:tabular-nums}
 .col{position:relative;border-left:1px solid rgba(255,255,255,.05);
   background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,.055) 0,rgba(255,255,255,.055) 1px,transparent 1px,transparent 64px)}
@@ -1300,8 +1300,12 @@ $('#fsBtn').addEventListener('click',async()=>{
 
 const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+/* plan v16 (3 Dec 2026, his call): his day runs 07:00 to 01:00 (Friday from 06:30). 00:00-00:59 still belongs to the day
+   before: planDate()/planKey() = the plan day now, planMin() = minutes since that day's midnight (00:30 = 1470). */
+const DAY_CUT=60,planDate=t=>{const s=new Date((t!=null?+t:Date.now())-DAY_CUT*6e4);return new Date(s.getFullYear(),s.getMonth(),s.getDate())},
+  planKey=t=>dkey(planDate(t)),planMin=t=>{const n=t!=null?new Date(+t):new Date(),m=n.getHours()*60+n.getMinutes();return m<DAY_CUT?m+1440:m};
 /* ================= Lock In data + scheduler ================= */
-const START=new Date(2026,10,25)/* the real run starts Wed 25 Nov 2026 (his call, 24 Nov, after the hospital): day 1 from zero. Nothing before it counts as missed */,EXAM=new Date(2027,7,3),CLASSES_BY=new Date(2027,4,31),JULY=new Date(2027,6,1);
+const START=new Date(2026,11,4)/* plan v16: the real run starts Fri 4 Dec 2026 (his call, 3 Dec): day 1 from zero again. Nothing before it counts as missed */,EXAM=new Date(2027,7,3),CLASSES_BY=new Date(2027,4,31),JULY=new Date(2027,6,1);
 const REC={mech:'https://t.me/Sci_Link/1007',therm:'https://t.me/Sci_Link/876',cur:'https://t.me/Sci_Link/1094',wave:'https://t.me/Sci_Link/1184',light:'https://t.me/Sci_Link/1214',mag:'https://t.me/Sci_Link/1207',elec:'https://t.me/Sci_Link/1255',matter:'https://t.me/Sci_Link/1354',estat:'https://t.me/Sci_Link/1448',mprop:'https://t.me/Sci_Link/1524',grav:'https://t.me/Sci_Link/1645',
   calc:'https://t.me/Sci_Link/855',redox:'https://www.youtube.com/live/Swwr_vNYU5s',bond:'https://t.me/Sci_Link/884',sblock:'https://youtu.be/G23RPKI--MY',pblock:'https://t.me/Sci_Link/865',dblock:'https://t.me/Sci_Link/865',period:'https://t.me/Sci_Link/858',kin:'https://t.me/Sci_Link/937',ener:'https://t.me/Sci_Link/1040',gas:'https://t.me/Sci_Link/1113',org:'https://t.me/Sci_Link/2194',isom:'https://youtu.be/upeffNyWyPA',guna:'https://youtube.com/live/Ibfn2DWZHog',equil:'https://t.me/Sci_Link/1331',echem:'https://t.me/Sci_Link/1498',ind:'https://t.me/Sci_Link/1227',
   mSep:'https://t.me/Vikumlk/213',mOct:'https://t.me/Vikumlk/214',mNov:'https://t.me/Vikumlk/234',mPure26:'https://t.me/Vikumlk/117',mApp26:'https://t.me/Vikumlk/119'};
@@ -1472,10 +1476,11 @@ function buildPlan(hist){
     for(let j=0;j<ws.length;j++){if(pos<ws[j])return b.t[j];pos-=ws[j]}return b.t[b.t.length-1]};
   /* v14 Maths catch-up: every live class held before day 1 becomes a 5 h recording, in blueprint order (September, October,
      then every November class before day 1; their topics are the plan's best estimate from the blueprint month).
-     v15 (24 Nov 2026, restart from 25 Nov): the November list runs up to the day before START (3, 6, 10, 13, 17, 20, 24 Nov) */
+     v15 (24 Nov 2026, restart from 25 Nov): the November list runs up to the day before START (3, 6, 10, 13, 17, 20, 24 Nov)
+     v16 (3 Dec 2026, restart from Fri 4 Dec): every Tue/Fri class up to Thu 3 Dec (adds 27 Nov and 1 Dec, a December class) */
   {const L=MCU.map(m=>({si:m[0],en:m[1],tag:m[2],rec:REC[m[3]],from:m[3]==='mSep'?'September':'October'}));
     const seen={};for(const ds of (()=>{const o=[];for(let x=new Date(2026,10,1);x<START;x=addD(x,1))if(x.getDay()===2||x.getDay()===5)o.push(kOf(x));return o})()){const t=liveTopic(new Date(ds+'T00:00'));if(!t)continue;seen[t[1]]=(seen[t[1]]||0)+1;
-      L.push({si:t[0]+(seen[t[1]]>1?' '+seen[t[1]]:''),en:t[1]+(seen[t[1]]>1?' (class '+seen[t[1]]+')':''),tag:'Live '+ds.slice(8)+' Nov',rec:REC.mNov,from:'November'})}
+      const dec=ds.slice(5,7)==='12';L.push({si:t[0]+(seen[t[1]]>1?' '+seen[t[1]]:''),en:t[1]+(seen[t[1]]>1?' (class '+seen[t[1]]+')':''),tag:'Live '+ds.slice(8)+(dec?' Dec':' Nov'),rec:dec?'':REC.mNov,from:dec?'December':'November'})}
     L.forEach((m,i)=>mcu.push({iid:'mcu:'+(i+1),unit:'',deps:[],subj:'maths',h:5,title:`ගණිත පසු පන්තිය: ${m.si}`,sub:`Combined Maths catch-up recording: ${m.en} (${m.from} live class you missed)`,tag:'Maths catch-up',rec:m.rec,topic:{si:m.si,en:m.en,rec:m.rec}}))}
   let ADD=null;
   let MPEND=null;/* a Maths catch-up recording whose Part 2 is still to come */
@@ -1531,10 +1536,10 @@ function buildPlan(hist){
       /* Part 2 of a split recording always comes first in the next class slot (the next day), even in a buffer week */
       if(PEND){const P=PEND;PEND=null;const m=Math.round(P.rem*60);add(t,t+m,P.it.subj,'class',Object.assign({},P.it,{title:P.it.title+' · Part 2',sub:P.it.sub+' (part 2)'}),{part:2,iid:P.it.iid+'b',deps:[P.it.iid+'a'],full:P.it.h});today.push(P.it);complete(P.it,t+m);t+=m;c-=P.rem;got=P.it}
       if(buffer&&t===s){if(cap>=5&&mcu.length&&!MPEND){mcuPut(s,5);slotEnd=s+300;return null}
-        const sj=['phy','chem'][rot++%2];add(s,fill,sj,'study',s<800?{title:'Buffer: catch up anything skipped',sub:'Buffer week. First anything skipped or owed, then the oldest unticked block.',tag:'Buffer week',refs:['buffer']}:{title:'Buffer: redo your weakest learned unit',sub:'Buffer week. The weakest unit on the Report radar: questions from a blank page, then check.',tag:'Buffer week',refs:['buffer']});slotEnd=fill;return null}
+        const sj=['phy','chem'][rot++%2];add(s,fill,sj,'study',s<860?{title:'Buffer: catch up anything skipped',sub:'Buffer week. First anything skipped or owed, then the oldest unticked block.',tag:'Buffer week',refs:['buffer']}:{title:'Buffer: redo your weakest learned unit',sub:'Buffer week. The weakest unit on the Report radar: questions from a blank page, then check.',tag:'Buffer week',refs:['buffer']});slotEnd=fill;return null}
       if(!buffer&&c>=1.5){const it=take(t===s?names:[...names,'phyB','chemB'],c,allowDay&&t===s);
-        if(it&&it.day){add(s,s+300,it.subj,'class',it);slotEnd=855+Math.round((it.h-5)*60);add(855,slotEnd,it.subj,'class',{title:it.title+' (after lunch)',sub:it.sub+' (same seminar, continued after lunch: one sitting, not a split)',tag:it.tag,rec:it.rec,unit:it.unit},{iid:it.iid+'b',deps:[it.iid],part:2,cont:true});complete(it,slotEnd);
-          if(slotEnd<1000){put(slotEnd,1020,pick(it.subj));slotEnd=1020}else if(slotEnd<1020){L(slotEnd,1020,'Short break');slotEnd=1020}return it}
+        if(it&&it.day){add(s,s+300,it.subj,'class',it);slotEnd=915+Math.round((it.h-5)*60);add(915,slotEnd,it.subj,'class',{title:it.title+' (after lunch)',sub:it.sub+' (same seminar, continued after lunch: one sitting, not a split)',tag:it.tag,rec:it.rec,unit:it.unit},{iid:it.iid+'b',deps:[it.iid],part:2,cont:true});complete(it,slotEnd);
+          if(slotEnd<1060){put(slotEnd,1080,pick(it.subj));slotEnd=1080}else if(slotEnd<1080){L(slotEnd,1080,'Short break');slotEnd=1080}return it}
         if(it){const e=t+Math.round(it.h*60);add(t,e,it.subj,'class',it);complete(it,e);t=e;c-=it.h;got=it}
         else if(c>=3-.01&&next2ok(d)){const sp=take(['phyA','chemA'],c,false,true);if(sp){const e=t+180;add(t,e,sp.subj,'class',Object.assign({},sp,{title:sp.title+' · Part 1',sub:sp.sub+' (part 1)'}),{part:1,iid:sp.iid+'a',full:sp.h});PEND={it:sp,rem:2,from:k};t=e;c-=3;got=sp}}}
       if(t===s){const sj=['phy','chem'][rot++%2],c2=allEmpty()?{title:'ඒකක පසුගිය ප්‍රශ්න: දුර්වල ඒකක',sub:'All classes done. Past-paper questions on your weakest units.',tag:'Revision',subj:sj,refs:['post']}:pick(sj);put(s,fill,c2);slotEnd=fill;return null}
@@ -1542,13 +1547,15 @@ function buildPlan(hist){
       if(t<fill){if(fill-t>=20)put(t,fill,pick(got?got.subj:'phy'));else L(t,fill,'Short break');t=fill}
       slotEnd=t;return got;
     };
-    /* 19:00 evening study: spaced recall first, then practice (the day budget trims the end) */
-    const evening=()=>{const hard=[1,3,5].includes(w),t=1140+recall(1140,hard?60:45);put(t,1350,pick(['maths','phy','chem'][rot++%3]))};
-    const afternoonOff=t=>{L(t,t+30,'Workout');L(t+30,t+60,'Shower');L(t+60,1140,'Free time and dinner')};
-    const night=()=>{L(1350,1365,'Review and check tomorrow',{kind:'review'});L(1365,1380,'Screens off, sleep')};
+    /* v16 frame (3 Dec 2026, his call): wake 07:00 (Friday 06:30), sleep 01:00. Minutes run past midnight: 00:15 = 1455.
+       20:00 evening study until 00:15: spaced recall first, then practice (the day budget trims the end) */
+    const evening=()=>{const hard=[1,3,5].includes(w),t=1200+recall(1200,hard?60:45);put(t,1455,pick(['maths','phy','chem'][rot++%3]))};
+    const afternoonOff=t=>{L(t,t+30,'Workout');L(t+30,t+60,'Shower');L(t+60,1200,'Free time and dinner')};
+    const night=()=>{L(1455,1485,'Review and check tomorrow',{kind:'review'});L(1485,1500,'Screens off, sleep')};
     const paperOr=(s,e,subj)=>{const i=papers.findIndex(x=>!subj||x.subj===subj);const p=i>=0?papers.splice(i,1)[0]:(papers.length?papers.shift():null);if(p)add(s,e,p.subj,'study',p);else put(s,e,pick(subj||'phy'))};
-    /* 06:00 to 23:00 frame. Brother and sister use the bathroom until 07:30, so study in your room first */
-    L(360,375,'Wake, water, stretch',{sub:'10-minute stretch in your room'});
+    /* 07:00 to 01:00 frame (v16). Friday (live Maths at 08:00) wakes at 06:30 and has no morning study block */
+    const FRI=w===5&&!july;
+    if(FRI)L(390,405,'Wake, water, stretch',{sub:'Live Maths at 08:00. 10-minute stretch in your room'});else L(420,435,'Wake, water, stretch',{sub:'10-minute stretch in your room'});
     const PSUB=[['phy','Physics','භෞතික විද්‍යාව'],['chem','Chemistry','රසායන විද්‍යාව'],['maths','Combined Maths','සංයුක්ත ගණිතය']];
     /* v14: a full paper only once every topic in it is learned (Physics and Chemistry after the last class, Maths from July).
        Before that, a paper day is past-paper questions from learned units only. */
@@ -1556,11 +1563,11 @@ function buildPlan(hist){
     const paperSubj=()=>{for(let i=0;i<3;i++){const sj=PSUB[pr++%3];if(fullOK(sj)||SEQ.some(x=>x.subj===sj[0]))return sj}return PSUB[0]};
     const paperDay=sj=>{/* one ~5 h paper, then ~3 h checking */
       const full=fullOK(sj);
-      add(495,795,sj[0],'paper',full?{title:`සම්පූර්ණ ප්‍රශ්න පත්‍රය: ${sj[2]}`,sub:`Full ${sj[1]} paper, exam conditions`,tag:'Paper day',refs:['post']}
-        :{title:`පසුගිය ප්‍රශ්න දිනය: ${sj[2]} (ඉගෙනගත් ඒකක)`,sub:`${sj[1]}: past-paper questions from learned units only, 5 hours in exam conditions. Not a full paper yet: it would test topics you have not learned.`,tag:'Paper day',refs:['learned:'+sj[0]]});L(795,855,'Lunch');
-      add(855,1035,sj[0],'paper',{title:'ප්‍රශ්න පත්‍රය පරීක්ෂා කිරීම',sub:'Check the paper, log marks and weak spots',tag:'Paper day',refs:full?['post']:['learned:'+sj[0]]});
-      L(1035,1065,'Workout');L(1065,1080,'Shower');L(1080,1140,'Free time and dinner')};
-    const formula=sj=>study(375,450,sj[0],`${sj[2]}: සූත්‍ර සහ ඉක්මන් සමාලෝචනය`,`${sj[1]}: formula sheet and quick review of learned units before the paper`,'','',{refs:[fullOK(sj)?'post':'learned:'+sj[0]]});
+      add(555,855,sj[0],'paper',full?{title:`සම්පූර්ණ ප්‍රශ්න පත්‍රය: ${sj[2]}`,sub:`Full ${sj[1]} paper, exam conditions`,tag:'Paper day',refs:['post']}
+        :{title:`පසුගිය ප්‍රශ්න දිනය: ${sj[2]} (ඉගෙනගත් ඒකක)`,sub:`${sj[1]}: past-paper questions from learned units only, 5 hours in exam conditions. Not a full paper yet: it would test topics you have not learned.`,tag:'Paper day',refs:['learned:'+sj[0]]});L(855,915,'Lunch');
+      add(915,1095,sj[0],'paper',{title:'ප්‍රශ්න පත්‍රය පරීක්ෂා කිරීම',sub:'Check the paper, log marks and weak spots',tag:'Paper day',refs:full?['post']:['learned:'+sj[0]]});
+      L(1095,1125,'Workout');L(1125,1140,'Shower');L(1140,1200,'Free time and dinner')};
+    const formula=sj=>study(435,510,sj[0],`${sj[2]}: සූත්‍ර සහ ඉක්මන් සමාලෝචනය`,`${sj[1]}: formula sheet and quick review of learned units before the paper`,'','',{refs:[fullOK(sj)?'post':'learned:'+sj[0]]});
     /* the Tue/Fri live Maths class (fixed). Its notes review the same evening is its consolidation */
     const live=(s,e,lt)=>{add(s,e,'maths','class',{title:'සංයුක්ත ගණිතය: සජීවී පන්තිය',sub:'Combined Maths live class',tag:'Live · 2027',rec:d<new Date(2026,11,1)?REC.mNov:''},{fixed:true,topic:lt?lt[1]:'',iid:'live:'+k});
       if(lt){mAdd({si:lt[0],en:lt[1],rec:''});const m={iid:'live:'+k,subj:'maths',title:'සජීවී පන්තිය: '+lt[0],topic:{si:lt[0],en:lt[1]},unit:'',rec:''};taken.add(m.iid);compl[m.iid]={k,e};SEQ.push(m);[3,7,21].forEach(n=>recallQ.push({it:m,n,due:kOf(addD(d,n))}))}};
@@ -1569,90 +1576,96 @@ function buildPlan(hist){
     const weak=(s,e)=>{const sj=PSUB[rot++%3];add(s,e,sj[0],'study',{title:wkT(sj),sub:`${sj[1]}: unit past papers for your weakest learned unit on the Report radar (lowest score first). Time it, mark it, log the score.`,tag:'Weak unit',refs:['post']})};
     if(july){
       /* July: full papers most days */
-      if(w===0){study(375,450,'maths','සංයුක්ත ගණිතය: දුර්වල තැන්','Fix this week’s weakest paper questions','','',{refs:['post']});L(450,465,'Shower');L(465,495,'Breakfast');study(495,750,'phy','සතියේ ප්‍රශ්න පත්‍ර සමාලෝචනය','Review this week’s papers and update your weak-spot radar','','',{refs:['post']});L(750,810,'Lunch');study(810,1020,'chem','දුර්වල ඒකක ප්‍රතිශෝධනය','Revise the weakest units from the radar','','',{refs:['post']});L(1020,1050,'Rest: walk',{sub:'Easy walk and stretch. Sunday is the workout rest day.'});L(1050,1350,'Off duty',{sub:'Sunday evening is yours'})}
-      else if(w===3){put(375,450,pick('maths'));L(450,465,'Shower');L(465,495,'Breakfast');weak(495,750);L(750,810,'Lunch');weak(810,1020);afternoonOff(1020);evening()}
-      else{const sj=PSUB[pr++%3];formula(sj);L(450,465,'Shower');L(465,495,'Breakfast');paperDay(sj);
-        study(1140,1230,sj[0],'වැරදි ප්‍රශ්න නැවත කිරීම','Redo the questions you got wrong','','',{refs:['post'],keep:true});{const t=1230+recall(1230,[1,3,5].includes(w)?60:15);if(t<1350)L(t,1350,'Free time',{sub:'Paper day: the evening is lighter on purpose.'})}}
+      if(w===0){study(435,510,'maths','සංයුක්ත ගණිතය: දුර්වල තැන්','Fix this week’s weakest paper questions','','',{refs:['post']});L(510,525,'Shower');L(525,555,'Breakfast');study(555,810,'phy','සතියේ ප්‍රශ්න පත්‍ර සමාලෝචනය','Review this week’s papers and update your weak-spot radar','','',{refs:['post']});L(810,870,'Lunch');study(870,1080,'chem','දුර්වල ඒකක ප්‍රතිශෝධනය','Revise the weakest units from the radar','','',{refs:['post']});L(1080,1110,'Rest: walk',{sub:'Easy walk and stretch. Sunday is the workout rest day.'});L(1110,1455,'Off duty',{sub:'Sunday evening is yours'})}
+      else if(w===3){put(435,510,pick('maths'));L(510,525,'Shower');L(525,555,'Breakfast');weak(555,810);L(810,870,'Lunch');weak(870,1080);afternoonOff(1080);evening()}
+      else{const sj=PSUB[pr++%3];formula(sj);L(510,525,'Shower');L(525,555,'Breakfast');paperDay(sj);
+        study(1200,1290,sj[0],'වැරදි ප්‍රශ්න නැවත කිරීම','Redo the questions you got wrong','','',{refs:['post'],keep:true});{const t=1290+recall(1290,[1,3,5].includes(w)?60:15);if(t<1455)L(t,1455,'Free time',{sub:'Paper day: the evening is lighter on purpose.'})}}
       night();
     }else if(post&&(w===1||w===3||w===4)){
-      if([3,1,4].slice(0,Math.min(3,1+pw)).includes(w)){const sj=paperSubj();formula(sj);L(450,465,'Shower');L(465,495,'Breakfast');
-        paperDay(sj);study(1140,1230,sj[0],'වැරදි ප්‍රශ්න නැවත කිරීම','Redo the questions you got wrong','','',{refs:[fullOK(sj)?'post':'learned:'+sj[0]],keep:true});{const t=1230+recall(1230,[1,3,5].includes(w)?60:15);if(t<1350)L(t,1350,'Free time',{sub:'Paper day: the evening is lighter on purpose.'})}}
-      else{put(375,450,pick('chem'));L(450,465,'Shower');L(465,495,'Breakfast');weak(495,795);L(795,855,'Lunch');weak(855,1020);afternoonOff(1020);evening()}
+      if([3,1,4].slice(0,Math.min(3,1+pw)).includes(w)){const sj=paperSubj();formula(sj);L(510,525,'Shower');L(525,555,'Breakfast');
+        paperDay(sj);study(1200,1290,sj[0],'වැරදි ප්‍රශ්න නැවත කිරීම','Redo the questions you got wrong','','',{refs:[fullOK(sj)?'post':'learned:'+sj[0]],keep:true});{const t=1290+recall(1290,[1,3,5].includes(w)?60:15);if(t<1455)L(t,1455,'Free time',{sub:'Paper day: the evening is lighter on purpose.'})}}
+      else{put(435,510,pick('chem'));L(510,525,'Shower');L(525,555,'Breakfast');weak(555,855);L(855,915,'Lunch');weak(915,1080);afternoonOff(1080);evening()}
       night();
     }else if(w===1||w===3||w===4){
-      put(375,450,pick(w===3?'phy':'chem'));
-      L(450,465,'Shower');L(465,495,'Breakfast');
-      const a=slotClass(495,5,['phyA','chemA'],true,795);
-      L(795,855,'Lunch');
-      if(!(a&&a.day))slotClass(855,3,['phyB','chemB'],false,1020);
-      afternoonOff(Math.max(1020,slotEnd));
+      /* v16 class day: 07:15 study (consolidation), 09:15-14:15 five-hour class, 15:15-18:00 second class (a 3 h recording runs to 18:15) */
+      put(435,510,pick(w===3?'phy':'chem'));
+      L(510,525,'Shower');L(525,555,'Breakfast');
+      const a=slotClass(555,5,['phyA','chemA'],true,855);
+      L(855,915,'Lunch');
+      if(!(a&&a.day))slotClass(915,3,['phyB','chemB'],false,1080);
+      afternoonOff(Math.max(1080,slotEnd));
       evening();night();
     }else if(w===2){
-      put(375,450,pick('chem'));L(450,465,'Shower');L(465,495,'Breakfast');
-      slotClass(495,3.5,['phyB','chemB'],false,705);
-      L(705,735,'Workout');L(735,780,'Lunch');
+      /* v16 Tuesday: 09:15-12:15 class (3 h cap), workout 12:15, lunch 13:15, rest, live Maths 15:00-20:00, notes review 21:00 */
+      put(435,510,pick('chem'));L(510,525,'Shower');L(525,555,'Breakfast');
+      slotClass(555,3,['phyB','chemB'],false,735);
+      L(735,765,'Workout');L(765,795,'Shower');L(795,840,'Lunch');
       const lt=liveTopic(d);
       /* v14: no read-ahead before a class (learn first). Rest before five hours of live class */
-      L(780,885,'Rest before the live class',{sub:'Eat, rest your eyes, set up. New topics come from the class itself.'});L(885,900,'Get ready');
+      L(840,885,'Rest before the live class',{sub:'Rest your eyes, set up. New topics come from the class itself.'});L(885,900,'Get ready');
       live(900,1200,lt);
       L(1200,1260,'Shower and dinner');
       study(1260,1350,'maths',lt?`අද පන්තියේ සටහන් සමාලෝචනය: ${lt[0]}`:'අද පන්තියේ සටහන් සමාලෝචනය',lt?`Review today’s Maths notes (${lt[1]}): blank-page recall first, then the notes`:'Review today’s Maths class notes','','',{refs:['live:'+k],keep:true,cons:true});
+      put(1350,1455,pick(['phy','chem'][rot++%2]));
       night();
     }else if(w===5){
-      put(375,450,pick('phy'));L(450,465,'Shower');L(465,480,'Quick breakfast at your desk');
+      /* v16 Friday: wake 06:30, shower, breakfast, live Maths 08:00-13:00. No morning study, so the consolidation of earlier
+         classes is at 14:00 (before the 15:00 recording, which may be the next class of the same unit) */
+      L(405,435,'Shower');L(435,465,'Breakfast');L(465,480,'Get ready',{sub:'Desk, notes, link open. Live Maths at 08:00.'});
       const lt=liveTopic(d);
       live(480,780,lt);
       L(780,840,'Lunch');
+      put(840,900,k===kOf(START)&&SELF.length?SELF.shift():pick('phy'));
       /* plan v13 (17 Nov 2026, his Option 2): a 3 h recording after the Maths class, so Friday is 8 h of class */
-      slotClass(840,3,['phyB','chemB'],false,1020);
-      afternoonOff(Math.max(1020,slotEnd));
-      study(1140,1230,'maths',lt?`ගණිත සටහන් සහ ප්‍රශ්න: ${lt[0]}`:'ගණිත පන්තියේ සටහන් සහ ප්‍රශ්න',lt?`Notes and questions on ${lt[1]} (today’s class)`:'Maths class notes and questions','','',{refs:['live:'+k],keep:true,cons:true});
-      const t=1230+recall(1230,60);put(t,1350,pick(['phy','chem'][rot++%2]));night();
+      slotClass(900,3,['phyB','chemB'],false,1080);
+      afternoonOff(Math.max(1080,slotEnd));
+      study(1200,1290,'maths',lt?`ගණිත සටහන් සහ ප්‍රශ්න: ${lt[0]}`:'ගණිත පන්තියේ සටහන් සහ ප්‍රශ්න',lt?`Notes and questions on ${lt[1]} (today’s class)`:'Maths class notes and questions','','',{refs:['live:'+k],keep:true,cons:true});
+      const t=1290+recall(1290,60);put(t,1455,pick(['phy','chem'][rot++%2]));night();
     }else if(w===6){
       if(d>=new Date(2027,0,1)){
-        const sj=paperSubj();formula(sj);L(450,465,'Shower');L(465,495,'Breakfast');
+        const sj=paperSubj();formula(sj);L(510,525,'Shower');L(525,555,'Breakfast');
         paperDay(sj);
       }else{
-        put(375,450,pick('maths'));L(450,465,'Shower');L(465,495,'Breakfast');
-        const sa=slotClass(495,5,['phyA','chemA'],true,795);L(795,855,'Lunch');
+        put(435,510,pick('maths'));L(510,525,'Shower');L(525,555,'Breakfast');
+        const sa=slotClass(555,5,['phyA','chemA'],true,855);L(855,915,'Lunch');
         /* v14: Part 1 (3 h) of a Maths catch-up recording on Saturday afternoon; Part 2 tomorrow */
-        if(sa&&sa.day)afternoonOff(Math.max(1020,slotEnd));
-        else if(!buffer&&mcu.length&&!MPEND){mcuPut(855,3);afternoonOff(1035)}
-        else{paperOr(855,1020);afternoonOff(1020)}
+        if(sa&&sa.day)afternoonOff(Math.max(1080,slotEnd));
+        else if(!buffer&&mcu.length&&!MPEND){mcuPut(915,3);afternoonOff(1095)}
+        else{paperOr(915,1080);afternoonOff(1080)}
       }
       evening();night();
     }else{
-      put(375,450,pick('maths'));L(450,465,'Shower');L(465,495,'Breakfast');
-      let t=495;
-      if(!measDone){measDone=true;study(495,750,'phy','මිනුම්: ස්වයං අධ්‍යයනය 2','Measurement self-study, part 2: errors, uncertainties and the instruments (vernier, micrometer, spherometer). This unit has no class.','~5% of paper','',{refs:['self']});L(750,810,'Lunch');t=810;
+      put(435,510,pick('maths'));L(510,525,'Shower');L(525,555,'Breakfast');
+      let t=555;
+      if(!measDone){measDone=true;study(555,810,'phy','මිනුම්: ස්වයං අධ්‍යයනය 2','Measurement self-study, part 2: errors, uncertainties and the instruments (vernier, micrometer, spherometer). This unit has no class.','~5% of paper','',{refs:['self']});L(810,870,'Lunch');t=870;
         if(MPEND){mcuP2(t);t+=120}
         study(t,t+45,'phy','මිනුම්: පසුගිය ප්‍රශ්න','Measurement: past-paper questions (parts 1 and 2 are done)','~5% of paper','',{refs:['self']});t+=45}
       else if(mcu.length||MPEND){
         /* v14 Maths catch-up on Sunday: a whole 5 h recording in the morning, Part 2 of Saturday's in the afternoon */
         /* Part 2 of Saturday's recording comes first (blueprint order); the next recording is then done as 3 h + 2 h the same day */
-        if(MPEND){mcuP2(495);t=615;
-          if(mcu.length){L(615,630,'Short break');mcuPut(630,3);L(810,870,'Lunch');mcuP2(870);t=990}
-          else{paperOr(615,750,'phy');L(750,810,'Lunch');t=810}}
-        else{mcuPut(495,5);L(795,855,'Lunch');t=855}}
+        if(MPEND){mcuP2(555);t=675;
+          if(mcu.length){L(675,690,'Short break');mcuPut(690,3);L(870,930,'Lunch');mcuP2(930);t=1050}
+          else{paperOr(675,810,'phy');L(810,870,'Lunch');t=870}}
+        else{mcuPut(555,5);L(855,915,'Lunch');t=915}}
       else{
         /* from December: a 1 h timed section first, rotating through the subjects you have started (testing effect + exam speed) */
         const tsS=d>=new Date(2026,11,1)?['phy','chem','maths'].filter(s=>SEQ.some(x=>x.subj===s)):[];
-        if(post){add(495,555,'chem','study',{title:'වැරදි බැංකුව: සතියේ සමාලෝචනය',sub:'Mistake bank, weekly review: every item due, then the oldest wrong ones. Mark each Right or Still shaky.',tag:'Mistake bank',refs:['post']});paperOr(555,750,'phy')}
+        if(post){add(555,615,'chem','study',{title:'වැරදි බැංකුව: සතියේ සමාලෝචනය',sub:'Mistake bank, weekly review: every item due, then the oldest wrong ones. Mark each Right or Still shaky.',tag:'Mistake bank',refs:['post']});paperOr(615,810,'phy')}
         else if(tsS.length){const s=tsS[tsR++%tsS.length];
-          add(495,555,s,'study',s==='maths'?{title:'කාලය මනින කොටස: Paper I Part A',sub:'Combined Maths: Part A questions from topics you have learned, timed at exam pace. Mark it and log the %.',tag:'Timed',refs:['learned:maths']}
+          add(555,615,s,'study',s==='maths'?{title:'කාලය මනින කොටස: Paper I Part A',sub:'Combined Maths: Part A questions from topics you have learned, timed at exam pace. Mark it and log the %.',tag:'Timed',refs:['learned:maths']}
             :{title:'කාලය මනින කොටස: Paper I MCQ',sub:`${s==='phy'?'Physics':'Chemistry'}: 25 Paper I MCQs from units you have learned, in 1 hour (exam pace). Mark it and log the %.`,tag:'Timed',refs:['learned:'+s]});
-          paperOr(555,750,'phy')}
-        else paperOr(495,750,'phy');
-        L(750,810,'Lunch');t=810}
-      if(t<975){paperOr(t,975,'chem');t=975}
-      t+=recall(t,1020-t);if(t<1020)put(t,1020,pick('chem'));
-      L(1020,1050,'Rest: walk',{sub:'Easy walk and stretch. Sunday is the workout rest day.'});L(1050,1350,'Off duty',{sub:'Sunday evening is yours. Skipped blocks land here first.'});
+          paperOr(615,810,'phy')}
+        else paperOr(555,810,'phy');
+        L(810,870,'Lunch');t=870}
+      if(t<1035){paperOr(t,1035,'chem');t=1035}
+      t+=recall(t,1080-t);if(t<1080)put(t,1080,pick('chem'));
+      L(1080,1110,'Rest: walk',{sub:'Easy walk and stretch. Sunday is the workout rest day.'});L(1110,1455,'Off duty',{sub:'Sunday evening is yours. Skipped blocks land here first.'});
       night();
     }
-    /* 06:15 block (v14): consolidate the classes learned since the last one (the 1-day review), before that unit's next class.
-       Until something is learned, it stays a self-study block */
-    const mo=ev.find(e=>e.s===375&&e.kind==='study');
-    if(mo){const cp=consPend.filter(x=>compl[x.iid]&&compl[x.iid].k<k);
+    /* morning block (v16: 07:15, or Friday 14:00 after the live class): consolidate the classes learned since the last one
+       (the 1-day review), before that unit's next class. Until something is learned, it stays a self-study block */
+    const MO=FRI?840:435,mo=ev.find(e=>e.s===MO&&e.kind==='study');
+    if(mo){mo.morn=true;const cp=consPend.filter(x=>compl[x.iid]&&compl[x.iid].k<k);
       if(cp.length){cp.forEach(x=>consPend.splice(consPend.indexOf(x),1));const a=cp[0],nm=x=>x.title.replace(/^ගණිත පසු පන්තිය: /,'');
         Object.assign(mo,{subj:a.subj,title:`ඒකාබද්ධ කිරීම: ${cp.map(nm).join(' + ')}`,sub:`Consolidate (1-day review): ${CONS_HOW}`,tag:'Consolidate',unit:a.unit||'',rec:a.rec||'',cons:true,refs:cp.map(x=>x.iid)})}}
     mark(k);
@@ -1668,7 +1681,7 @@ function buildPlan(hist){
      3. Room care: a 10-minute desk reset at 22:45 every night, and a 1-hour deep clean taken from a buffer block in every buffer week. */
   {const K=Object.keys(days).sort(),reid=k=>{days[k]=days[k].map((e,i)=>Object.assign(e,{id:k+'-'+i}))};
     for(const k of K){const L=days[k];
-      const first=L.find(x=>x.s===375&&x.subj!=='life');
+      const first=L.find(x=>x.s===435&&x.subj!=='life');
       for(const e of L){
         /* 17 Nov 2026 (his call): no fasting. Breakfast stays a real meal every day; lunch and dinner are plain meals. */
         if(e.kind==='life'&&e.title==='Screens off, sleep')e.sub='10-minute desk reset first: clear the desk, pack tomorrow’s books.'}
@@ -1684,11 +1697,11 @@ function buildPlan(hist){
       const sk=kOf(addD(new Date(m+'T00:00'),6)),S=days[sk];
       /* v14: never over a consolidation or a recall block (they keep what you learned) */
       if(i%2===0&&S&&sk<'2027-06-01'&&!S.some(x=>x.kind==='class'||x.kind==='paper'||x.fixed||x.cons||x.recall)){
-        days[sk]=[{s:360,e:375,title:'Wake, water, stretch',sub:'',tag:'',subj:'life',kind:'life'},
-          {s:375,e:465,title:'Free day',sub:'Earned. No study, no workout, no guilt. Back to it tomorrow.',tag:'Free day',subj:'life',kind:'life',free:true},
-          {s:465,e:495,title:'Breakfast',sub:'',tag:'',subj:'life',kind:'life'},
-          {s:495,e:1350,title:'Free day',sub:'Earned. No study, no workout, no guilt. Back to it tomorrow.',tag:'Free day',subj:'life',kind:'life',free:true},
-          {s:1350,e:1365,title:'Review and check tomorrow',sub:'',tag:'',subj:'life',kind:'review'},{s:1365,e:1380,title:'Screens off, sleep',sub:'10-minute desk reset first: clear the desk, pack tomorrow’s books.',tag:'',subj:'life',kind:'life'}].map(e=>Object.assign({date:sk},e));reid(sk)}});
+        days[sk]=[{s:420,e:435,title:'Wake, water, stretch',sub:'',tag:'',subj:'life',kind:'life'},
+          {s:435,e:525,title:'Free day',sub:'Earned. No study, no workout, no guilt. Back to it tomorrow.',tag:'Free day',subj:'life',kind:'life',free:true},
+          {s:525,e:555,title:'Breakfast',sub:'',tag:'',subj:'life',kind:'life'},
+          {s:555,e:1455,title:'Free day',sub:'Earned. No study, no workout, no guilt. Back to it tomorrow.',tag:'Free day',subj:'life',kind:'life',free:true},
+          {s:1455,e:1485,title:'Review and check tomorrow',sub:'',tag:'',subj:'life',kind:'review'},{s:1485,e:1500,title:'Screens off, sleep',sub:'10-minute desk reset first: clear the desk, pack tomorrow’s books.',tag:'',subj:'life',kind:'life'}].map(e=>Object.assign({date:sk},e));reid(sk)}});
   }
   /* v14 day budget (his rule, 18 Nov 2026): total study including classes at most 12 h on the hard days (Mon, Wed, Fri: never
      back to back) and at most 11 h on the others. Only evening practice is trimmed; classes, papers, consolidation, recall and
@@ -1696,31 +1709,31 @@ function buildPlan(hist){
   {const HARD=[1,3,5],SD=x=>x.kind==='class'||x.kind==='study'||x.kind==='paper';
     for(const k of Object.keys(days)){const L=days[k];if(L.some(x=>x.free))continue;const lim=HARD.includes(new Date(k+'T00:00').getDay())?720:660;
       let tot=L.filter(SD).reduce((a,x)=>a+x.e-x.s,0);if(tot<=lim)continue;
-      for(const x of L.filter(x=>x.kind==='study'&&!x.cons&&!x.recall&&!x.keep&&x.s>=450).sort((a,b)=>b.s-a.s)){if(tot<=lim)break;
+      for(const x of L.filter(x=>x.kind==='study'&&!x.cons&&!x.recall&&!x.keep&&x.s>=510).sort((a,b)=>b.s-a.s)){if(tot<=lim)break;
         let cut=Math.min(x.e-x.s,tot-lim);if(x.e-x.s-cut<30)cut=x.e-x.s;x.e-=cut;tot-=cut;
-        L.push({date:k,s:x.e,e:x.e+cut,title:'Free time',sub:x.s>=1140?'Wind down. Today’s study is done.':'Rest. Today’s study hours are already full.',tag:'',subj:'life',kind:'life'})}
+        L.push({date:k,s:x.e,e:x.e+cut,title:'Free time',sub:x.s>=1200?'Wind down. Today’s study is done.':'Rest. Today’s study hours are already full.',tag:'',subj:'life',kind:'life'})}
       days[k]=L.filter(x=>x.e>x.s).sort((a,c)=>a.s-c.s).reduce((o,x)=>{const p=o[o.length-1];if(p&&p.title==='Free time'&&x.title==='Free time'&&p.e===x.s)p.e=x.e;else o.push(x);return o},[]).map((e,i)=>Object.assign(e,{id:k+'-'+i}))}}
 
   return {days,classesEnd,leftover:Object.fromEntries(Object.entries(Q).map(([n,q])=>[n,q.length])),mcuLeft:mcu.length,papersLeft:papers.length};
 }
 
 /* the plan lives in the browser; it is built once from the data above */
-const CKEY='lockin-plan-v2';
+const CKEY='lockin-plan-v2',PLAN_V=16;/* plan format version inside the key (v16: restart Fri 4 Dec 2026, 07:00-01:00 day) */
 let CS=null;
-try{const s=JSON.parse(localStorage.getItem(CKEY)||'null');if(s&&s.v>=2&&s.v<=15)CS=s/* v15 must load too: with <=14 every reload rebuilt the plan and dropped every tick (bug in v61-v62, fixed 26 Nov 2026) */}catch(e){}
-if(!CS)CS={v:15,days:buildPlan().days,off:{},fresh:true};
+try{const s=JSON.parse(localStorage.getItem(CKEY)||'null');if(s&&s.v>=2&&s.v<=PLAN_V)CS=s/* every saved version up to PLAN_V must load: with <=14 (v61-v62) or <=15 after a bump, every reload rebuilt the plan and dropped every tick (bug in v61-v62, fixed 26 Nov 2026) */}catch(e){}
+if(!CS)CS={v:PLAN_V,days:buildPlan().days,off:{},fresh:true};
 /* if the browser's storage is full, say so loudly instead of silently losing the change */
 let _sfw=0;function storageFull(){const n=Date.now();if(n-_sfw<8000)return;_sfw=n;try{toast('Storage is full, so this change was NOT saved. Make a backup now, then delete some progress photos.')}catch(e){alert('Storage is full, so this change was NOT saved. Make a backup now.')}}
 const saveCS=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CS))}catch(e){storageFull()}};
 
 /* ---------- Date + countdown ---------- */
-const now=new Date(),today0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const now=new Date(),today0=planDate()/* v16: the plan day (00:00-01:00 is still the day before) */;
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 /* ---------- Home routine, straight from the real plan ---------- */
-const toMin=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
+const toMin=s=>{const[h,m]=s.split(':').map(Number),v=h*60+m;return v<=DAY_CUT?v+1440:v}/* v16: 00:00-01:00 belongs to the day before (00:15 = 1455) */
 const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const fm=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+const fm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 const DOWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const todayKey=dkey(today0),preview=today0<START;let viewKey=preview?dkey(START):todayKey;
 let nrOpen=false,nudgeOn=false,autoNudged=false;
@@ -1734,7 +1747,7 @@ function renderRoutine(){
   const evs=dayEvents(),d=new Date(viewKey+'T00:00'),away=Math.round((START-today0)/864e5),other=viewKey!==(preview?dkey(START):todayKey),tmr=viewKey===dkey(addDays(today0,1));
   $('#rTitle').textContent=other?(tmr?'Tomorrow’s routine':viewKey<todayKey?'Past day':'Upcoming day'):preview?(away===1?'Tomorrow’s routine':'Your first day'):'Today’s routine';$('#rBack').hidden=!other;
   $('#rSub').textContent=`${DOWL[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}`+(preview&&!other?'. Lock In starts then, so ticks open on the day.':'')+(other&&viewKey>todayKey?'. Ticks open on the day.':'')+(CS.off[viewKey]?'. Day off.':'');
-  const n=new Date(),nowM=n.getHours()*60+n.getMinutes();
+  const nowM=planMin();
   $('#rows').innerHTML=evs.length?evs.map(e=>{
     const rev=e.kind==='review',cls=rev?'review':e.kind==='paper'?'paper':e.subj,isNow=!preview&&viewKey===todayKey&&nowM>=e.s&&nowM<e.e;
     const rl=e.rec||recFor(e.title);
@@ -1808,7 +1821,7 @@ function nightNudge(){
   const rev=dayEvents().find(e=>e.kind==='review');if(preview||!rev||rev.done)return;
   nudgeOn=true;renderRoutine();if(!document.body.classList.contains('page-cal')&&!document.body.classList.contains('page-rep'))leoNudge();
 }
-setInterval(()=>{const n=new Date(),m=n.getHours()*60+n.getMinutes();if(!autoNudged&&m>=1350&&m<1440){autoNudged=true;nightNudge()}},30000);
+setInterval(()=>{const m=planMin();if(!autoNudged&&m>=1455&&m<1500){autoNudged=true;nightNudge()}},30000);
 
 /* ---------- Real progress: rings, week bars, streak ---------- */
 /* old Home rings, week bars and streak: removed with the normal UI (Shadow only, 25 Nov 2026); kept as no-ops for their callers */
@@ -1883,12 +1896,12 @@ function bkSvg(m){
 }
 const say=()=>{},hop=()=>{},setMood=()=>{},setPose=()=>{},leoNudge=()=>{};let lmood='idle';
 /* ================= Calendar ================= */
-const HH=64,D0=360,D1=1380;/* calendar shows 06:00 to 23:00 */
+const HH=64,D0=390,D1=1500;/* v16: calendar shows 06:30 (Friday wake) to 01:00 */
 const p2=n=>String(n).padStart(2,'0');
 const kOf=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 const dOf=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
-const hm=m=>`${p2(Math.floor(m/60))}:${p2(m%60)}`;
+const hm=m=>`${p2(Math.floor(m/60)%24)}:${p2(m%60)}`;
 const monOf=d=>addD(d,-((d.getDay()+6)%7));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SUBJ={phy:'Physics',chem:'Chemistry',maths:'Maths',paper:'Paper',life:'Routine'};
@@ -1931,14 +1944,14 @@ function evHtml(k){
       (e.fixed?'':'<i class="rz"></i>')+'</div>';
   }).join('');
 }
-function nowLine(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m<D0||m>D1?'':`<div class="nowline" style="top:${(m-D0)/60*HH}px"></div>`}
+function nowLine(){const m=planMin();return m<D0||m>D1?'':`<div class="nowline" style="top:${(m-D0)/60*HH}px"></div>`}
 function renderWeek(){
   const wk=monOf(viewD),ds=[0,1,2,3,4,5,6].map(i=>addD(wk,i)),tk=kOf(today0);curKeys=ds.map(kOf);
   const a=ds[0],b=ds[6];
   $('#cTitle').textContent=a.getMonth()===b.getMonth()?`${MON[a.getMonth()]} ${a.getFullYear()}`:`${M3(a.getMonth())} to ${M3(b.getMonth())} ${b.getFullYear()}`;
   $('#cRange').textContent=`${a.getDate()} ${M3(a.getMonth())} to ${b.getDate()} ${M3(b.getMonth())}`;
   cHead.innerHTML='<div></div>'+ds.map((d,i)=>{const k=curKeys[i];return `<button class="dh${k===tk?' today':''}${CS.off[k]?' off':''}" data-k="${k}" aria-label="${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}, day options"><span>${DOW[d.getDay()].toUpperCase()}${CS.off[k]?' · OFF':''}</span><b>${d.getDate()}</b></button>`}).join('');
-  let g='<div class="gut">';for(let h=D0/60;h<D1/60;h++)g+=`<div>${p2(h)}:00</div>`;g+='</div>';
+  let g='<div class="gut">'+(D0%60?`<div style="height:${(60-D0%60)/60*HH}px"></div>`:'');for(let h=Math.ceil(D0/60);h<D1/60;h++)g+=`<div>${p2(h%24)}:00</div>`;g+='</div>';
   cBody.innerHTML=g+curKeys.map(k=>`<div class="col${CS.off[k]?' off':''}${k===tk?' today':''}" data-k="${k}">${evHtml(k)}${CS.off[k]?'<div class="offlbl">Day off</div>':''}${k===tk?nowLine():''}</div>`).join('');
   $('#cPrev').disabled=wk<=WMIN;$('#cNext').disabled=wk>=WMAX;
   /* blocks drop in only when the shown week changes, not on every tick or drag */
@@ -1977,9 +1990,9 @@ function cascade(fromK,fromS,subj,removed){
 
 /* ================= Catch-up: skipped work is paid back within 14 days =================
    Whole blocks only (never split). Earliest free slot first:
-   a buffer-week slot, Sunday 17:00-22:30 (replaces Off duty), or a weekday 19:00 practice evening.
+   a buffer-week slot, Sunday 18:30-00:15 (replaces Off duty), or a weekday 20:00 practice evening (v16 times).
    At most 1 catch-up block a day and 3 catch-up days a week. If nothing fits by the deadline, it slides forward. */
-const CU_DAYS=14,CU_WEEK=3,CU_END=1350;/* catch-up must end by 22:30, the night review */
+const CU_DAYS=14,CU_WEEK=3,CU_END=1455;/* catch-up must end by 00:15 (v16), the night review */
 /* notes/practice fillers repeat every day, so a skipped one is dropped instead of queued */
 const cuQueueable=e=>e.cu||e.kind==='class'||e.kind==='paper'||/past-paper|self-study/i.test(e.sub||'');
 function cuWeekCount(k){const m=monOf(dOf(k));let n=0;for(let i=0;i<7;i++){const kk=kOf(addD(m,i));if((CS.days[kk]||[]).some(x=>x.cu))n++}return n}
@@ -1988,7 +2001,7 @@ function cuSlots(k,pay){
   const a=CS.days[k]||[],out=[],w=dOf(k).getDay();
   a.filter(x=>x.tag==='Buffer week'&&!x.done&&!x.cu&&!x.user).forEach(x=>out.push(['buffer',x]));
   if(w===0){const o=a.find(x=>x.kind==='life'&&x.title==='Off duty'&&!x.done);if(o)out.push(['sunday',o])}
-  const ev=a.find(x=>x.s===1140&&x.kind==='study'&&!x.done&&!x.fixed&&!x.user&&!x.cu&&x.tag!=='Buffer week');if(ev)out.push(['evening',ev]);
+  const ev=a.find(x=>x.s===1200&&x.kind==='study'&&!x.done&&!x.fixed&&!x.user&&!x.cu&&x.tag!=='Buffer week');if(ev)out.push(['evening',ev]);
   /* pay-back mode: when nothing else fits, catch-up eats your notes and practice blocks too (morning, Saturday and Sunday daytime) */
   if(pay)a.filter(x=>x.kind==='study'&&x!==ev&&!x.done&&!x.fixed&&!x.user&&!x.cu&&x.tag!=='Buffer week'&&!cuQueueable(x)).sort((p,q)=>q.e-q.s-(p.e-p.s)).forEach(x=>out.push(['filler',x]));
   return out;
@@ -2082,7 +2095,7 @@ function saveForm(){
   const t=$('#fTitle').value.trim()||'Untitled',k=$('#fDate').value,s=toMin($('#fS').value||'x:x'),en=toMin($('#fE').value||'x:x'),tag=$('#fTag').value.trim(),err=$('#fErr');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||isNaN(s)||isNaN(en)){err.textContent='Pick a day and both times.';return}
   if(en<=s){err.textContent='The end has to be after the start.';return}
-  if(s<D0||en>D1){err.textContent='Keep it between 06:00 and 23:00.';return}
+  if(s<D0||en>D1){err.textContent='Keep it between 06:30 and 01:00.';return}
   snapAct(formNew?'add':'edit');
   const kind=fSubj==='life'?'life':fSubj==='paper'?'paper':(formEv.kind==='class'?'class':'study');
   if(formNew){(CS.days[k]||(CS.days[k]=[])).push({id:'u'+Date.now(),date:k,s,e:en,title:t,sub:'',tag,subj:fSubj,kind,user:true})}
@@ -2121,7 +2134,7 @@ pop.addEventListener('click',e=>{
   if(a==='off')return takeOff(pop.dataset.k);
   if(a==='undo')return undoAct();
   if(a==='routine'){const k=pop.dataset.k;closePop();return showDaySheet(k)}
-  if(a==='add'){const k=pop.dataset.k;return openForm({date:k,s:1140,e:1200,title:'',sub:'',subj:'phy',tag:''},true,popRect)}
+  if(a==='add'){const k=pop.dataset.k;return openForm({date:k,s:1200,e:1260,title:'',sub:'',subj:'phy',tag:''},true,popRect)}
 });
 pop.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fTitle')saveForm()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
@@ -2169,8 +2182,8 @@ $('#mPrev').addEventListener('click',()=>{miniM=new Date(miniM.getFullYear(),min
 $('#mNext').addEventListener('click',()=>{miniM=new Date(miniM.getFullYear(),miniM.getMonth()+1,1);renderMini()});
 $('#mGrid').addEventListener('click',e=>{const b=e.target.closest('.md');if(!b)return;viewD=dOf(b.dataset.k);renderWeek();renderMini()});
 document.querySelectorAll('[data-f]').forEach(c=>c.addEventListener('change',()=>{filt[c.dataset.f]=c.checked;renderWeek()}));
-$('#cCreate').addEventListener('click',e=>{const tk=kOf(today0),k=curKeys.includes(tk)?tk:curKeys[0];openForm({date:k,s:1140,e:1200,title:'',sub:'',subj:'phy',tag:''},true,e.currentTarget.getBoundingClientRect())});
-$('#cReset').addEventListener('click',()=>{snapAct('reset');CS={v:15,days:applyBlueprint(buildPlan().days),off:{}};saveCS();renderWeek();renderMini();renderRoutine();renderRings();renderBars();renderStreak();undoToast('Plan rebuilt from scratch.')});
+$('#cCreate').addEventListener('click',e=>{const tk=kOf(today0),k=curKeys.includes(tk)?tk:curKeys[0];openForm({date:k,s:1200,e:1260,title:'',sub:'',subj:'phy',tag:''},true,e.currentTarget.getBoundingClientRect())});
+$('#cReset').addEventListener('click',()=>{snapAct('reset');CS={v:PLAN_V,days:applyBlueprint(buildPlan().days),off:{}};saveCS();renderWeek();renderMini();renderRoutine();renderRings();renderBars();renderStreak();undoToast('Plan rebuilt from scratch.')});
 /* ================= Report: weak-spot radar ================= */
 const UNITS={
   phy:[['Mechanics','Mechanics',16],['Waves','Waves',15],['Current electricity','Current el.',15],['Thermal physics','Thermal',14],['Light','Light',8],['Magnetic fields','Magnetism',8],['Electronics','Electronics',6],['Electrostatics','Electrostatics',5],['Matter and radiation','Matter & rad.',5],['Measurement','Measurement',5],['Mechanical properties','Mech. properties',4],['Gravitation','Gravitation',3]],
@@ -2225,7 +2238,7 @@ function renderWeekly(){
       <div class="wr-s">${['phy','chem','maths'].map(s=>`<div style="color:var(--${s})">${s==='maths'?'Maths':SUBJ[s]}<b>${h1(W.byS[s][1])} / ${h1(W.byS[s][0])} h</b></div>`).join('')}</div></div>
     <div class="wr-t"><small>Catch-up owed</small><b>${h1(owe)} h</b><span>${owe?`earliest due ${fmtD(od)}`:'Nothing owed. Clean week.'}</span></div>
     <div class="wr-t"><small>Focus timer</small><b>${h1(W.focus/60)} h</b><span>${L.focus?`last week ${h1(L.focus/60)} h`:'counted from the Focus page'}</span></div>
-    <div class="wr-t"><small>Morning recall (1–5)</small><b>${recAvg}</b><span>${W.rec.length?`${W.rec.length} rating${W.rec.length>1?'s':''}${recAvg<=2.5?' · redo low ones from a blank page':''}`:'rate it after each 06:15 block'}</span></div>
+    <div class="wr-t"><small>Morning recall (1–5)</small><b>${recAvg}</b><span>${W.rec.length?`${W.rec.length} rating${W.rec.length>1?'s':''}${recAvg<=2.5?' · redo low ones from a blank page':''}`:'rate it after each morning consolidation block'}</span></div>
     <div class="wr-t"><small>Marks logged</small><b>${marks.length}</b><span>${marks.length?marks.map(x=>`${x.s==='maths'?'Maths':SUBJ[x.s]} ${x.y}: ${x.v}%`).join(' · '):'no paper marks this week'}</span></div>
     <div class="wr-t"><small>Mistake bank</small><b>${mbDueN} due</b><span>${mbNew} new this week · ${mbMast} mastered</span></div></div>`;
 }
@@ -2450,7 +2463,7 @@ function restartPlan(){
    unfinished catch-ups are placed again, and days off stay off. */
 function rebuildOrder(keepPast,keepToday){
   /* keepToday (v13): today stays exactly as it is, so nothing ticked today can be lost; the rebuild starts tomorrow */
-  const tk=dkey(keepToday?addDays(new Date(),1):new Date()),sk=keepPast&&tk>kOf(START)?tk:kOf(START),old=CS;
+  const tk=dkey(keepToday?addDays(planDate(),1):planDate()),sk=keepPast&&tk>kOf(START)?tk:kOf(START),old=CS;
   const base=x=>String(x||'').replace(/[ab]$/,''),pastIid=new Set(),oldIid=new Set();
   for(const k in old.days)for(const e of old.days[k])if(e.iid){oldIid.add(base(e.iid));if(k<sk)pastIid.add(base(e.iid))}
   const days=applyBlueprint(buildPlan(keepToday?{sk,taken:pastIid}:null).days);
@@ -2467,7 +2480,7 @@ function rebuildOrder(keepPast,keepToday){
     if(m)m.done=true;
     else if(keepToday)(days[k]||(days[k]=[])).push(Object.assign({},e,{user:true,sub:(e.sub||'')+' · kept from your old plan'}));
   }
-  CS={v:15,days,off:{},slid:old.slid||[]};
+  CS={v:PLAN_V,days,off:{},slid:old.slid||[]};
   if(keepToday){const back=[];for(const k of Object.keys(CS.days).sort())if(k>=sk)for(const e of CS.days[k])if(e.kind==='class'&&e.iid&&!e.fixed&&!oldIid.has(base(e.iid))&&!back.some(b=>b.iid===base(e.iid)))back.push({iid:base(e.iid),title:e.title,to:k});CS.repaired=back}
   for(const e of redo)cuPlace(cuItem(e));
   for(const k in (old.off||{}))if(k>=sk&&old.off[k]){CS.off[k]=true;(CS.days[k]||[]).filter(x=>x.kind!=='life'&&x.kind!=='review'&&!x.fixed&&!x.done&&!x.user).forEach(skipToCU);CS.days[k]=(CS.days[k]||[]).filter(x=>x.fixed||x.user)}
@@ -2480,7 +2493,7 @@ function v13Restart(){const old=CS,sk=kOf(START),base=x=>String(x||'').replace(/
   const byKey={};for(const k in days)if(k>=sk)for(const x of days[k])if(x.unit)byKey[x.unit+'|'+x.title]=x;
   for(const k in old.days)if(k>=sk)for(const e of old.days[k]){if(!e.done&&!e.user)continue;if(e.user){(days[k]||(days[k]=[])).push(e);continue}
     const m=e.unit?byKey[e.unit+'|'+e.title]:(days[k]||[]).find(x=>x.title===e.title&&!x.done);if(m&&!m.done)m.done=true;else(days[k]||(days[k]=[])).push(Object.assign({},e,{user:true}))}
-  CS={v:15,days,off:{},slid:[]}}
+  CS={v:PLAN_V,days,off:{},slid:[]}}
 function v13Ticks(P){const o=[];for(const k of Object.keys(P.days||{}).sort())for(const e of P.days[k])if(e.done&&e.kind!=='life'&&e.kind!=='review')o.push({k,s:e.s,unit:e.unit||'',title:e.title,kind:e.kind});return o}
 function v13Report(KEY,VER){KEY=KEY||'lockin-v13-check';VER=VER||13;let R;try{R=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!R||R.seen)return;
   const key=x=>x.k+'|'+x.unit+'|'+x.title,A=new Set(R.after.map(key)),lost=R.before.filter(x=>!A.has(key(x))),cls=R.before.filter(x=>x.kind==='class');
@@ -2491,33 +2504,35 @@ function v13Report(KEY,VER){KEY=KEY||'lockin-v13-check';VER=VER||13;let R;try{R=
     <div class="v13t"><table><thead><tr><th>Date</th><th>Time</th><th>Ticked block</th><th>After</th></tr></thead><tbody>${R.before.map(row).join('')||'<tr><td colspan="4">Nothing ticked yet.</td></tr>'}</tbody></table></div>
     <button class="pbtn pri" id="v13ok">OK</button></div>`;
   document.body.appendChild(d);d.querySelector('#v13ok').addEventListener('click',()=>{R.seen=true;try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}d.remove()})}
-/* plan v15 (24 Nov 2026, his call after a long hospital stay): restart from zero on Wed 25 Nov 2026 = Day 1. Nothing counts
-   as done, nothing before Day 1 counts as missed or owes catch-up. The old plan is kept in lockin-plan-v2-pre15 (pre14 is
-   dropped only if storage is full). His own blocks from Day 1 on stay. Every Maths live class before Day 1 is a catch-up recording. */
-function v15Restart(){const old=CS,sk=kOf(START),n=v13Ticks(old).length;let copy=false;
-  const put=()=>{try{localStorage.setItem('lockin-plan-v2-pre15',JSON.stringify(old));return true}catch(e){return false}};
-  copy=put();if(!copy){try{localStorage.removeItem('lockin-plan-v2-pre13');localStorage.removeItem('lockin-plan-v2-pre14')}catch(e){}copy=put()}
+/* plan v16 (3 Dec 2026, his call): restart from zero on Fri 4 Dec 2026 = Day 1, with the new 07:00-01:00 day (Friday from
+   06:30). Nothing counts as done, nothing before Day 1 counts as missed or owes catch-up. The old plan is kept in
+   lockin-plan-v2-pre16 (pre13/pre14/pre15 are dropped only if storage is full). His own blocks from Day 1 on stay (unticked).
+   Every Maths live class before Day 1 (September to Tue 1 Dec) is a catch-up recording. Same steps as the v15 restart. */
+function v16Restart(){const old=CS,sk=kOf(START),n=v13Ticks(old).length;let copy=false;
+  const put=()=>{try{localStorage.setItem('lockin-plan-v2-pre16',JSON.stringify(old));return true}catch(e){return false}};
+  copy=put();if(!copy){try{for(const v of [13,14,15])localStorage.removeItem('lockin-plan-v2-pre'+v)}catch(e){}copy=put()}
   const days=applyBlueprint(buildPlan().days);
-  for(const k in old.days)if(k>=sk)for(const e of old.days[k])if(e.user)(days[k]||(days[k]=[])).push(Object.assign({},e,{done:false}));
-  CS={v:15,days,off:{},slid:[]};
-  for(const K of ['lockin-v13-check','lockin-v14-check'])try{const R=JSON.parse(localStorage.getItem(K)||'null');if(R&&!R.seen){R.seen=true;localStorage.setItem(K,JSON.stringify(R))}}catch(e){}
-  try{localStorage.setItem('lockin-v15-check',JSON.stringify({t:Date.now(),old:n,copy,seen:false}))}catch(e){}
+  for(const k in old.days)if(k>=sk)for(const e of old.days[k])if(e.user){const u=Object.assign({},e,{done:false});delete u.missed;delete u.cu;(days[k]||(days[k]=[])).push(u)}
+  CS={v:PLAN_V,days,off:{},slid:[]};
+  for(const K of ['lockin-v13-check','lockin-v14-check','lockin-v15-check'])try{const R=JSON.parse(localStorage.getItem(K)||'null');if(R&&!R.seen){R.seen=true;localStorage.setItem(K,JSON.stringify(R))}}catch(e){}
+  try{localStorage.setItem('lockin-v16-check',JSON.stringify({t:Date.now(),old:n,copy,seen:false}))}catch(e){}
   try{const S=JSON.parse(localStorage.getItem('lockin-system-v1')||'null');if(S){for(const f of ['ses','radio','msg','misSeen','mbSnap','mbFix','sleep','phone','away'])if(S[f])for(const d in S[f])if(d<sk)delete S[f][d];S.started=null;S.seenL=null;S.seenRank=null;S.guard=null;localStorage.setItem('lockin-system-v1',JSON.stringify(S))}}catch(e){}}
-function v15Report(){let R;try{R=JSON.parse(localStorage.getItem('lockin-v15-check')||'null')}catch(e){}if(!R||R.seen||document.getElementById('v13chk'))return;
+function v16Report(){let R;try{R=JSON.parse(localStorage.getItem('lockin-v16-check')||'null')}catch(e){}if(!R||R.seen||document.getElementById('v13chk'))return;
   const last=f=>{let o='';for(const k in CS.days)for(const e of CS.days[k])if(e.kind==='class'&&f(e)&&k>o)o=k;return o?fmtD(o):'not in the plan'};
   const nM=new Set();for(const k in CS.days)for(const e of CS.days[k])if(e.iid&&/^mcu:/.test(e.iid))nM.add(e.iid.replace(/[ab]$/,''));
   const d=document.createElement('div');d.id='v13chk';d.setAttribute('role','dialog');d.setAttribute('aria-label','Plan restarted');
   d.innerHTML=`<div class="v13c"><h2>Plan restarted from Day 1: ${esc(fmtD(kOf(START)))}</h2>
     <p>Everything starts from zero. No class, recording, seminar or past-paper block counts as done, and the days before Day 1 do not count as missed or owe any catch-up.</p>
+    <p>New day: wake 07:00 (Friday 06:30 for the live Maths class), evening study 20:00 to 00:15, night review 00:15, sleep 01:00. Anything you do between 00:00 and 01:00 counts for the day before.</p>
     <p>The ${nM.size} Combined Maths live classes from September to ${esc(fmtD(kOf(addDays(START,-1))))} are in the plan as catch-up recordings, done by ${esc(last(e=>/^mcu:/.test(e.iid||'')))}. Chemistry classes finish ${esc(last(e=>e.subj==='chem'))}, Physics ${esc(last(e=>e.subj==='phy'))}.</p>
     <p>${R.copy?`Your old plan${R.old?` (with its ${R.old} ticked block${R.old>1?'s':''})`:''} is kept as a copy in this browser and goes into your next backup.`:'<b style="color:#ff8a7a">The old plan copy could not be saved (storage full).</b> Restore your last backup if you need it.'} Workout, papers, marks, mistakes, formulas and your questions are untouched.</p>
     <button class="pbtn pri" id="v13ok">OK</button></div>`;
-  document.body.appendChild(d);d.querySelector('#v13ok').addEventListener('click',()=>{R.seen=true;try{localStorage.setItem('lockin-v15-check',JSON.stringify(R))}catch(e){}d.remove()})}
+  document.body.appendChild(d);d.querySelector('#v13ok').addEventListener('click',()=>{R.seen=true;try{localStorage.setItem('lockin-v16-check',JSON.stringify(R))}catch(e){}d.remove()})}
 (function migrate(){
   if(CS.fresh){delete CS.fresh;applyBlueprint(CS.days);saveCS();return}
-  if(CS.v===15){applyBlueprint(CS.days);saveCS();return}
-  /* v12, v13 and v14 go straight to the v15 restart (nothing done yet, Day 1 = 25 Nov 2026) */
-  if(CS.v===14||CS.v===13||CS.v===12){v15Restart();saveCS();return}
+  if(CS.v===16){applyBlueprint(CS.days);saveCS();return}
+  /* v12 to v15 go straight to the v16 restart (nothing counts, Day 1 = Fri 4 Dec 2026, new 07:00-01:00 day) */
+  if(CS.v===15||CS.v===14||CS.v===13||CS.v===12){v16Restart();saveCS();return}
   /* v13 to v14 (18 Nov 2026, day 1, his rules): learn before practise, only 5 h recordings split (3 h + 2 h), Maths catch-up
      recordings for every live class before day 1, spaced recall at 1/3/7/21 days, interleaved practice, 12 h hard days
      (Mon/Wed/Fri) and 11 h other days. The plan is rebuilt from 18 Nov; every ticked block is kept and listed for him to confirm */
@@ -2551,11 +2566,11 @@ function v15Report(){let R;try{R=JSON.parse(localStorage.getItem('lockin-v15-che
   if(CS.v===6){rebuildOrder(true);saveCS();return}
   if(CS.v===5){rebuildOrder();saveCS();return}
   if(CS.v===3){
-    const tk=dkey(new Date());
+    const tk=planKey();
     for(const k in CS.days)if(k>=tk)retimeDay(k,CS.days[k]);
     CS.v=4;}
   if(CS.v===4){restartPlan();CS.v=9;saveCS();return}
-  const old=CS,fresh={v:15,days:applyBlueprint(buildPlan().days),off:old.off||{}};
+  const old=CS,fresh={v:PLAN_V,days:applyBlueprint(buildPlan().days),off:old.off||{}};
   for(const k in old.days)for(const e of old.days[k]){
     if(e.user){(fresh.days[k]||(fresh.days[k]=[])).push(e);continue}
     if(e.done){const m=(fresh.days[k]||[]).find(x=>x.title===e.title&&!x.done);if(m)m.done=true}
@@ -2563,7 +2578,7 @@ function v15Report(){let R;try{R=JSON.parse(localStorage.getItem('lockin-v15-che
   CS=fresh;saveCS();
 })();
 
-setTimeout(()=>{try{v13Report();v13Report('lockin-v14-check',14);v15Report()}catch(e){}},3500);
+setTimeout(()=>{try{v13Report();v13Report('lockin-v14-check',14);v16Report()}catch(e){}},3500);
 /* ---------- A3 coaching rules (his, 18 Nov 2026) ----------
    1. Completion under 70% for 3 days in a row: say so plainly and offer ONE lighter day (tomorrow's evening practice becomes
       free time; classes, papers, consolidation and recall stay). Not a reset. Offered at most once a week. lockin-light-v1.
@@ -2576,7 +2591,7 @@ function lightCheck(){const LT=lsGet('lockin-light-v1',{used:[],asked:''}),t0=ne
   if(ks.some(k=>k<dkey(START)||k<'2026-11-27'))return;
   const used=k=>(CS.days[k]||[]).some(e=>e.done)||(((typeof FO!=='undefined'&&FO.log&&FO.log[k])||{}).n>0);if(!ks.every(used))return;
   const r=ks.map(dayDone);if(r.some(x=>x==null||x>=.7))return;
-  const tm=dkey(addDays(t0,1)),cut=(CS.days[tm]||[]).filter(e=>e.kind==='study'&&!e.cons&&!e.recall&&!e.keep&&e.s>=1140&&!e.done);
+  const tm=dkey(addDays(t0,1)),cut=(CS.days[tm]||[]).filter(e=>e.kind==='study'&&!e.cons&&!e.recall&&!e.keep&&e.s>=1200&&!e.done);
   const d=document.createElement('div');d.id='lightQ';d.setAttribute('role','dialog');d.setAttribute('aria-label','Lighter day');
   d.innerHTML=`<div class="v13c"><h2>Three days under 70%</h2><p>Completion: ${ks.slice().reverse().map((k,i)=>`${esc(fmtD(k))} <b>${Math.round(r[2-i]*100)}%</b>`).join(', ')}. The plan is not working at this load right now. Take one lighter day tomorrow: ${cut.length?`${cut.length} evening practice block${cut.length>1?'s':''} (${Math.round(cut.reduce((a,e)=>a+e.e-e.s,0)/60*10)/10} h) become free time.`:'nothing extra to drop tomorrow, so only rest early.'} Classes, consolidation and recall stay. This is not a reset.</p>
     <div style="display:flex;gap:10px;justify-content:flex-end"><button class="pbtn" id="lightNo">Keep the full plan</button><button class="pbtn pri" id="lightYes">Make tomorrow lighter</button></div></div>`;
@@ -2601,7 +2616,7 @@ function qbShort(u){const L=qbFor(u);if(!L.length)return '';return L.slice(0,2).
 const FBKEY='lockin-formulas-v1';let FB=null;const fbGet=()=>FB||(FB=lsGet(FBKEY,{}));const fbSave=()=>lsSet(FBKEY,fbGet());
 const fbAll=()=>{const o=[],F=fbGet();for(const u in F)for(const x of F[u])o.push(Object.assign({u},x));return o};
 const fbUnitName=u=>u.startsWith('m:')?((BP.find(b=>'m:'+b.m===u)||{}).n||u):((UNIT_BY[u]||{}).en||u);
-const fbDue=x=>x.f&&(x.due||dkey(new Date()))<=dkey(new Date());
+const fbDue=x=>x.f&&(x.due||planKey())<=planKey();
 function fbList(u){const L=fbGet()[u]||[],filled=L.filter(x=>x.f).length;
   return `<div class="fb" data-fbu="${esc(u)}"><h4>සූත්‍ර · Formulas <small>${filled} of ${L.length} filled${L.some(fbDue)?' · <a href="#" data-fbq="'+esc(u)+'">quiz this unit</a>':''}</small></h4>`+
     L.map(x=>`<div class="fb-r" data-fbid="${x.id}"><span class="n">${esc(x.n)}</span>${x.f?`<span class="f">${esc(x.f)}</span>`:`<input data-fbfill placeholder="Fill in the formula" aria-label="Formula for ${esc(x.n)}">`}<button class="x" data-fbdel aria-label="Delete">✕</button></div>`).join('')+
@@ -2609,11 +2624,11 @@ function fbList(u){const L=fbGet()[u]||[],filled=L.filter(x=>x.f).length;
 function fbHook(box){
   box.addEventListener('click',e=>{const w=e.target.closest('.fb');if(!w)return;const u=w.dataset.fbu,F=fbGet();
     if(e.target.closest('[data-fbadd]')){const n=w.querySelector('[data-fbn]').value.trim(),f=w.querySelector('[data-fbf]').value.trim();if(!n){toast('Give the formula a name.');return}
-      (F[u]||(F[u]=[])).push({id:'f'+Date.now(),n,f,st:0,due:f?dkey(new Date()):null});fbSave();renderLibrary();toast('Formula saved.');return}
+      (F[u]||(F[u]=[])).push({id:'f'+Date.now(),n,f,st:0,due:f?planKey():null});fbSave();renderLibrary();toast('Formula saved.');return}
     if(e.target.closest('[data-fbdel]')){const id=e.target.closest('.fb-r').dataset.fbid;F[u]=(F[u]||[]).filter(x=>x.id!==id);fbSave();renderLibrary();return}
     const q=e.target.closest('[data-fbq]');if(q){e.preventDefault();openFq(fbAll().filter(x=>x.u===q.dataset.fbq&&x.f))}});
   box.addEventListener('change',e=>{const i=e.target.closest('[data-fbfill]');if(!i)return;const w=i.closest('.fb'),u=w.dataset.fbu,id=i.closest('.fb-r').dataset.fbid,x=(fbGet()[u]||[]).find(y=>y.id===id);
-    if(x&&i.value.trim()){x.f=i.value.trim();x.due=dkey(new Date());x.st=0;fbSave();renderLibrary()}});
+    if(x&&i.value.trim()){x.f=i.value.trim();x.due=planKey();x.st=0;fbSave();renderLibrary()}});
   box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.fb-add')){e.preventDefault();e.target.closest('.fb').querySelector('[data-fbadd]').click()}});
 }
 /* quiz: name first, recall it, then reveal. Same ladder as mistakes: back in 3, 10, 30 days; shaky = tomorrow */
@@ -2630,7 +2645,7 @@ $('#fqz').addEventListener('click',e=>{
   if(e.target===$('#fqz')||e.target.closest('[data-fqclose]')){$('#fqz').classList.remove('show');renderLibrary();renderBell();return}
   if(e.target.closest('[data-fqshow]')){fqShown=true;showFq();return}
   const r=e.target.closest('[data-fqr]');if(!r)return;const x=fq[fqi],real=(fbGet()[x.u]||[]).find(y=>y.id===x.id);
-  if(real){const add=n=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};if(r.dataset.fqr==='1'){real.st=(real.st||0)+1;real.due=add([3,10,30,60][Math.min(real.st-1,3)])}else{real.st=0;real.due=add(1)}fbSave()}
+  if(real){const add=n=>{const d=planDate();d.setDate(d.getDate()+n);return dkey(d)};if(r.dataset.fqr==='1'){real.st=(real.st||0)+1;real.due=add([3,10,30,60][Math.min(real.st-1,3)])}else{real.st=0;real.due=add(1)}fbSave()}
   fqi++;fqShown=false;showFq()});
 $('#fbQuizAll').addEventListener('click',()=>openFq());
 $('#fbSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase(),R=$('#fbRes');if(!q){R.classList.remove('show');return}
@@ -2682,6 +2697,7 @@ function renderMathsLib(box,tk){
     let note='';
     if(b.m==='2026-09'||b.m==='2026-10'){const mine=mcuBl.filter(e=>(b.m==='2026-09'?['mSep']:['mOct']).some(r=>e.rec===REC[r]));bl=mine;note='Missed. Catching up from recordings in the evenings.'}
     if(b.m==='2026-11'){const mine=mcuBl.filter(e=>e.rec===REC.mNov);if(mine.length){bl=mine.concat(bl);note='Classes before Day 1 are catch-up recordings.'}}
+    if(b.m==='2026-12'){const mine=mcuBl.filter(e=>/December live class/.test(e.sub||''));if(mine.length){bl=mine.concat(bl);note='Classes before Day 1 (Fri 4 Dec) are catch-up recordings.'}}/* v16: the 1 Dec live class is a catch-up recording */
     const d=bl.filter(e=>e.done).length;tot+=bl.length;dn+=d;
     const marks=b.t.reduce((a,t)=>a+(t[2]||0),0);
     return `<article id="lb-m-${b.m}" class="lb-card mm${now?' now':''}${past&&!note?' past':''}" style="--sub:var(--maths)">
@@ -2705,7 +2721,7 @@ function lmUnits(s){
   if(s==='maths'){
     const mcuBl=[];for(const d in CS.days)for(const e of CS.days[d])if(e.subj==='maths'&&e.kind==='class'&&/^mcu:/.test(e.iid||''))mcuBl.push(e)/* v15 fix: catch-up recordings are found by their mcu: id (the old 'missed class' text match found none) */;
     return BP.map((b,i)=>{let bl=[];for(const d in CS.days)if(d.startsWith(b.m))for(const e of CS.days[d])if(e.bp===b.m)bl.push(e);
-      const miss=b.m==='2026-09'||b.m==='2026-10';if(miss)bl=mcuBl.filter(e=>e.rec===REC[b.m==='2026-09'?'mSep':'mOct']);if(b.m==='2026-11')bl=mcuBl.filter(e=>e.rec===REC.mNov).concat(bl);
+      const miss=b.m==='2026-09'||b.m==='2026-10';if(miss)bl=mcuBl.filter(e=>e.rec===REC[b.m==='2026-09'?'mSep':'mOct']);if(b.m==='2026-11')bl=mcuBl.filter(e=>e.rec===REC.mNov).concat(bl);if(b.m==='2026-12')bl=mcuBl.filter(e=>/December live class/.test(e.sub||'')).concat(bl);
       bl.sort((a,c)=>a.date<c.date?-1:a.date>c.date?1:a.s-c.s);
       /* Sep/Oct recordings run alongside the November live classes, so November doesn't wait for them */
       const d=i===0||b.m==='2026-11'?[]:['m:'+BP[i-1].m];
@@ -2851,7 +2867,7 @@ const saveFO=()=>lsSet(FKEY,FO);
 const FMODES={deep:{f:50,b:10,n:'50 / 10'},pomo:{f:25,b:5,n:'25 / 5'}};
 let fMode=lsGet('lockin-focus-mode','pomo'),fPhase='focus',fTotal=FMODES[fMode].f*60,fLeft=fTotal,fEnd=0,fRun=false,fI=null,fAway=0,b2FSubj=null;
 function curBlock(){
-  const k=dkey(today0),d=new Date(),mm=d.getHours()*60+d.getMinutes();
+  const k=planKey(),mm=planMin();
   return (CS.days[k]||[]).filter(isStudy).find(e=>mm>=e.s-10&&mm<e.e)||null;
 }
 function fDigits(sec){sec=Math.max(0,Math.round(sec));return String(Math.floor(sec/60)).padStart(2,'0')+String(sec%60).padStart(2,'0')}
@@ -2876,17 +2892,17 @@ function fTick(){fLeft=Math.max(0,(fEnd-Date.now())/1000);fShow();if(fLeft<=0)fD
 function chime(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),t=a.currentTime;[784,1047].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.18);g.gain.linearRampToValueAtTime(.18,t+i*.18+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.18+.9);o.connect(g);g.connect(a.destination);o.start(t+i*.18);o.stop(t+i*.18+1)})}catch(e){}}
 function fDone(){
   clearInterval(fI);fRun=false;chime();
-  if(fPhase==='focus'){const k=dkey(new Date()),t=FO.log[k]||(FO.log[k]={min:0,n:0});t.min+=FMODES[fMode].f;t.n++;FO.sessions++;saveFO();spLog();
+  if(fPhase==='focus'){const k=planKey(),t=FO.log[k]||(FO.log[k]={min:0,n:0});t.min+=FMODES[fMode].f;t.n++;FO.sessions++;saveFO();spLog();
     toast(`Session ${t.n} done. Take your break.`);if(typeof hop==='function'){hop();say(['Nice work! Stretch a bit.','That’s one more! 💪','Break time. Drink water.'][t.n%3],3200)}
     /* Baku: the block is finished when less than one more session fits in it; otherwise the break starts. Said when the break really starts,
        so it waits for the active-watching dialog to close instead of being dropped */
-    const bkLine=()=>{try{const b=curBlock(),nm=new Date().getHours()*60+new Date().getMinutes();window.bakuStudy&&bakuStudy('sessDone',{brk:FMODES[fMode].b,blockDone:!b||b.e-nm<FMODES[fMode].f})}catch(e){}};
+    const bkLine=()=>{try{const b=curBlock(),nm=planMin();window.bakuStudy&&bakuStudy('sessDone',{brk:FMODES[fMode].b,blockDone:!b||b.e-nm<FMODES[fMode].f})}catch(e){}};
     fSet('break');const goBreak=()=>{fEnd=Date.now()+fLeft*1000;fRun=true;clearInterval(fI);fI=setInterval(fTick,250);fShow();bkLine()};let aw=false;try{aw=awOpen(t.n,goBreak)}catch(e){}if(!aw)goBreak();
   }else{toast('Break over. Ready when you are.');fSet('focus');if(typeof say==='function')say('Back to it?',2500);try{window.bakuStudy&&bakuStudy('breakOver')}catch(e){}}
 }
 $('#fGo').addEventListener('click',()=>{
   if(fRun){clearInterval(fI);fRun=false;fLeft=Math.max(0,(fEnd-Date.now())/1000);fShow();return}
-  if(fPhase==='focus'&&fLeft>=fTotal-1){const S0=lsGet('lockin-fstart-v1',{}),k0=dkey(new Date());S0[k0]=(S0[k0]||0)+1;lsSet('lockin-fstart-v1',S0)}
+  if(fPhase==='focus'&&fLeft>=fTotal-1){const S0=lsGet('lockin-fstart-v1',{}),k0=planKey();S0[k0]=(S0[k0]||0)+1;lsSet('lockin-fstart-v1',S0)}
   const fresh=fPhase==='focus'&&fLeft>=fTotal-1;
   fEnd=Date.now()+fLeft*1000;fRun=true;clearInterval(fI);fI=setInterval(fTick,250);fShow();
   if(fPhase==='focus'&&typeof say==='function')say('I’ll keep watch. 👀',2400);
@@ -2896,11 +2912,11 @@ $('#fReset').addEventListener('click',()=>fSet(fPhase));
 /* playback speed trial (17 Nov 2026, his call): a manual 1x / 1.25x switch for recording blocks of easy units, for one week.
    The scheduler is not changed. Each finished focus session logs the speed it used, so the week can be judged on recall. */
 const SPKEY='lockin-speed-v1',SP_HARD=new Set(['mech','wave','cur','calc','equil','org']);
-const spGet=()=>lsGet(SPKEY,{start:dkey(new Date()),cur:1,log:[]});
+const spGet=()=>lsGet(SPKEY,{start:planKey(),cur:1,log:[]});
 function spBlock(){const b=curBlock();return b&&b.kind==='class'&&b.unit&&b.subj!=='maths'&&!SP_HARD.has(String(b.unit).replace(/x$/,''))?b:null}
 var spSig='';function spShow(){try{const b=spBlock(),S=spGet(),sig=(b?b.id:'')+'|'+S.cur;if(sig===spSig)return;spSig=sig;const el=$('#fSpeed');if(!el)return;el.hidden=!b;
   el.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.sp===S.cur))}catch(e){}}
-function spLog(){const b=spBlock();if(!b)return;const S=spGet();S.log.push({d:dkey(new Date()),unit:b.unit,speed:S.cur,min:FMODES[fMode].f});lsSet(SPKEY,S)}
+function spLog(){const b=spBlock();if(!b)return;const S=spGet();S.log.push({d:planKey(),unit:b.unit,speed:S.cur,min:FMODES[fMode].f});lsSet(SPKEY,S)}
 $('#fSpeed').addEventListener('click',e=>{const x=e.target.closest('[data-sp]');if(!x)return;const S=spGet();S.cur=+x.dataset.sp;lsSet(SPKEY,S);spSig='';spShow()});
 let quitArm=0;
 $('#fSkip').addEventListener('click',()=>{
@@ -2938,7 +2954,7 @@ function cfAuto(){
     if(b.subj==='maths'){if(b.rec===REC.mSep)return 'm:2026-09';if(b.rec===REC.mOct)return 'm:2026-10';return cfMonth(b.date.slice(0,7))}
     const u=CLASSES.find(u=>u.subj===b.subj&&!/x$/.test(u.k)&&String(b.title).startsWith(u.si));if(u)return u.k;
   }
-  if(b2FSubj==='maths')return cfMonth(dkey(new Date()).slice(0,7));
+  if(b2FSubj==='maths')return cfMonth(planKey().slice(0,7));
   return '';
 }
 function cfUnitOpts(sel){
@@ -2959,7 +2975,7 @@ $('#cfUnit').addEventListener('change',e=>{cfPick=e.target.value;cfRender()});
 $('#cfForm').addEventListener('submit',e=>{e.preventDefault();
   const q=$('#cfIn').value.trim(),u=$('#cfUnit').value;if(!q)return;
   if(!u){toast('Pick the unit first, so it lands on the right Library card.');$('#cfUnit').focus();return}
-  CF.push({id:'q'+Date.now(),q,u,d:dkey(new Date()),ok:false});saveCF();$('#cfIn').value='';
+  CF.push({id:'q'+Date.now(),q,u,d:planKey(),ok:false});saveCF();$('#cfIn').value='';
   toast(`Saved to ${cfLabel(u)}. Back to work.`);cfRender();
 });
 $('#cfN').addEventListener('click',e=>{if(!e.target.closest('#cfGo'))return;const u=cfPick??cfAuto();lbS=cfSubjOf(u)||'phy';lbOpen=lbS==='maths'?null:u;go('Library')});
@@ -2970,9 +2986,9 @@ function cfOpen(u){return CF.filter(x=>x.u===u&&!x.ok).length}
    break starts. Saved in lockin-aw-v1 as {date:[{t,unit,title,pts:[...]}]} and listed on the unit's Library card.
    In Shadow mode, up to 4 full sets a day earn 15 XP each (system.js ledger). */
 const AWKEY='lockin-aw-v1';
-function awBlock(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return (CS.days[dkey(n)]||[]).find(e=>e.kind==='class'&&!e.fixed&&m>=e.s&&m<=e.e+5)}
+function awBlock(){const m=planMin();return (CS.days[planKey()]||[]).find(e=>e.kind==='class'&&!e.fixed&&m>=e.s&&m<=e.e+5)}
 function awOpen(n,done){const b=awBlock();if(!b||document.getElementById('awQ'))return false;
-  const A=lsGet(AWKEY,{}),k=dkey(new Date()),today=(A[k]||[]).filter(x=>x.pts.filter(p=>p.trim()).length>=3).length,sh=document.documentElement.classList.contains('shadow');
+  const A=lsGet(AWKEY,{}),k=planKey(),today=(A[k]||[]).filter(x=>x.pts.filter(p=>p.trim()).length>=3).length,sh=document.documentElement.classList.contains('shadow');
   const d=document.createElement('div');d.id='awQ';d.setAttribute('role','dialog');d.setAttribute('aria-label','Write 3 points from memory');
   const sj={phy:'Physics',chem:'Chemistry',maths:'Maths'}[b.subj]||'';
   d.innerHTML=`<div class="aw-c"><div class="aw-top"><div class="aw-ring"><svg viewBox="0 0 92 92" aria-hidden="true"><circle class="bg" cx="46" cy="46" r="42"/><circle class="fg" cx="46" cy="46" r="42"/></svg><b id="awT">1:00</b></div>
@@ -2994,7 +3010,7 @@ function cfList(u){return cfList0(u)+awList(u)}
 function cfList0(u){const L=CF.filter(x=>x.u===u).sort((a,b)=>(a.ok-b.ok)||(a.d<b.d?1:-1));if(!L.length)return '';
   return `<div class="lb-cf"><h4>Confused about</h4><ul>${L.map(x=>`<li class="${x.ok?'ok':''}"><input type="checkbox" data-cf="${x.id}" ${x.ok?'checked':''} aria-label="Answered"><span class="q">${esc(x.q)}</span><span class="qd">${fmtD(x.d)}</span><button class="x" data-cfx="${x.id}" aria-label="Delete question" title="Delete">×</button></li>`).join('')}</ul></div>`}
 $('#lbList').addEventListener('change',e=>{const c=e.target.closest('[data-cf]');if(!c)return;const x=CF.find(y=>y.id===c.dataset.cf);if(!x)return;
-  x.ok=c.checked;x.okAt=c.checked?dkey(new Date()):undefined;saveCF();renderLibrary();if(c.checked)toast('Nice, one less thing to be confused about.')});
+  x.ok=c.checked;x.okAt=c.checked?planKey():undefined;saveCF();renderLibrary();if(c.checked)toast('Nice, one less thing to be confused about.')});
 $('#lbList').addEventListener('click',e=>{const b=e.target.closest('[data-cfx]');if(!b)return;const i=CF.findIndex(y=>y.id===b.dataset.cfx);if(i<0)return;
   if(!confirm('Delete this question?'))return;CF.splice(i,1);saveCF();renderLibrary()});
 setInterval(()=>{if(document.body.classList.contains('page-foc'))cfRender()},30000);
@@ -3008,29 +3024,29 @@ let mbShowAll=false;
    and starts the ladder again. Passing the 30-day re-test marks it mastered. Old mistakes start at step 0. */
 const MB_GAP=[3,10,30];
 const mbAdd=(k,n)=>{const d=new Date(k+'T00:00');d.setDate(d.getDate()+n);return dkey(d)};
-const mbDue=m=>m.due||mbAdd(m.at||dkey(new Date()),MB_GAP[0]);
-const mbDueNow=()=>MB.filter(m=>!m.ok&&mbDue(m)<=dkey(new Date()));
-function mbPass(m){const st=(m.st||0)+1;if(st>=MB_GAP.length){m.ok=true;m.st=st;m.due=null}else{m.st=st;m.due=mbAdd(dkey(new Date()),MB_GAP[st])}}
-function mbFail(m){m.st=0;m.ok=false;m.due=mbAdd(dkey(new Date()),1)}
+const mbDue=m=>m.due||mbAdd(m.at||planKey(),MB_GAP[0]);
+const mbDueNow=()=>MB.filter(m=>!m.ok&&mbDue(m)<=planKey());
+function mbPass(m){const st=(m.st||0)+1;if(st>=MB_GAP.length){m.ok=true;m.st=st;m.due=null}else{m.st=st;m.due=mbAdd(planKey(),MB_GAP[st])}}
+function mbFail(m){m.st=0;m.ok=false;m.due=mbAdd(planKey(),1)}
 function renderMB(){
   const list=MB.filter(m=>m.s===ppS),open=list.filter(m=>!m.ok);
-  const dueN=open.filter(m=>mbDue(m)<=dkey(new Date())).length;
+  const dueN=open.filter(m=>mbDue(m)<=planKey()).length;
   $('#mbSub').textContent=list.length?`${dueN} due today · ${open.length} learning · ${list.length-open.length} mastered`:'Every question you got wrong goes here. Each one comes back 3, 10 and 30 days later until you get it right every time.';
   const shown=(mbShowAll?list:open).slice().reverse();
-  $('#mbList').innerHTML=shown.map(m=>`<div class="mb-it${m.ok?' ok':''}" data-id="${m.id}"><div class="mb-q"><b>${esc(m.y||'')}${m.q?` · Q${esc(m.q)}`:''}</b>${m.t?`<span>${esc(m.t)}</span>`:''}</div>${m.w?`<p>${esc(m.w)}</p>`:''}<p class="mb-due">${m.ok?'Mastered':mbDue(m)<=dkey(new Date())?'<b>Due now</b>':'Next re-test '+fmtD(mbDue(m))} · step ${Math.min((m.st||0)+1,3)} of 3</p><div class="mb-a"><button class="tbtn2" data-ok>${m.ok?'Redo again':'Mastered'}</button><button class="tbtn2 del" data-del aria-label="Delete">✕</button></div></div>`).join('')+
+  $('#mbList').innerHTML=shown.map(m=>`<div class="mb-it${m.ok?' ok':''}" data-id="${m.id}"><div class="mb-q"><b>${esc(m.y||'')}${m.q?` · Q${esc(m.q)}`:''}</b>${m.t?`<span>${esc(m.t)}</span>`:''}</div>${m.w?`<p>${esc(m.w)}</p>`:''}<p class="mb-due">${m.ok?'Mastered':mbDue(m)<=planKey()?'<b>Due now</b>':'Next re-test '+fmtD(mbDue(m))} · step ${Math.min((m.st||0)+1,3)} of 3</p><div class="mb-a"><button class="tbtn2" data-ok>${m.ok?'Redo again':'Mastered'}</button><button class="tbtn2 del" data-del aria-label="Delete">✕</button></div></div>`).join('')+
     (list.length-open.length&&!mbShowAll?`<button class="more" id="mbAll">Show ${list.length-open.length} fixed</button>`:'');
   $('#mbQuiz').disabled=!MB.some(m=>!m.ok);
 }
 $('#mbAdd').addEventListener('click',()=>{
   const y=$('#mbY').value.trim(),q=$('#mbQ').value.trim(),t=$('#mbT').value.trim(),w=$('#mbW').value.trim();
   if(!y&&!q&&!t){toast('Add the paper year or question number.');return}
-  MB.push({id:'m'+Date.now(),s:ppS,y,q,t,w,ok:false,at:dkey(new Date()),st:0,due:mbAdd(dkey(new Date()),MB_GAP[0])});saveMB();
+  MB.push({id:'m'+Date.now(),s:ppS,y,q,t,w,ok:false,at:planKey(),st:0,due:mbAdd(planKey(),MB_GAP[0])});saveMB();
   ['#mbQ','#mbT','#mbW'].forEach(s=>$(s).value='');renderMB();toast('Saved to your mistake bank.');
 });
 $('#mbList').addEventListener('click',e=>{
   if(e.target.id==='mbAll'){mbShowAll=true;renderMB();return}
   const it=e.target.closest('.mb-it');if(!it)return;const m=MB.find(x=>x.id===it.dataset.id);if(!m)return;
-  if(e.target.closest('[data-del]')){MB=MB.filter(x=>x!==m)}else if(e.target.closest('[data-ok]')){if(m.ok){m.ok=false;m.st=0;m.due=mbAdd(dkey(new Date()),1)}else{m.ok=true;m.due=null}}
+  if(e.target.closest('[data-del]')){MB=MB.filter(x=>x!==m)}else if(e.target.closest('[data-ok]')){if(m.ok){m.ok=false;m.st=0;m.due=mbAdd(planKey(),1)}else{m.ok=true;m.due=null}}
   saveMB();renderMB();
 });
 /* ---------- What to study next: question log (lockin-qlog-v1) -> mastery per unit -> priority and predicted Paper I.
@@ -3073,7 +3089,7 @@ function renderMQ(){const box=$('#mqBody');if(!box)return;const sj=ppS;
 function nPer(p,short){const n=Math.round(p);if(short)return (n<1?'<1':n)+'/paper';return n<1?'less than once':n===1?'about once':'about '+n+' times'}
 $('#mqBody').addEventListener('click',e=>{const b=e.target.closest('[data-mq]');if(!b)return;const id=b.dataset.mq,r=b.dataset.r,[sj,y,n]=id.split('-');
   qlGet().push({id,r,u:b.dataset.u,t:Date.now()});lsSet(QLKEY,qlGet());
-  if(r!=='ok'&&!MB.some(m=>m.qid===id&&!m.ok)){MB.push({id:'m'+Date.now(),qid:id,s:sj,y,q:n,t:MQN[b.dataset.u]||b.dataset.u,w:MQE[r],ok:false,at:dkey(new Date()),st:0,due:mbAdd(dkey(new Date()),MB_GAP[0])});saveMB();toast('Added to your mistake bank. It comes back in 3 days.')}
+  if(r!=='ok'&&!MB.some(m=>m.qid===id&&!m.ok)){MB.push({id:'m'+Date.now(),qid:id,s:sj,y,q:n,t:MQN[b.dataset.u]||b.dataset.u,w:MQE[r],ok:false,at:planKey(),st:0,due:mbAdd(planKey(),MB_GAP[0])});saveMB();toast('Added to your mistake bank. It comes back in 3 days.')}
   renderMQ();try{renderMB()}catch(x){}});
 
 /* Mini-mock: 25 Paper I questions in 60 minutes (the real Paper I pace: 50 in 2 h). Slots per unit follow how often it is asked
@@ -3101,7 +3117,7 @@ function mmDraw(){const n=Object.keys(MM.ans).length;
     `<div class="qz-a"><button class="pbtn" data-mmx>Quit</button><button class="pbtn pri" data-mmf>Finish (${n} of ${MM.qs.length} marked)</button></div>`;mmTick()}
 function mmFinish(timeUp){if(!MM||MM.done)return;MM.done=true;clearInterval(MM.tm);const t=Date.now(),L=qlGet();
   for(const q of MM.qs){let r=MM.ans[q.id];if(!r&&timeUp)r='time';if(!r)continue;L.push({id:q.id,r,u:q.g,t,mock:1});
-    if(r!=='ok'&&!MB.some(m=>m.qid===q.id&&!m.ok))MB.push({id:'m'+t+q.n+q.y,qid:q.id,s:MM.sj,y:q.y,q:q.n,t:MQN[q.g]||q.g,w:MQE[r]+' (mini-mock)',ok:false,at:dkey(new Date()),st:0,due:mbAdd(dkey(new Date()),MB_GAP[0])})}
+    if(r!=='ok'&&!MB.some(m=>m.qid===q.id&&!m.ok))MB.push({id:'m'+t+q.n+q.y,qid:q.id,s:MM.sj,y:q.y,q:q.n,t:MQN[q.g]||q.g,w:MQE[r]+' (mini-mock)',ok:false,at:planKey(),st:0,due:mbAdd(planKey(),MB_GAP[0])})}
   lsSet(QLKEY,L);saveMB();
   const marked=MM.qs.filter(q=>MM.ans[q.id]||timeUp),right=MM.qs.filter(q=>MM.ans[q.id]==='ok').length,by={};
   for(const q of marked){const b=by[q.g]||(by[q.g]={n:0,c:0});b.n++;if(MM.ans[q.id]==='ok')b.c++}
@@ -3199,9 +3215,9 @@ $('#hEnd').addEventListener('click',()=>{if(hallW&&!ptRun){if(!confirm('Leave th
 function backupData(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('lockin'))o[k]=localStorage.getItem(k)}return {app:'lock-in',at:new Date().toISOString(),data:o}}
 function doBackup(){
   const txt=JSON.stringify(backupData());
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=`lock-in-backup-${dkey(new Date())}.json`;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=`lock-in-backup-${planKey()}.json`;document.body.appendChild(a);a.click();a.remove()}catch(e){}
   $('#bkCode').value=txt;$('#bkBox').classList.add('show');
-  try{localStorage.setItem('lockin-lastbackup',dkey(new Date()))}catch(e){}
+  try{localStorage.setItem('lockin-lastbackup',planKey())}catch(e){}
   renderBell();
 }
 function doRestore(txt){
@@ -3214,7 +3230,7 @@ function doRestore(txt){
 /* ---------- Bell ---------- */
 const BKEY='lockin-bell-seen';
 function alerts(){
-  const out=[],t=new Date(),tk=dkey(t),tm=dkey(addDays(t,1)),tmr=CS.days[tm]||[],td=CS.days[tk]||[];
+  const out=[],t=planDate(),tk=dkey(t),tm=dkey(addDays(t,1)),tmr=CS.days[tm]||[],td=CS.days[tk]||[];
   /* catch-up: warn 3 days before a deadline, and when something didn't fit */
   for(const k in CS.days)for(const e of CS.days[k])if(e.cu&&!e.done){const left=Math.round((dOf(e.cu.due)-today0)/864e5);
     if(left<=3&&left>=0)out.push({id:'cu-'+e.id+'-'+tk,ic:'⏳',t:`Catch-up due in ${left} day${left===1?'':'s'}`,s:`${e.title} · ${fmtD(e.date)} ${hm(e.s)}`,go:'Calendar'})}
@@ -3227,7 +3243,7 @@ function alerts(){
   if(t.getDate()<=3)out.push({id:'month-'+tk.slice(0,7),ic:'🗓️',t:'New month',s:`This month in Maths: ${(BP.find(b=>b.m===tk.slice(0,7))||{t:[]}).t.map(x=>x[1]).join(', ')||'papers and revision'}. Check the teacher’s timetable.`,go:'Library'});
   const lb=localStorage.getItem('lockin-lastbackup'),age=lb?Math.round((today0-new Date(lb+'T00:00'))/864e5):99,started=today0>=START;
   if(started&&age>=7)out.push({id:'bk-'+tk,ic:'💾',t:'Back up your progress',s:lb?`Last backup ${age} days ago.`:'You haven’t backed up yet. It takes one click.',act:'backup'});
-  if(!started){const d=Math.round((START-today0)/864e5);out.push({id:'start-'+dkey(START),ic:'🔒',t:d===1?'Lock In starts tomorrow':`Lock In starts in ${d} days`,s:'Alarm for 6:00. First block is wake, water, stretch.'})}
+  if(!started){const d=Math.round((START-today0)/864e5);out.push({id:'start-'+dkey(START),ic:'🔒',t:d===1?'Lock In starts tomorrow':`Lock In starts in ${d} days`,s:`Alarm for ${START.getDay()===5?'06:30':'07:00'}. First block is wake, water, stretch.`})}
   return out;
 }
 function renderBell(){
@@ -3318,7 +3334,7 @@ function partAsk(ev){const p2=partTwin(ev);if(!p2||p2.done)return;pqEv=ev;const 
 function partApply(watched){const ev=pqEv,p2=ev&&partTwin(ev);$('#partQ').classList.remove('show');if(!p2)return;
   const full=partFull(ev,p2),left=Math.round(full-watched);snapAct('part',p2.date);
   if(left<=1){const n=pullUp(ev,[p2]);ev.sub=(ev.sub||'').replace(/ · (stopped at|watched it all).*$/,'')+' · watched it all';toast(`Part 2 is gone. ${n?'Its slot is free and later classes of that length moved up.':'Later classes moved up.'}`)}
-  else{const a=CS.days[p2.date]||[],nx=Math.min(1380,...a.filter(y=>y!==p2&&y.s>p2.s&&y.kind!=='review').map(y=>y.s)),end=Math.min(p2.s+left,nx);
+  else{const a=CS.days[p2.date]||[],nx=Math.min(1500,...a.filter(y=>y!==p2&&y.s>p2.s&&y.kind!=='review').map(y=>y.s)),end=Math.min(p2.s+left,nx);
     p2.e=end;p2.sub=String(p2.sub||'').replace(/ · from \d+:\d\d:\d\d.*$/,'')+` · from ${pqClock(watched)}`;
     ev.sub=(ev.sub||'').replace(/ · (stopped at|watched it all).*$/,'')+` · stopped at ${pqClock(watched)}`;
     toast(p2.s+left>nx?`Part 2 needs ${pqDur(left)}; ${pqDur(end-p2.s)} fits before the next block. Finish the rest in the evening block.`:`Part 2 now starts at ${pqClock(watched)} and takes ${pqDur(left)}.`)}
@@ -3362,7 +3378,7 @@ $('#fin').addEventListener('click',e=>{
 
 /* ---------- Already did a class (26 Nov 2026, his request): he watched a class before its slot. It counts as done today,
    its slot goes to the next class of that subject (same length only, the finish-early rule of 17 Nov), never before a
-   prerequisite, and its consolidation moves to tomorrow 06:15 and its recall to 3, 7 and 21 days from today.
+   prerequisite, and its consolidation moves to tomorrow morning (07:15, Friday 14:00) and its recall to 3, 7 and 21 days from today.
    Study blocks that named a moved class follow it, so consolidation, recall and practice keep pointing at the class
    that now sits in that slot. Undo (snapAct) restores the plan exactly. ---------- */
 const eaBase=i=>String(i||'').replace(/[ab]$/,'');
@@ -3370,7 +3386,7 @@ const eaT=(k,m)=>k+String(m).padStart(5,'0');
 const eaNm=t=>String(t||'').replace(/ · Part [12]$/,'').replace(/ \(after lunch\)$/,'').replace(/^ගණිත පසු පන්තිය: /,'');
 function eaBlocks(b){const o=[];for(const k in CS.days)for(const e of CS.days[k])if(e.kind==='class'&&e.iid&&eaBase(e.iid)===b)o.push(e);return o.sort((x,y)=>eaT(x.date,x.s)<eaT(y.date,y.s)?-1:1)}
 /* upcoming classes he could have done early: nothing of it ticked yet; not the fixed live Maths classes, his own blocks or catch-up */
-function earlyList(){const tk=dkey(new Date()),seen={},out=[];
+function earlyList(){const tk=planKey(),seen={},out=[];
   for(const k of Object.keys(CS.days).sort()){if(k<tk)continue;for(const e of CS.days[k].slice().sort((a,b)=>a.s-b.s)){
     if(e.kind!=='class'||!e.iid||e.done||e.fixed||e.user||e.free||e.cu||e.early)continue;const b=eaBase(e.iid);if(seen[b])continue;seen[b]=1;
     const L=eaBlocks(b);if(L.some(x=>x.done||x.cu))continue;const u=UNIT_BY[e.unit]||null;
@@ -3382,11 +3398,11 @@ function earlyWarn(b){const L=eaBlocks(b);if(!L.length)return [];const e=L[0],ou
   const n=parseInt(String(b).split(':')[1],10);if(/^mcu:/.test(b))for(let i=1;i<n;i++)add('mcu:'+i);else if(e.unit)for(let i=1;i<n;i++)add(e.unit+':'+i)
   for(const d of (e.deps||[]))add(d);return out}
 function doneEarly(b){
-  const now=new Date(),tk=dkey(now),nm=now.getHours()*60+now.getMinutes(),L=eaBlocks(b);if(!L.length||L.some(e=>e.done))return null;
+  const tk=planKey(),nm=planMin(),L=eaBlocks(b);if(!L.length||L.some(e=>e.done))return null;
   const X=L[0],subj=X.subj,xn=eaNm(X.title),after=e=>e.date>tk||(e.date===tk&&e.s>nm);
   snapAct('early',tk);
-  /* 1. the class itself: one done block today, zero length at 22:30 (no time on the grid changes), counted like a tick today */
-  const day=CS.days[tk]||(CS.days[tk]=[]),at=day.find(e=>e.s===1350)||day.find(e=>e.kind==='review'),ts=at?at.s:1350;
+  /* 1. the class itself: one done block today, zero length at the night review (no time on the grid changes), counted like a tick today */
+  const day=CS.days[tk]||(CS.days[tk]=[]),at=day.find(e=>e.kind==='review'),ts=at?at.s:1455;
   const rec={id:tk+'-early-'+b,date:tk,s:ts,e:ts,subj,kind:'class',title:xn,sub:`Done early · was planned for ${fmtD(X.date)} ${hm(X.s)}`,tag:X.tag||'',rec:X.rec||'',unit:X.unit||'',iid:b,deps:(X.deps||[]).filter(d=>eaBase(d)!==b),done:true,early:true};
   day.splice(at?day.indexOf(at):day.length,0,rec);
   /* 2. later classes of the subject move up: same length only, never before a prerequisite, one class per unit a day.
@@ -3425,8 +3441,8 @@ function doneEarly(b){
   /* a renamed block must not repeat another study block of the same day */
   const fr=e=>Object.assign(e,{title:'Free revision: weak spots · '+hm(e.s),sub:'The class this block was for moved or was done early. Use it for your weakest topic or past-paper questions.',tag:'Revision',refs:['learned:'+subj],cons:false,recall:false});
   for(const k of new Set([...touched].map(e=>e.date))){const seen=new Set();for(const e of (CS.days[k]||[]).slice().sort((a,c)=>a.s-c.s)){if(e.user||!(e.kind==='study'||e.kind==='paper'))continue;if(seen.has(e.title)&&touched.has(e))fr(e);seen.add(e.title)}}
-  /* 4. consolidation tomorrow 06:15 and recall 3, 7 and 21 days from today, like a class ticked today */
-  const tm=dkey(addDays(new Date(tk+'T00:00'),1)),mo=(CS.days[tm]||[]).find(e=>e.s===375&&e.kind==='study');let consK='';const rk=[];
+  /* 4. consolidation tomorrow morning and recall 3, 7 and 21 days from today, like a class ticked today */
+  const tm=dkey(addDays(new Date(tk+'T00:00'),1)),mo=(CS.days[tm]||[]).find(e=>(e.morn||e.s===435)&&e.kind==='study');let consK='';const rk=[];
   if(mo&&mo.cons){if(!(mo.refs||[]).includes(b)){mo.refs=[...(mo.refs||[]),b];mo.title+=' + '+xn}consK=tm}
   else if(mo&&!mo.recall){Object.assign(mo,{subj,title:`ඒකාබද්ධ කිරීම: ${xn}`,sub:`Consolidate (1-day review): ${CONS_HOW}`,tag:'Consolidate',unit:X.unit||'',rec:X.rec||'',cons:true,refs:[b]});consK=tm}
   for(const [n,lim] of [[3,2],[7,3],[21,5]]){let got='';for(let j=0;j<=lim&&!got;j++){const k=dkey(addDays(new Date(tk+'T00:00'),n+j));

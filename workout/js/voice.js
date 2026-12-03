@@ -36,7 +36,7 @@ export const isMuted=()=>CFG.muted;
 const SKEY='lockin-voice-v1';
 const st=()=>{try{return Object.assign({last:{},once:{}},JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){return{last:{},once:{}}}};
 const save=s=>{try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(e){}};
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const today=()=>{const d=new Date(Date.now()-36e5)/* v16: the day ends at 01:00 */;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* data: manifest (clips + moments). Without a manifest, the texts come from voice/lines.json + moments.json (browser voice only). */
 let DATA=null;
