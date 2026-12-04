@@ -83,7 +83,7 @@ function missions(){const tk=todayK(),L=CS.days[tk]||[],out=[],b=mib(tk);if(new 
       out.push({t:'Practice',s:`Log 10 ${MQN[best.g.k]||best.g.k} questions (Papers)`,done:n>=10,prog:Math.min(n,10)+'/10'})}}catch(e){}
   const wo=L.find(e=>e.title==='Workout'),W=rd('lockin-workout-v1',{extra:{}}),woDone=(W.extra[tk]&&W.extra[tk].done!=null)||(wo&&wo.done);
   const sw=!wo&&L.find(e=>e.swim);/* Sunday swim (plan v19) is the Body mission on Sundays */
-  if(wo)out.push({t:'Body',s:`Workout at ${hm(wo.s)}`,done:!!woDone});else if(sw)out.push({t:'Body',s:`Swim at ${hm(sw.s)}`,done:!!sw.done});
+  if(wo)out.push({t:'Body',s:`Workout at ${hm(wo.s)}`,done:!!woDone});else if(sw){const mn=nowMin(),on=mn>=sw.s&&mn<sw.e;out.push({t:'Body',s:on?`Swimming now, until ${hm(sw.e)}`:`Swim at ${hm(sw.s)}`,done:!!sw.done})}
   else out.push({t:'Sleep',s:'Asleep by 23:30 tonight (answer tomorrow morning)',done:false});
   return out.slice(0,3)}
 

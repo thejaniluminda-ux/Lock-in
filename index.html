@@ -1313,7 +1313,7 @@ const DAY_CUT=60,planDate=t=>{const s=new Date((t!=null?+t:Date.now())-DAY_CUT*6
 const START=new Date(2026,11,4)/* plan v16: the real run starts Fri 4 Dec 2026 (his call, 3 Dec): day 1 from zero again. Nothing before it counts as missed */,EXAM=new Date(2027,7,3),CLASSES_BY=new Date(2027,4,31),JULY=new Date(2027,6,1);
 /* Sunday swim (his call, 4 Dec 2026): one place to change the time. Minutes from midnight: 1080 = 18:00, 1200 = 20:00.
    Every Sunday from Day 1 to 31 July, free days too; not on a Sunday that holds a paper, not in August (exams). */
-const SWIM={s:1080,e:1200,title:'Swimming',sub:'Two hours at the pool: easy warm-up laps, drills, steady laps, then a slow cool-down. Your Sunday exercise.',tag:'Exercise'};
+const SWIM={s:1080,e:1200,title:'Swimming',sub:'Two hours at the pool: easy warm-up laps, drills, steady laps, then a slow cool-down.',tag:'Exercise'};
 const swimDay=(k,L)=>new Date(k+'T00:00').getDay()===0&&k<'2027-08-01'&&!(L||[]).some(x=>x.kind==='paper'||x.tag==='Paper day'||x.tag==='Exam');
 const REC={mech:'https://t.me/Sci_Link/1007',therm:'https://t.me/Sci_Link/876',cur:'https://t.me/Sci_Link/1094',wave:'https://t.me/Sci_Link/1184',light:'https://t.me/Sci_Link/1214',mag:'https://t.me/Sci_Link/1207',elec:'https://t.me/Sci_Link/1255',matter:'https://t.me/Sci_Link/1354',estat:'https://t.me/Sci_Link/1448',mprop:'https://t.me/Sci_Link/1524',grav:'https://t.me/Sci_Link/1645',
   calc:'https://t.me/Sci_Link/855',redox:'https://www.youtube.com/live/Swwr_vNYU5s',bond:'https://t.me/Sci_Link/884',sblock:'https://youtu.be/G23RPKI--MY',pblock:'https://t.me/Sci_Link/865',dblock:'https://t.me/Sci_Link/865',period:'https://t.me/Sci_Link/858',kin:'https://t.me/Sci_Link/937',ener:'https://t.me/Sci_Link/1040',gas:'https://t.me/Sci_Link/1113',org:'https://t.me/Sci_Link/2194',isom:'https://youtu.be/upeffNyWyPA',guna:'https://youtube.com/live/Ibfn2DWZHog',equil:'https://t.me/Sci_Link/1331',echem:'https://t.me/Sci_Link/1498',ind:'https://t.me/Sci_Link/1227',
@@ -2168,7 +2168,7 @@ function serRow(ev){const S=ev.ser?serOf(ev.ser):null,on=!!S;
 /* the line under Repeat says exactly what will happen, and follows the Day and Until fields */
 function serHint(){const h=$('#fRepH'),b=pop.querySelector('[data-rp="wk"]');if(!h||!b)return;const on=b.getAttribute('aria-pressed')==='true',k=($('#fDate')||{}).value,u=($('#fUntil')||{}).value;h.hidden=!on;
   if(!on)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(k||'')||!/^\d{4}-\d{2}-\d{2}$/.test(u||'')||u<k){h.textContent='Pick an end date on or after the day.';return}
-  let n=0;for(let d=dOf(k);kOf(d)<=u;d=addD(d,7))n++;h.textContent=`Every ${DOWL[dOf(k).getDay()]} from ${fmtDY(k)} until ${fmtDY(u)}: ${n} week${n>1?'s':''}.`}
+  let n=0,l=k;for(let d=dOf(k);kOf(d)<=u;d=addD(d,7)){n++;l=kOf(d)}h.textContent=`Every ${DOWL[dOf(k).getDay()]}, ${n} time${n>1?'s':''}: first ${fmtDY(k)}, last ${fmtDY(l)}.`}
 function serMake(v,doneK){const S={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),dow:dOf(v.k).getDay(),s:v.s,e:v.en,title:v.t,until:v.until,from:v.k,subj:v.subj,tag:v.tag,kind:v.kind};
   (CS.series||(CS.series=[])).push(S);let n=0;
   for(let d=dOf(v.k);kOf(d)<=v.until;d=addD(d,7)){const k=kOf(d);if(v.skip&&v.skip.has(k))continue;
