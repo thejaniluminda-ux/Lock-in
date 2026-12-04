@@ -409,7 +409,7 @@ body.page-cal #calPage{display:grid}
 .cp-x:hover{background:rgba(255,255,255,.07);color:var(--ink)}
 .cp-si{font-family:var(--si);font-size:13px;color:var(--ink-2);margin:8px 0 0 22px}
 .cp-note{font-size:12px;color:#ff8a7a;margin:8px 0 0 22px}
-.cp-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:14px}
+.cp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.cp-grid:not(.bz)>label:first-child{grid-column:1/-1}
 #calPop label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--ink-3)}
 #calPop input[type=date],#calPop input[type=time],#calPop .cp-tag input{background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:7px 8px;font:inherit;font-size:12.5px;color-scheme:dark;min-width:0}
 #calPop input:disabled{opacity:.5}
@@ -423,6 +423,7 @@ body.page-cal #calPage{display:grid}
 .cp-rep button{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--edge);color:var(--ink-2)}
 .cp-rep button[aria-pressed="true"]{background:rgba(255,255,255,.1);color:var(--ink);border-color:rgba(255,255,255,.25)}
 #calPop .cp-until{flex-direction:row;align-items:center;gap:6px;margin-left:4px}.cp-until[hidden]{display:none!important}
+html.shadow #calPop .cp-btns .pri{background:#eceeec;border-color:#eceeec;color:#0a0b0a}html.shadow #calPop .cp-btns .pri:hover{background:#fff}html.shadow #calPop .cp-title:focus{border-color:rgba(238,234,228,.6)}html.shadow #calPop button:focus-visible,html.shadow #calPop input:not(.cp-title):focus-visible{outline:2px solid rgba(238,234,228,.85)!important;outline-offset:2px;box-shadow:none!important}html.shadow #daySheet .ds-r.now{box-shadow:inset 0 0 0 1.5px rgba(125,255,168,.75);background:rgba(125,255,168,.05)}html.shadow .ds-r.review .bar{background:#8b918d}#calPop .cp-ser{flex-direction:column;align-items:stretch}#calPop .cp-ser button{white-space:nowrap;text-align:center}#calPop .cp-btns .pri.dl{background:#ff8a7a;border-color:#ff8a7a;color:#1a0d0b}#calPop .cp-hint[hidden]{display:none}/* green stays for the current block, missions and XP only */
 .cp-err{font-size:12px;color:#ff8a7a;min-height:0;margin-top:6px}
 .cp-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .cp-btns button{font-size:13px;padding:8px 14px;border-radius:999px;border:1px solid var(--edge);color:var(--ink)}
@@ -2151,20 +2152,23 @@ function openForm(ev,isNew,r){
     `<div class="cp-subj" role="group" aria-label="Subject">${['phy','chem','maths','paper','life'].map(s=>`<button data-sj="${s}" aria-pressed="${s===fSubj}" ${dis}><i style="background:${dotC(s)}"></i>${s==='life'?'Other':SUBJ[s]}</button>`).join('')}</div>`+
     `<label class="cp-tag">Exam question tag<input id="fTag" value="${esc(ev.tag)}" placeholder="For example Pure B Q12" ${dis}></label>`+
     ((isNew||(ev.user&&!ev.busy))&&!fx?serRow(ev):'')+`<div class="cp-err" id="fErr"></div>`+
-    `<div class="cp-btns">${fx?'':`<button class="pri" data-a="save">${isNew?'Add':'Save'}</button>`}${isNew?'':`<button data-a="done">${ev.done?'Not done':'Mark done'}</button>`}${plan?'<button data-a="skip">Skip</button>':''}${isNew||fx?'':'<button class="warn" data-a="del">Delete</button>'}${!isNew&&(ev.rec||recFor(ev.title))?`<a class="cp-rec" href="${ev.rec||recFor(ev.title)}" target="_blank" rel="noopener">▶ Recordings</a>`:''}</div>`+
+    `<div class="cp-btns">${fx?'':`<button class="pri" data-a="save">${isNew?'Add':'Save'}</button>`}${isNew?'':`<button data-a="done">${ev.done?'Not done':ev.ser?'Mark this one done':'Mark done'}</button>`}${plan?'<button data-a="skip">Skip</button>':''}${isNew||fx?'':'<button class="warn" data-a="del">Delete</button>'}${!isNew&&(ev.rec||recFor(ev.title))?`<a class="cp-rec" href="${ev.rec||recFor(ev.title)}" target="_blank" rel="noopener">▶ Recordings</a>`:''}</div>`+
     (plan?`<p class="cp-hint">Skip slides this and every later ${SUBJ[ev.subj]} block forward one slot, so nothing gets lost.</p>`:'');
-  showPop(r);
+  showPop(r);serHint();
   if(isNew)setTimeout(()=>{const t=$('#fTitle');if(t)t.focus()},30);
 }
 /* ---- weekly repeat for own blocks (his request, 4 Dec 2026). A series is a set of ordinary own blocks (user:true) that share
    ser = series id, plus CS.series [{id,dow,s,e,title,until,from,subj,tag,kind}]. Because they are own blocks, plan rebuilds,
    catch-up and backups keep them like any other; they never count as class hours. Edit/delete asks: only this one, or this and
    all later ones (the series ends the day before and a new one starts). Undo restores days and series together. */
-const SER_UNTIL='2027-08-02';let serPend=null;
+const SER_UNTIL='2027-08-02',fmtDY=k=>(fmtD(k)+' '+k.slice(0,4)).replace(/ /g,' ');let serPend=null;
 const serOf=id=>(CS.series||[]).find(x=>x.id===id);
 function serRow(ev){const S=ev.ser?serOf(ev.ser):null,on=!!S;
-  return `<div class="cp-rep" role="group" aria-label="Repeat"><span class="cp-rl">Repeat</span><button type="button" data-rp="off" aria-pressed="${!on}">Off</button><button type="button" data-rp="wk" aria-pressed="${on}">Every week</button><label class="cp-until"${on?'':' hidden'}>until<input type="date" id="fUntil" value="${S?S.until:SER_UNTIL}" min="${ev.date}" max="2027-12-31"></label></div>`+
-    (S?`<p class="cp-hint">Repeats every ${DOWL[S.dow]} until ${esc(fmtD(S.until))}.</p>`:'')}
+  return `<div class="cp-rep" role="group" aria-label="Repeat"><span class="cp-rl">Repeat</span><button type="button" data-rp="off" aria-pressed="${!on}">Off</button><button type="button" data-rp="wk" aria-pressed="${on}">Every week</button><label class="cp-until"${on?'':' hidden'}>Until<input type="date" id="fUntil" value="${S?S.until:SER_UNTIL}" min="${ev.date}" max="2027-12-31"></label></div><p class="cp-hint" id="fRepH"${on?'':' hidden'}></p>`}
+/* the line under Repeat says exactly what will happen, and follows the Day and Until fields */
+function serHint(){const h=$('#fRepH'),b=pop.querySelector('[data-rp="wk"]');if(!h||!b)return;const on=b.getAttribute('aria-pressed')==='true',k=($('#fDate')||{}).value,u=($('#fUntil')||{}).value;h.hidden=!on;
+  if(!on)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(k||'')||!/^\d{4}-\d{2}-\d{2}$/.test(u||'')||u<k){h.textContent='Pick an end date on or after the day.';return}
+  let n=0;for(let d=dOf(k);kOf(d)<=u;d=addD(d,7))n++;h.textContent=`Every ${DOWL[dOf(k).getDay()]} from ${fmtDY(k)} until ${fmtDY(u)}: ${n} week${n>1?'s':''}.`}
 function serMake(v,doneK){const S={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),dow:dOf(v.k).getDay(),s:v.s,e:v.en,title:v.t,until:v.until,from:v.k,subj:v.subj,tag:v.tag,kind:v.kind};
   (CS.series||(CS.series=[])).push(S);let n=0;
   for(let d=dOf(v.k);kOf(d)<=v.until;d=addD(d,7)){const k=kOf(d);if(v.skip&&v.skip.has(k))continue;
@@ -2174,17 +2178,19 @@ function serMake(v,doneK){const S={id:'s'+Date.now().toString(36)+Math.random().
 function serCut(S,k){const kept=new Set();
   for(const kk in CS.days){if(kk<k)continue;const a=CS.days[kk];for(let i=a.length-1;i>=0;i--){const x=a[i];if(x.ser!==S.id)continue;if(x.done){delete x.ser;kept.add(kk)}else a.splice(i,1)}}
   S.until=kOf(addD(dOf(k),-1));if(S.until<S.from)CS.series=CS.series.filter(x=>x!==S);return kept}
-function serAsk(){const S=serOf(formEv.ser),del=serPend.a==='del';
+function serAsk(){const S=serOf(formEv.ser),ev=formEv,del=serPend.a==='del',day=fmtD(ev.date).replace(/ /g,' ');
+  let ch='';if(!del){const v=serPend.v,c=[];if(v.s!==ev.s||v.en!==ev.e)c.push(`${hm(ev.s)}–${hm(ev.e)} → ${hm(v.s)}–${hm(v.en)}`);if(v.k!==ev.date)c.push(`${fmtD(ev.date)} → ${fmtD(v.k)}`);if(v.t!==ev.title)c.push('new title');if(v.subj!==ev.subj)c.push('new subject');if(v.tag!==(ev.tag||''))c.push('new tag');if(!v.rep)c.push('repeat off');else if(v.until!==S.until)c.push(`until ${fmtDY(v.until)}`);
+    ch=`<p class="cp-p">Change: ${esc(c.join(', ')||'nothing')}</p>`}
   pop.innerHTML=`<div class="cp-top"><b class="cp-day">${del?'Delete':'Change'} a weekly block</b><button class="cp-x" data-a="close" aria-label="Close">×</button></div>`+
-    `<p class="cp-p"><span class="si">${esc(formEv.title)}</span> repeats every ${DOWL[S.dow]} until ${esc(fmtD(S.until))}.</p>`+
-    `<div class="cp-btns"><button class="pri" data-a="ser1">Only this one</button><button data-a="serN">This and all later ones</button><button data-a="close">Cancel</button></div>`;
+    `<p class="cp-p"><b>${esc(ev.title)}</b> repeats every ${DOWL[S.dow]} until ${esc(fmtDY(S.until))}.</p>${ch}`+
+    `<div class="cp-btns cp-ser"><button class="pri${del?' dl':''}" data-a="ser1">Only ${esc(day)}</button><button class="${del?'warn':''}" data-a="serN">This and later weeks</button><button data-a="close">Cancel</button></div>`;
   showPop(popRect);setTimeout(()=>{const b=pop.querySelector('[data-a="ser1"]');if(b)b.focus()},30)}
 function serApply(all){const p=serPend,ev=formEv,S=ev&&serOf(ev.ser);serPend=null;if(!p||!S)return closePop();
   snapAct(p.a==='del'?'delete':'edit');let msg;
   if(p.a==='del'){if(all){serCut(S,ev.date);msg=`Deleted this and every later ${DOWL[S.dow]}.`}else{const a=CS.days[ev.date];a.splice(a.indexOf(ev),1);msg='Deleted this one. The other weeks stay.'}}
   else{const v=p.v;
     if(all){const kept=serCut(S,ev.date);
-      if(v.rep){v.skip=kept;const n=serMake(v);msg=`Changed this and later: ${n} weekly block${n>1?'s':''}, every ${DOWL[dOf(v.k).getDay()]} until ${fmtD(v.until)}.`}
+      if(v.rep){v.skip=kept;const n=serMake(v);msg=`Changed this and later: ${n} weekly block${n>1?'s':''}, every ${DOWL[dOf(v.k).getDay()]} until ${fmtDY(v.until)}.`}
       else{if(!kept.has(v.k))(CS.days[v.k]||(CS.days[v.k]=[])).push({id:'u'+Date.now(),date:v.k,s:v.s,e:v.en,title:v.t,sub:'',tag:v.tag,subj:v.subj,kind:v.kind,user:true});msg='Repeat stopped from this week on.'}}
     else{Object.assign(ev,{title:v.t,s:v.s,e:v.en,tag:v.tag,subj:v.subj,kind:v.kind});delete ev.ser;if(v.k!==ev.date)moveTo(ev,v.k);msg='Changed this one only.'}
     if(!curKeys.includes(v.k)){viewD=dOf(v.k);miniM=new Date(viewD.getFullYear(),viewD.getMonth(),1);renderMini()}}
@@ -2204,7 +2210,7 @@ function saveForm(){
   if(formNew){if(rep)n=serMake(v);else(CS.days[k]||(CS.days[k]=[])).push({id:'u'+Date.now(),date:k,s,e:en,title:t,sub:'',tag,subj:fSubj,kind,user:true})}
   else if(rep){const ev=formEv,a=CS.days[ev.date];a.splice(a.indexOf(ev),1);n=serMake(v,ev.done?k:null)}
   else{const ev=formEv;Object.assign(ev,{title:t,s,e:en,tag,subj:fSubj,kind});if(k!==ev.date)moveTo(ev,k)}
-  saveCS();closePop();if(n)undoToast(`Added ${n} weekly block${n>1?'s':''}: every ${DOWL[dOf(k).getDay()]} until ${fmtD(until)}.`);
+  saveCS();closePop();if(n)undoToast(`Added ${n} weekly block${n>1?'s':''}: every ${DOWL[dOf(k).getDay()]} until ${fmtDY(until)}.`);
   if(!curKeys.includes(k)){viewD=dOf(k);miniM=new Date(viewD.getFullYear(),viewD.getMonth(),1);renderMini()}
   renderWeek();
 }
@@ -2221,7 +2227,7 @@ pop.addEventListener('click',e=>{
   const sj=e.target.closest('[data-sj]');
   if(sj){fSubj=sj.dataset.sj;pop.querySelectorAll('[data-sj]').forEach(b=>b.setAttribute('aria-pressed',b===sj));pop.querySelector('.cp-dot').style.background=dotC(fSubj);return}
   const rp=e.target.closest('[data-rp]');
-  if(rp){const on=rp.dataset.rp==='wk';pop.querySelectorAll('[data-rp]').forEach(x=>x.setAttribute('aria-pressed',x===rp));const u=pop.querySelector('.cp-until');if(u){u.hidden=!on;if(on)u.querySelector('input').focus()}return}
+  if(rp){const on=rp.dataset.rp==='wk';pop.querySelectorAll('[data-rp]').forEach(x=>x.setAttribute('aria-pressed',x===rp));const u=pop.querySelector('.cp-until');if(u){u.hidden=!on;if(on)u.querySelector('input').focus()}serHint();return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close'){serPend=null;return closePop()}
   if(a==='ser1'||a==='serN')return serApply(a==='serN');
@@ -2244,6 +2250,7 @@ pop.addEventListener('click',e=>{
   if(a==='add'){const k=pop.dataset.k;return openForm({date:k,s:1200,e:1260,title:'',sub:'',subj:'phy',tag:''},true,popRect)}
 });
 pop.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fTitle')saveForm()});
+pop.addEventListener('input',e=>{if(e.target.id==='fDate'||e.target.id==='fUntil')serHint()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
 document.addEventListener('pointerdown',e=>{if(pop.classList.contains('show')&&!pop.contains(e.target)&&!e.target.closest('.dh')&&!e.target.closest('#cCreate'))closePop()},true);
 
@@ -3462,8 +3469,9 @@ function showDaySheet(k){
   const d=new Date(k+'T00:00'),evs=(CS.days[k]||[]).slice().sort((a,b)=>a.s-b.s),fut=k>todayKey;
   $('#dsTitle').textContent=`${DOWL[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}`;
   $('#dsSub').textContent=k===todayKey?'Today':fut?'Ticks open on the day.':'Past day';
+  const dsM=planMin();/* the row that is on now gets the current-block outline (v19) */
   $('#dsRows').innerHTML=evs.length?evs.map(e=>{const cls=e.kind==='review'?'review':e.kind==='paper'?'paper':e.subj,rl=e.rec||recFor(e.title);
-    return `<div class="ds-r ${cls}${e.done?' done':''}" data-id="${e.id}"><span class="t">${e.e-e.s<=5?fm(e.s):fm(e.s)+'–'+fm(e.e)}</span><span class="bar"></span><span class="w"><span class="ti">${esc(e.title)}</span>${e.sub||e.tag||rl?`<span class="si">${e.tag?`<span class="qt">${esc(e.tag)}</span>`:''}${e.fixed?'<span class="qt live">LIVE</span>':''}${e.sub?`<span>${esc(e.sub)}</span>`:''}${rl?`<a class="rec" href="${rl}" target="_blank" rel="noopener">▶ Recordings</a>`:''}</span>`:''}</span><button class="tick" role="checkbox" aria-checked="${!!e.done}" aria-label="Done: ${esc(e.title)}"${fut?' disabled':''}>${CHECK}</button></div>`}).join(''):'<p class="sub">Nothing is planned for this day.</p>';
+    return `<div class="ds-r ${cls}${e.done?' done':''}${k===todayKey&&dsM>=e.s&&dsM<e.e?' now':''}" data-id="${e.id}"><span class="t">${e.e-e.s<=5?fm(e.s):fm(e.s)+'–'+fm(e.e)}</span><span class="bar"></span><span class="w"><span class="ti">${esc(e.title)}</span>${e.sub||e.tag||rl?`<span class="si">${e.tag?`<span class="qt">${esc(e.tag)}</span>`:''}${e.fixed?'<span class="qt live">LIVE</span>':''}${e.sub?`<span>${esc(e.sub)}</span>`:''}${rl?`<a class="rec" href="${rl}" target="_blank" rel="noopener">▶ Recordings</a>`:''}</span>`:''}</span><button class="tick" role="checkbox" aria-checked="${!!e.done}" aria-label="Done: ${esc(e.title)}"${fut?' disabled':''}>${CHECK}</button></div>`}).join(''):'<p class="sub">Nothing is planned for this day.</p>';
   $('#daySheet').dataset.k=k;$('#daySheet').classList.add('show');
 }
 $('#daySheet').addEventListener('click',e=>{

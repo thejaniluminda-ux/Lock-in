@@ -82,7 +82,8 @@ function missions(){const tk=todayK(),L=CS.days[tk]||[],out=[],b=mib(tk);if(new 
     if(best){const ids=new Set(mqQs(best.sj,best.g).map(q=>q.id)),n=new Set(qlGet().filter(q=>ids.has(q.id)&&dk(new Date(q.t))===tk).map(q=>q.id)).size;
       out.push({t:'Practice',s:`Log 10 ${MQN[best.g.k]||best.g.k} questions (Papers)`,done:n>=10,prog:Math.min(n,10)+'/10'})}}catch(e){}
   const wo=L.find(e=>e.title==='Workout'),W=rd('lockin-workout-v1',{extra:{}}),woDone=(W.extra[tk]&&W.extra[tk].done!=null)||(wo&&wo.done);
-  if(wo)out.push({t:'Body',s:`Workout at ${hm(wo.s)}`,done:!!woDone});
+  const sw=!wo&&L.find(e=>e.swim);/* Sunday swim (plan v19) is the Body mission on Sundays */
+  if(wo)out.push({t:'Body',s:`Workout at ${hm(wo.s)}`,done:!!woDone});else if(sw)out.push({t:'Body',s:`Swim at ${hm(sw.s)}`,done:!!sw.done});
   else out.push({t:'Sleep',s:'Asleep by 23:30 tonight (answer tomorrow morning)',done:false});
   return out.slice(0,3)}
 
@@ -608,6 +609,7 @@ function calPost(){if(!isShadow()||typeof curKeys==='undefined'||!curKeys.length
       el.classList.remove('sx-now','sx-miss','sx-tiny','sx-merge','sx-hide','sx-dim');
       if(dur<30){el.classList.add('sx-tiny');el.style.height=Math.max(12,dur/60*HH-2)+'px';el.title=`${hm(e.s)}–${hm(e.e)} ${e.title}`}
       if(X&&k===X.date&&e.s===X.s&&e.title===X.title&&m>=e.s&&m<e.e)el.classList.add('sx-now');
+      else if(e.swim&&k===tk&&m>=e.s&&m<e.e)el.classList.add('sx-now');/* Sunday swim is the current block in its time (v19) */
       if(!e.done&&isStudy(e)&&(k<tk||(k===tk&&e.e<=m)))el.classList.add('sx-miss');
       if(e.subj==='life'&&dur<30&&full){if(run.length&&run[run.length-1].e.e<e.s)flush();run.push(x)}else flush()}flush()});
   calSide();calLinks()}
