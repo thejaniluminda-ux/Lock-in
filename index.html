@@ -2155,7 +2155,7 @@ function openForm(ev,isNew,r){
     ((isNew||(ev.user&&!ev.busy))&&!fx?serRow(ev):'')+`<div class="cp-err" id="fErr"></div>`+
     `<div class="cp-btns">${fx?'':`<button class="pri" data-a="save">${isNew?'Add':'Save'}</button>`}${isNew?'':`<button data-a="done">${ev.done?'Not done':ev.ser?'Mark this one done':'Mark done'}</button>`}${plan?'<button data-a="skip">Skip</button>':''}${isNew||fx?'':'<button class="warn" data-a="del">Delete</button>'}${!isNew&&(ev.rec||recFor(ev.title))?`<a class="cp-rec" href="${ev.rec||recFor(ev.title)}" target="_blank" rel="noopener">▶ Recordings</a>`:''}</div>`+
     (plan?`<p class="cp-hint">Skip slides this and every later ${SUBJ[ev.subj]} block forward one slot, so nothing gets lost.</p>`:'');
-  showPop(r);serHint();
+  serHint();showPop(r);
   if(isNew)setTimeout(()=>{const t=$('#fTitle');if(t)t.focus()},30);
 }
 /* ---- weekly repeat for own blocks (his request, 4 Dec 2026). A series is a set of ordinary own blocks (user:true) that share
@@ -2228,7 +2228,7 @@ pop.addEventListener('click',e=>{
   const sj=e.target.closest('[data-sj]');
   if(sj){fSubj=sj.dataset.sj;pop.querySelectorAll('[data-sj]').forEach(b=>b.setAttribute('aria-pressed',b===sj));pop.querySelector('.cp-dot').style.background=dotC(fSubj);const tg=pop.querySelector('.cp-tag');if(tg)tg.hidden=fSubj==='life';return}
   const rp=e.target.closest('[data-rp]');
-  if(rp){const on=rp.dataset.rp==='wk';pop.querySelectorAll('[data-rp]').forEach(x=>x.setAttribute('aria-pressed',x===rp));const u=pop.querySelector('.cp-until');if(u){u.hidden=!on;if(on)u.querySelector('input').focus()}serHint();return}
+  if(rp){const on=rp.dataset.rp==='wk';pop.querySelectorAll('[data-rp]').forEach(x=>x.setAttribute('aria-pressed',x===rp));const u=pop.querySelector('.cp-until');if(u){u.hidden=!on;if(on)u.querySelector('input').focus()}serHint();showPop(popRect);return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close'){serPend=null;return closePop()}
   if(a==='ser1'||a==='serN')return serApply(a==='serN');

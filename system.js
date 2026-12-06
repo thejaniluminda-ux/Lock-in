@@ -370,7 +370,7 @@ function events(T,lv,rank){const tk=todayK(),M=missions(),seen=SYS.misSeen[tk]||
   else if(lv.L<SYS.seenL){SYS.seenL=lv.L;ch=true}
   if(ch)saveSys();playQueue()}
 let playing=false;function playQueue(){if(playing||!queued.length||!onHome())return;playing=true;const f=queued.shift();f(()=>{playing=false;setTimeout(playQueue,300)})}
-function toast(t,s){const d=document.createElement('div');d.className='sx-toast';d.innerHTML=`<i>✓</i><div><b>${t}</b><small>${s}</small></div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),2900)}
+function toast(t,s){const d=document.createElement('div');d.className='sx-toast'+(s?'':' info');d.setAttribute('role','status');d.innerHTML=s?`<i>✓</i><div><b>${t}</b><small>${s}</small></div>`:`<div><b>${t}</b></div>`;/* info toasts (no second line) have no tick: nothing was completed */document.body.appendChild(d);setTimeout(()=>d.remove(),2900)}
 function missionMoment(i,x,done){const ms=box.querySelectorAll('.sx-m'),m=ms[i],xp=box.querySelector('#sxXp');logI('mission',{t:x.t});
   if(x.mib)say('mission','Most important block done. That was the one that counted.');
   const fin=()=>{toast('Mission complete',`${x.t} · +${x.mib?XP.mib:x.t==='Body'?XP.workout:30} XP`);setTimeout(done,600)};
@@ -636,8 +636,8 @@ function calLinks(){const cb=q1('#cBody');if(!cb)return;cb.querySelector('#sxLk'
   for(const i of S){const n=G[i];for(const pi of n.par){if(!S.has(pi))continue;const a=elOf(G[pi]),b=elOf(n);if(!a||!b)continue;lit.add(a);lit.add(b);const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
     const x1=ra.right-r0.left,y1=ra.top+Math.min(ra.height/2,18)-r0.top,x2=rb.left-r0.left,y2=rb.top+Math.min(rb.height/2,18)-r0.top,dx=Math.max(30,Math.abs(x2-x1)/2),on=pi===X.i||i===X.i;
     h+=`<path class="${on?'n':''}" d="M${x1.toFixed(1)} ${y1.toFixed(1)} C${(x1+dx).toFixed(1)} ${y1.toFixed(1)} ${(x2-dx).toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"/><circle class="${on?'n':''}" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3"/>`}}
+  if(!h){/* nothing to draw: leave the week as it was and switch the view back off */cb.querySelectorAll('.ev.sx-sel').forEach(e=>e.classList.remove('sx-sel'));P2.links=false;P2.sel=null;cb.classList.remove('sx-lk');if(lb){lb.textContent='Links for the selected block';lb.setAttribute('aria-pressed',false)}toast&&toast((picked?'The selected block':'The current block')+' has no links in this week.');return}
   cb.querySelectorAll('.ev').forEach(e=>e.classList.toggle('sx-dim',!lit.has(e)));
-  if(!h){toast&&toast((picked?'The selected block':'The current block')+' has no links in this week.');return}
   cb.insertAdjacentHTML('beforeend',`<svg id="sxLk" aria-hidden="true">${h}</svg>`)}
 
 /* ================= LIBRARY ================= */

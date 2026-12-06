@@ -141,7 +141,7 @@ html.shadow #shx{grid-template-rows:48px 1fr;height:calc(100vh - 26px);min-heigh
 .sx-chip{position:fixed;z-index:80;font:600 14px 'Geist Mono',monospace;color:#07140c;background:#7dffa8;padding:5px 11px;border-radius:999px;box-shadow:0 0 24px rgba(125,255,168,.7);pointer-events:none}
 .sx-toast{position:fixed;z-index:80;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:16px;background:rgba(20,24,21,.92);color:#eceeec;font-family:'Geist',system-ui,sans-serif;box-shadow:inset 0 1px rgba(255,255,255,.1),0 0 0 1px rgba(125,255,168,.35),0 20px 40px -10px #000;animation:sxTin .5s cubic-bezier(.2,.9,.3,1.2),sxTout .4s ease 2.4s forwards}
 .sx-toast i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#7dffa8;color:#07140c;font-style:normal;font-weight:700}
-.sx-toast b{display:block;font:600 14.5px 'Geist',system-ui,sans-serif}.sx-toast small{font-size:13px;color:#a6ada8}
+.sx-toast.info{background:rgba(30,30,29,.96);bottom:auto;top:12px;padding:10px 18px}.sx-toast.info b{font-weight:500}.sx-toast b{display:block;font:600 14.5px 'Geist',system-ui,sans-serif}.sx-toast small{font-size:13px;color:#a6ada8}
 @keyframes sxTin{from{transform:translate(-50%,30px);opacity:0}}@keyframes sxTout{to{transform:translate(-50%,20px);opacity:0}}
 .sx-lv{position:fixed;inset:0;z-index:85;display:grid;place-items:center;cursor:pointer;color:#eceeec;font-family:'Geist',system-ui,sans-serif}
 .sx-lv .sxl-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(18,26,20,.88),rgba(6,7,6,.96));opacity:0}
@@ -612,3 +612,4 @@ html.shadow #sxFoc .sxf-vo .st{font:500 11px var(--sx-mono);letter-spacing:.06em
 html.shadow #sxFoc .sxf-vo[aria-pressed="true"]{color:var(--sx-ink)}html.shadow #sxFoc .sxf-vo[aria-pressed="true"] .st{color:var(--sx-ink)}
 html.shadow #sxFoc .sxf-vo[aria-pressed="false"] .w{opacity:.25}
 html.shadow #sxFoc .sxf-vo:focus-visible{outline:2px solid var(--sx-acc);outline-offset:2px}
+html.shadow #cHead{background:#121413}/* links view: lines that run above the scroll top must not show through the day header */
