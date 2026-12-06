@@ -614,3 +614,5 @@ html.shadow #sxFoc .sxf-vo[aria-pressed="false"] .w{opacity:.25}
 html.shadow #sxFoc .sxf-vo:focus-visible{outline:2px solid var(--sx-acc);outline-offset:2px}
 html.shadow #cHead{background:#121413}/* links view: lines that run above the scroll top must not show through the day header */
 html.shadow #bell.dot::after{background:#eceeec!important;box-shadow:0 0 0 2px #0d0f0e!important}/* green is only for the current block, missions and XP: the unread dot is plain white */
+
+html.shadow #calPop .cp-ser [data-a="close"]:focus-visible{outline:1px solid rgba(238,234,228,.45)!important;outline-offset:2px}html.shadow #calPop .cp-ser [data-a="serN"].dl{background:#b8463c;border-color:#b8463c;color:#fff}/* delete prompt: the bigger loss is the stronger button; Cancel focus is quiet */

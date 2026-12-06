@@ -203,7 +203,7 @@ function rankHtml(T,lv,rank){const [nl,nr]=nextRank(lv.L),S=shadow(),seg=14,f=Ma
   else{const g=S.you-S.at(nowMin()),W=260,x=t=>((t-390)/(1500-390)*W).toFixed(1),mx=Math.max(60,S.at(1500),S.you)*1.1,y=v=>(38-(v/mx)*36).toFixed(1);
     const pts=t0=>{const o=[];for(let t=390;t<=t0;t+=30)o.push(t);o.push(t0);return o};
     const yl=pts(Math.min(nowMin(),1500)).map((t,i)=>(i?'L':'M')+x(t)+' '+y(cumAt(todayK(),t))).join(' '),sl=pts(1500).map((t,i)=>(i?'L':'M')+x(t)+' '+y(S.at(t))).join(' ');
-    race=`<div class="sx-g"><b class="num">${g>=0?'+':'−'}${fmH(Math.abs(g))}</b><span>${g>=0?'ahead of':'behind'} ${S.foe}</span></div>
+    race=`<div class="sx-g"><b class="num">${g===0?'0:00':(g>0?'+':'−')+fmH(Math.abs(g))}</b><span>${g>0?'ahead of':g<0?'behind':'level with'} ${S.foe}</span></div>
       <svg viewBox="0 0 ${W} 40" preserveAspectRatio="none"><path class="sl" d="${sl}"/><path class="yl" d="${yl}"/></svg>
       <div class="sx-who"><span>You today <b>${fmH(S.you)} h</b></span><span>${S.Foe} by now <b>${fmH(S.at(nowMin()))} h</b></span></div>`}
   return `<div class="sx-lvl"><b id="sxLvN">${lv.L}</b><div><span>${rank}</span><small>Level ${lv.L} · next rank ${nr} at level ${nl}</small></div></div>
@@ -212,7 +212,7 @@ function rankHtml(T,lv,rank){const [nl,nr]=nextRank(lv.L),S=shadow(),seg=14,f=Ma
       <div class="sx-sec"><span>Right answers <b>${S.right}</b>${S.shRight!=null?` · ${S.Foe.toLowerCase()} ${S.shRight}`:''}</span><span>Fixed <b>${S.fixed}</b>${S.shFixed!=null?` · ${S.Foe.toLowerCase()} ${S.shFixed}`:''}</span></div></div>`}
 function misHtml(){const M=missions(),tk=todayK(),m=nowMin(),b=mib(tk);if(!M.length)return `<div class="sx-ph"><div><h3>Today's missions</h3><p>The exam is done. Nothing left to prove here.</p></div></div>`;
   const xp=x=>x.mib?XP.mib:x.t==='Practice'?30:x.t==='Body'?XP.workout:XP.sleep;
-  return `<div class="sx-ph"><div><h3>Today's missions</h3><p>${M.length+dueOf().length} to do · +${M.reduce((a,x)=>a+xp(x),0)} XP available</p></div></div>`+dueHtml()+M.map((x,i)=>{let n=8,f=0,a='0',bb='1',r='';
+  return `<div class="sx-ph"><div><h3>Today's missions</h3><p>${(()=>{const L=M.filter(x=>!x.done),n=L.length+dueOf().length;return n?`${n} to do · +${L.reduce((a,x)=>a+xp(x),0)} XP available`:'All done today'})()}</p></div></div>`+dueHtml()+M.map((x,i)=>{let n=8,f=0,a='0',bb='1',r='';
     if(x.mib&&b){n=5;const tot=b.e-b.s,el=x.done?tot:Math.max(0,Math.min(tot,m-b.s));f=Math.floor(el/tot*n);a=fmH(el);bb=fmH(tot)+' h block';r=x.done?'Done':m>=b.s&&m<b.e?'Now':hm(b.s)}
     else if(x.prog){n=10;f=parseInt(x.prog);a=String(f);bb='10';r=x.done?'Done':`${10-f} to go`}
     else{f=x.done?n:0;a=x.done?'1':'0';r=x.done?'Done':x.s.match(/\d\d:\d\d/)?.[0]||''}
