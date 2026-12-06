@@ -418,7 +418,7 @@ body.page-cal #calPage{display:grid}
 .cp-subj button i{width:7px;height:7px;border-radius:50%}
 .cp-subj button[aria-pressed="true"]{background:rgba(255,255,255,.1);color:var(--ink);border-color:rgba(255,255,255,.25)}
 .cp-subj button:disabled{opacity:.5;cursor:default}
-.cp-tag{margin-top:12px}#calPop .cp-tag[hidden]{display:none}html #cBody .ev.ev.shr.shr:not(.short) .et{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2!important;line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.cp-tag{margin-top:12px}#calPop .cp-tag[hidden]{display:none}html #cBody .ev.ev.shr.shr:not(.short) .et{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2!important;line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:normal;word-break:normal}
 .cp-rep{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}.cp-rl{font-size:11px;color:var(--ink-3);margin-right:4px}
 .cp-rep button{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--edge);color:var(--ink-2)}
 .cp-rep button[aria-pressed="true"]{background:rgba(255,255,255,.1);color:var(--ink);border-color:rgba(255,255,255,.25)}
@@ -2185,7 +2185,7 @@ function serAsk(){const S=serOf(formEv.ser),ev=formEv,SB=Object.values(CS.days).
   pop.innerHTML=`<div class="cp-top"><b class="cp-day">${del?'Delete':'Change'} a weekly block</b><button class="cp-x" data-a="close" aria-label="Close">×</button></div>`+
     `<p class="cp-p"><b>${esc(ev.title)}</b> repeats every ${DOWL[S.dow]} until ${esc(fmtDY(S.until))}.</p>${ch}`+
     `<div class="cp-btns cp-ser"><button class="${del?'dl':'pri'}" data-a="ser1">Only ${esc(day)}</button><button class="${del?'dl':''}" data-a="serN">${nL===nA?`All ${nA} weeks`:`This and ${nL-1} later week${nL>2?'s':''}`}</button><button data-a="close">Cancel</button></div>`;
-  pop.classList.add('ask');showPop(popRect);setTimeout(()=>{const b=pop.querySelector('.cp-ser [data-a="close"]');if(b)b.focus()},30)}/* focus starts on Cancel, never on a choice that changes data */
+  pop.classList.add('ask');showPop(popRect);setTimeout(()=>{pop.tabIndex=-1;pop.focus({preventScroll:true})},30)}/* focus starts on Cancel, never on a choice that changes data */
 function serApply(all){const p=serPend,ev=formEv,S=ev&&serOf(ev.ser);serPend=null;if(!p||!S)return closePop();
   snapAct(p.a==='del'?'delete':'edit');let msg;
   if(p.a==='del'){if(all){serCut(S,ev.date);msg=`Deleted this and every later ${DOWL[S.dow]}.`}else{const a=CS.days[ev.date];a.splice(a.indexOf(ev),1);msg='Deleted this one. The other weeks stay.'}}

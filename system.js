@@ -71,7 +71,7 @@ function record(){const R=[],tk=todayK();let blocks=0,classes=0;for(const d in C
   const sleepOk=Object.values(SYS.sleep).filter(s=>['early','ontime'].includes(s.b)).length,phoneOk=Object.values(SYS.phone).filter(p=>p.night&&p.morning===true).length;
   const ONE={'early nights':'early night','focus sessions':'focus session','classes':'class','study blocks':'study block','nights':'night','mistakes':'mistake','past-paper questions':'past-paper question','full papers':'full paper','workouts':'workout'};
   const fx=(n,s)=>{if(n<=0)return;if(n===1)for(const k in ONE)if(s.startsWith(k)){s=ONE[k]+s.slice(k.length);break}R.push([n,s])};
-  fx(FO.sessions||0,'focus sessions finished');fx(classes,'classes completed');fx(blocks,'study blocks done');fx(sleepOk,'early nights (asleep by 23:30)');fx(phoneOk,'nights the phone stayed out');
+  fx(FO.sessions||0,'focus sessions finished');fx(classes,'classes completed');fx(blocks,'study blocks done');fx(sleepOk,'on-time nights (asleep by 01:00)');fx(phoneOk,'nights the phone stayed out');
   fx(MB.filter(m=>m.ok).length,'mistakes fixed for good');fx(new Set(qlGet().map(q=>q.id)).size,'past-paper questions done');fx(Object.keys(PP.score||{}).length,'full papers marked');fx(wo,'workouts finished');
   return R}
 
@@ -84,7 +84,7 @@ function missions(){const tk=todayK(),L=CS.days[tk]||[],out=[],b=mib(tk);if(new 
   const wo=L.find(e=>e.title==='Workout'),W=rd('lockin-workout-v1',{extra:{}}),woDone=(W.extra[tk]&&W.extra[tk].done!=null)||(wo&&wo.done);
   const sw=!wo&&L.find(e=>e.swim);/* Sunday swim (plan v19) is the Body mission on Sundays */
   if(wo)out.push({t:'Body',s:`Workout at ${hm(wo.s)}`,done:!!woDone});else if(sw){const mn=nowMin(),on=mn>=sw.s&&mn<sw.e;out.push({t:'Body',s:on?`Swimming now, until ${hm(sw.e)}`:`Swim at ${hm(sw.s)}`,done:!!sw.done})}
-  else out.push({t:'Sleep',s:'Asleep by 23:30 tonight (answer tomorrow morning)',done:false});
+  else out.push({t:'Sleep',s:'Asleep by 01:00 tonight (answer tomorrow morning)',done:false});
   return out.slice(0,3)}
 
 /* ---------- Baku the analyst: few words, rate-limited (max 4 lines a day, his own line max once a day) ---------- */
@@ -632,12 +632,12 @@ function calLinks(){const cb=q1('#cBody');if(!cb)return;cb.querySelector('#sxLk'
   cb.querySelectorAll('.ev.sx-sel,.ev.sx-dim').forEach(e=>e.classList.remove('sx-sel','sx-dim'));if(!P2.links)P2.sel=null;if(!P2.links||!isShadow())return;const G=graphAll();let X=null,picked=false;if(P2.sel){X=G.find(n=>n.date===P2.sel.k&&String(n.id)===P2.sel.id)||null;picked=!!X;if(!X){const e0=(CS.days[P2.sel.k]||[]).find(e=>String(e.id)===P2.sel.id);if(e0&&toast)toast('That block has no links. Showing the current block.');P2.sel=null}}if(!X)X=focusNode();if(!X)return;const S=new Set([X.i,...X.par,...X.kids]);X.kids.forEach(i=>G[i].kids.forEach(j=>{if(G[j].unit&&G[j].unit===G[i].unit)S.add(j)}));
   const elOf=n=>{if(!curKeys.includes(n.date))return null;return cb.querySelector(`.col[data-k="${n.date}"] .ev[data-id="${CSS.escape(String(n.id))}"]`)};
   if(picked){const se=elOf(X);if(se)se.classList.add('sx-sel')}
-  const sc=q1('#cScroll'),hd=q1('#cHead');if(sc&&!P2.lkScrolled){P2.lkScrolled=1;let top=1e9;for(const i of S){const el=elOf(G[i]);if(el)top=Math.min(top,el.offsetTop)}if(top<1e9){sc.scrollTop=Math.max(0,top-8)}}
+  const sc=q1('#cScroll'),hd=q1('#cHead'),sc0=sc?sc.scrollTop:0;if(sc&&!P2.lkScrolled){P2.lkScrolled=1;let top=1e9;for(const i of S){const el=elOf(G[i]);if(el)top=Math.min(top,el.offsetTop)}if(top<1e9){sc.scrollTop=Math.max(0,top-8)}}
   const r0=cb.getBoundingClientRect();let h='';const lit=new Set();
   for(const i of S){const n=G[i];for(const pi of n.par){if(!S.has(pi))continue;const a=elOf(G[pi]),b=elOf(n);if(!a||!b)continue;lit.add(a);lit.add(b);const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
     const x1=ra.right-r0.left,y1=ra.top+Math.min(ra.height/2,18)-r0.top,x2=rb.left-r0.left,y2=rb.top+Math.min(rb.height/2,18)-r0.top,dx=Math.max(30,Math.abs(x2-x1)/2),on=pi===X.i||i===X.i;
     h+=`<path class="${on?'n':''}" d="M${x1.toFixed(1)} ${y1.toFixed(1)} C${(x1+dx).toFixed(1)} ${y1.toFixed(1)} ${(x2-dx).toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"/><circle class="${on?'n':''}" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3"/>`}}
-  if(!h){/* nothing to draw: leave the week as it was and switch the view back off */cb.querySelectorAll('.ev.sx-sel').forEach(e=>e.classList.remove('sx-sel'));P2.links=false;P2.sel=null;cb.classList.remove('sx-lk');if(lb){lb.textContent='Links for the selected block';lb.setAttribute('aria-pressed',false)}toast&&toast((picked?'The selected block':'The current block')+' has no links in this week.');return}
+  if(!h){/* nothing to draw: leave the week as it was and switch the view back off */if(sc)sc.scrollTop=sc0;cb.querySelectorAll('.ev.sx-sel').forEach(e=>e.classList.remove('sx-sel'));P2.links=false;P2.sel=null;cb.classList.remove('sx-lk');if(lb){lb.textContent='Links for the selected block';lb.setAttribute('aria-pressed',false)}toast&&toast((picked?'The selected block':'The current block')+' has no links this week. Click a block to pick another.');return}
   cb.querySelectorAll('.ev').forEach(e=>e.classList.toggle('sx-dim',!lit.has(e)));
   cb.insertAdjacentHTML('beforeend',`<svg id="sxLk" aria-hidden="true">${h}</svg>`)}
 
