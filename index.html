@@ -411,7 +411,7 @@ body.page-cal #calPage{display:grid}
 .cp-note{font-size:12px;color:#ff8a7a;margin:8px 0 0 22px}
 .cp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.cp-grid:not(.bz)>label:first-child{grid-column:1/-1}
 #calPop label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--ink-3)}
-#calPop .cp-grid input{width:100%;box-sizing:border-box}#calPop input[type=date],#calPop input[type=time],#calPop input.tm24,#calPop .cp-tag input{background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:7px 8px;font:inherit;font-size:12.5px;color-scheme:dark;min-width:0}
+#calPop .cp-grid input{width:100%;box-sizing:border-box}.dpk{position:relative;display:block;min-width:0}.dpk input{position:absolute!important;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0!important;border:0!important}.dpk input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}.dpl{display:block;background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:7px 8px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.dpk:focus-within .dpl{outline:2px solid rgba(238,234,228,.85);outline-offset:2px}.dpk input:disabled+.dpl{opacity:.5}#calPop input[type=date],#calPop input[type=time],#calPop input.tm24,#calPop .cp-tag input{background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:7px 8px;font:inherit;font-size:12.5px;color-scheme:dark;min-width:0}
 #calPop input:disabled{opacity:.5}
 .cp-subj{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .cp-subj button{display:flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--edge);color:var(--ink-2)}
@@ -2149,7 +2149,7 @@ function openForm(ev,isNew,r){
   pop.innerHTML=`<div class="cp-top"><span class="cp-dot" style="background:${dotC(fSubj)}"></span><input id="fTitle" class="cp-title" value="${esc(ev.title)}" placeholder="Add a title" aria-label="Title" ${dis}><button class="cp-x" data-a="close" aria-label="Close">×</button></div>`+
     (ev.sub?`<div class="cp-si">${esc(ev.sub)}</div>`:'')+
     (fx?'<div class="cp-note">Live class, so the time is fixed.</div>':'')+
-    `<div class="cp-grid"><label>Day<input type="date" id="fDate" value="${ev.date}" ${dis}></label><label>Start<input type="text" id="fS" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="${hm(ev.s)}" ${dis}></label><label>End<input type="text" id="fE" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="${hm(ev.e)}" ${dis}></label></div>`+
+    `<div class="cp-grid"><label>Day<span class="dpk"><input type="date" id="fDate" value="${ev.date}" ${dis}><span class="dpl" aria-hidden="true">${ev.date?fmtDY(ev.date):"Pick a day"}</span></span></label><label>Start<input type="text" id="fS" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="${hm(ev.s)}" ${dis}></label><label>End<input type="text" id="fE" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="${hm(ev.e)}" ${dis}></label></div>`+
     `<div class="cp-subj" role="group" aria-label="Subject">${['phy','chem','maths','paper','life'].map(s=>`<button data-sj="${s}" aria-pressed="${s===fSubj}" ${dis}><i style="background:${dotC(s)}"></i>${s==='life'?'Other':SUBJ[s]}</button>`).join('')}</div>`+
     `<label class="cp-tag"${fSubj==='life'?' hidden':''}>Exam question tag<input id="fTag" value="${esc(ev.tag)}" placeholder="For example Pure B Q12" ${dis}></label>`+
     ((isNew||(ev.user&&!ev.busy))&&!fx?serRow(ev):'')+`<div class="cp-err" id="fErr"></div>`+
@@ -2165,7 +2165,7 @@ function openForm(ev,isNew,r){
 const SER_UNTIL='2027-08-02',fmtDY=k=>(fmtD(k)+' '+k.slice(0,4)).replace(/ /g,' ');let serPend=null;
 const serOf=id=>(CS.series||[]).find(x=>x.id===id);
 function serRow(ev){const S=ev.ser?serOf(ev.ser):null,on=!!S;
-  return `<div class="cp-rep" role="group" aria-label="Repeat"><span class="cp-rl">Repeat</span><button type="button" data-rp="off" aria-pressed="${!on}">Off</button><button type="button" data-rp="wk" aria-pressed="${on}">Every week</button><label class="cp-until"${on?'':' hidden'}>Until<input type="date" id="fUntil" value="${S?S.until:SER_UNTIL}" min="${ev.date}" max="2027-12-31"></label></div><p class="cp-hint" id="fRepH"${on?'':' hidden'}></p>`}
+  return `<div class="cp-rep" role="group" aria-label="Repeat"><span class="cp-rl">Repeat</span><button type="button" data-rp="off" aria-pressed="${!on}">Off</button><button type="button" data-rp="wk" aria-pressed="${on}">Every week</button><label class="cp-until"${on?'':' hidden'}>Until<span class="dpk"><input type="date" id="fUntil" value="${S?S.until:SER_UNTIL}" min="${ev.date}" max="2027-12-31"><span class="dpl" aria-hidden="true">${fmtDY(S?S.until:SER_UNTIL)}</span></span></label></div><p class="cp-hint" id="fRepH"${on?'':' hidden'}></p>`}
 /* the line under Repeat says exactly what will happen, and follows the Day and Until fields */
 function serHint(){const h=$('#fRepH'),b=pop.querySelector('[data-rp="wk"]');if(!h||!b)return;const on=b.getAttribute('aria-pressed')==='true',k=($('#fDate')||{}).value,u=($('#fUntil')||{}).value;h.hidden=!on;
   if(!on)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(k||'')||!/^\d{4}-\d{2}-\d{2}$/.test(u||'')||u<k){h.textContent='Pick an end date on or after the day.';return}
@@ -2224,6 +2224,9 @@ function openDay(k,r){
     :'<p class="cp-p">This day is outside your plan.</p><div class="cp-btns"><button data-a="add">Add a block</button></div>');
   showPop(r);
 }
+/* date labels follow the picker; a click anywhere on the field opens it */
+pop.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('.dpk input');if(i)i.nextElementSibling.textContent=/^\d{4}-\d{2}-\d{2}$/.test(i.value)?fmtDY(i.value):'Pick a day'});
+pop.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('.dpk input');if(i&&!i.disabled){try{i.showPicker()}catch(x){}}});
 pop.addEventListener('click',e=>{
   const sj=e.target.closest('[data-sj]');
   if(sj){fSubj=sj.dataset.sj;pop.querySelectorAll('[data-sj]').forEach(b=>b.setAttribute('aria-pressed',b===sj));pop.querySelector('.cp-dot').style.background=dotC(fSubj);const tg=pop.querySelector('.cp-tag');if(tg)tg.hidden=fSubj==='life';return}
