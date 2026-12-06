@@ -411,7 +411,7 @@ body.page-cal #calPage{display:grid}
 .cp-note{font-size:12px;color:#ff8a7a;margin:8px 0 0 22px}
 .cp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.cp-grid:not(.bz)>label:first-child{grid-column:1/-1}
 #calPop label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--ink-3)}
-#calPop input[type=date],#calPop input[type=time],#calPop .cp-tag input{background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:7px 8px;font:inherit;font-size:12.5px;color-scheme:dark;min-width:0}
+#calPop input[type=date],#calPop input[type=time],#calPop input.tm24,#calPop .cp-tag input{background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:10px;color:var(--ink);padding:7px 8px;font:inherit;font-size:12.5px;color-scheme:dark;min-width:0}
 #calPop input:disabled{opacity:.5}
 .cp-subj{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .cp-subj button{display:flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--edge);color:var(--ink-2)}
@@ -1286,7 +1286,7 @@ function go(p){
   document.querySelectorAll('[data-go]').forEach(x=>{if(x.dataset.go===p)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
   document.body.classList.toggle('page-cal',p==='Calendar');document.body.classList.toggle('page-rep',p==='Report');document.body.classList.toggle('page-pap',p==='Papers');document.body.classList.toggle('page-foc',p==='Focus');document.body.classList.toggle('page-lib',p==='Library');document.body.classList.toggle('page-wo',p==='Workout');closePop();
   try{history.replaceState(null,'',p==='Home'?location.pathname+location.search:'#'+p.toLowerCase())}catch(e){}
-  if(p==="Calendar"){calAnimWk=null;renderWeek();renderMini()}
+  if(p==="Calendar"){calAnimWk=null;renderWeek();renderMini();/* opens with now in view: 1 h of context above the current time when this week is on screen */requestAnimationFrame(()=>{const sc=$('#cScroll'),m=planMin();if(sc&&curKeys.includes(planKey()))sc.scrollTop=Math.max(0,(Math.min(m,D1)-D0-60)/60*HH)})}
   if(p==='Report'){rpAnimNext=true;renderReport()}
   if(p==='Papers')renderLib();
   if(p==='Focus'){fShow();cfRender()}
@@ -1797,7 +1797,7 @@ const now=new Date(),today0=planDate()/* v16: the plan day (00:00-01:00 is still
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 /* ---------- Home routine, straight from the real plan ---------- */
-const toMin=s=>{const[h,m]=s.split(':').map(Number),v=h*60+m;return v<=DAY_CUT?v+1440:v}/* v16: 00:00-01:00 belongs to the day before (00:15 = 1455) */
+const toMin=s=>{s=String(s).trim().replace(/[.\s]/,':');if(/^\d{3,4}$/.test(s))s=s.slice(0,-2)+':'+s.slice(-2);else if(/^\d{1,2}$/.test(s))s+=':00';/* 24-hour text: 20:15, 2015, 20.15 or 20 */if(!/^\d{1,2}:\d{2}$/.test(s))return NaN;const[h,m]=s.split(':').map(Number);if(h>23||m>59)return NaN;const v=h*60+m;return v<=DAY_CUT?v+1440:v}/* v16: 00:00-01:00 belongs to the day before (00:15 = 1455) */
 const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const fm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 const DOWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -2149,11 +2149,11 @@ function openForm(ev,isNew,r){
   pop.innerHTML=`<div class="cp-top"><span class="cp-dot" style="background:${dotC(fSubj)}"></span><input id="fTitle" class="cp-title" value="${esc(ev.title)}" placeholder="Add a title" aria-label="Title" ${dis}><button class="cp-x" data-a="close" aria-label="Close">×</button></div>`+
     (ev.sub?`<div class="cp-si">${esc(ev.sub)}</div>`:'')+
     (fx?'<div class="cp-note">Live class, so the time is fixed.</div>':'')+
-    `<div class="cp-grid"><label>Day<input type="date" id="fDate" value="${ev.date}" ${dis}></label><label>Start<input type="time" id="fS" step="900" value="${hm(ev.s)}" ${dis}></label><label>End<input type="time" id="fE" step="900" value="${hm(ev.e)}" ${dis}></label></div>`+
+    `<div class="cp-grid"><label>Day<input type="date" id="fDate" value="${ev.date}" ${dis}></label><label>Start<input type="text" id="fS" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="${hm(ev.s)}" ${dis}></label><label>End<input type="text" id="fE" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="${hm(ev.e)}" ${dis}></label></div>`+
     `<div class="cp-subj" role="group" aria-label="Subject">${['phy','chem','maths','paper','life'].map(s=>`<button data-sj="${s}" aria-pressed="${s===fSubj}" ${dis}><i style="background:${dotC(s)}"></i>${s==='life'?'Other':SUBJ[s]}</button>`).join('')}</div>`+
     `<label class="cp-tag"${fSubj==='life'?' hidden':''}>Exam question tag<input id="fTag" value="${esc(ev.tag)}" placeholder="For example Pure B Q12" ${dis}></label>`+
     ((isNew||(ev.user&&!ev.busy))&&!fx?serRow(ev):'')+`<div class="cp-err" id="fErr"></div>`+
-    `<div class="cp-btns">${fx?'':`<button class="pri" data-a="save">${isNew?'Add':'Save'}</button>`}${isNew?'':`<button data-a="done">${ev.done?'Not done':ev.ser?'Mark this one done':'Mark done'}</button>`}${plan?'<button data-a="skip">Skip</button>':''}${isNew||fx?'':'<button class="warn" data-a="del">Delete</button>'}${!isNew&&(ev.rec||recFor(ev.title))?`<a class="cp-rec" href="${ev.rec||recFor(ev.title)}" target="_blank" rel="noopener">▶ Recordings</a>`:''}</div>`+
+    `<div class="cp-btns">${fx?'':`<button class="pri" data-a="save">${isNew?'Add':'Save'}</button>`}${isNew||(ev.ser&&!ev.done&&ev.date>planKey())?'':`<button data-a="done">${ev.done?'Not done':ev.ser?'Mark this one done':'Mark done'}</button>`}${plan?'<button data-a="skip">Skip</button>':''}${isNew||fx?'':'<button class="warn" data-a="del">Delete</button>'}${!isNew&&(ev.rec||recFor(ev.title))?`<a class="cp-rec" href="${ev.rec||recFor(ev.title)}" target="_blank" rel="noopener">▶ Recordings</a>`:''}</div>`+
     (plan?`<p class="cp-hint">Skip slides this and every later ${SUBJ[ev.subj]} block forward one slot, so nothing gets lost.</p>`:'');
   serHint();showPop(r);
   if(isNew)setTimeout(()=>{const t=$('#fTitle');if(t)t.focus()},30);
@@ -2179,13 +2179,13 @@ function serMake(v,doneK){const S={id:'s'+Date.now().toString(36)+Math.random().
 function serCut(S,k){const kept=new Set();
   for(const kk in CS.days){if(kk<k)continue;const a=CS.days[kk];for(let i=a.length-1;i>=0;i--){const x=a[i];if(x.ser!==S.id)continue;if(x.done){delete x.ser;kept.add(kk)}else a.splice(i,1)}}
   S.until=kOf(addD(dOf(k),-1));if(S.until<S.from)CS.series=CS.series.filter(x=>x!==S);return kept}
-function serAsk(){const S=serOf(formEv.ser),ev=formEv,del=serPend.a==='del',day=fmtD(ev.date).replace(/ /g,' ');
+function serAsk(){const S=serOf(formEv.ser),ev=formEv,SB=Object.values(CS.days).flat().filter(x=>x.ser===S.id),nA=SB.length,nL=SB.filter(x=>x.date>=ev.date).length,del=serPend.a==='del',day=fmtD(ev.date).replace(/ /g,' ');
   let ch='';if(!del){const v=serPend.v,c=[];if(v.s!==ev.s||v.en!==ev.e)c.push(`${hm(ev.s)}–${hm(ev.e)} → ${hm(v.s)}–${hm(v.en)}`);if(v.k!==ev.date)c.push(`${fmtD(ev.date)} → ${fmtD(v.k)}`);if(v.t!==ev.title)c.push('new title');if(v.subj!==ev.subj)c.push('new subject');if(v.tag!==(ev.tag||''))c.push('new tag');if(!v.rep)c.push('repeat off');else if(v.until!==S.until)c.push(`until ${fmtDY(v.until)}`);
     ch=`<p class="cp-p">Change: ${esc(c.join(', ')||'nothing')}</p>`}
   pop.innerHTML=`<div class="cp-top"><b class="cp-day">${del?'Delete':'Change'} a weekly block</b><button class="cp-x" data-a="close" aria-label="Close">×</button></div>`+
     `<p class="cp-p"><b>${esc(ev.title)}</b> repeats every ${DOWL[S.dow]} until ${esc(fmtDY(S.until))}.</p>${ch}`+
-    `<div class="cp-btns cp-ser"><button class="${del?'dl':'pri'}" data-a="ser1">Only ${esc(day)}</button><button class="${del?'dl':''}" data-a="serN">This and later weeks</button><button data-a="close">Cancel</button></div>`;
-  pop.classList.add('ask');showPop(popRect);setTimeout(()=>{const b=pop.querySelector('[data-a="ser1"]');if(b)b.focus()},30)}
+    `<div class="cp-btns cp-ser"><button class="${del?'dl':'pri'}" data-a="ser1">Only ${esc(day)}</button><button class="${del?'dl':''}" data-a="serN">${nL===nA?`All ${nA} weeks`:`This and ${nL-1} later week${nL>2?'s':''}`}</button><button data-a="close">Cancel</button></div>`;
+  pop.classList.add('ask');showPop(popRect);setTimeout(()=>{const b=pop.querySelector('.cp-ser [data-a="close"]');if(b)b.focus()},30)}/* focus starts on Cancel, never on a choice that changes data */
 function serApply(all){const p=serPend,ev=formEv,S=ev&&serOf(ev.ser);serPend=null;if(!p||!S)return closePop();
   snapAct(p.a==='del'?'delete':'edit');let msg;
   if(p.a==='del'){if(all){serCut(S,ev.date);msg=`Deleted this and every later ${DOWL[S.dow]}.`}else{const a=CS.days[ev.date];a.splice(a.indexOf(ev),1);msg='Deleted this one. The other weeks stay.'}}
@@ -2198,7 +2198,7 @@ function serApply(all){const p=serPend,ev=formEv,S=ev&&serOf(ev.ser);serPend=nul
   saveCS();closePop();renderWeek();try{renderRoutine()}catch(e){}undoToast(msg)}
 function saveForm(){
   const t=$('#fTitle').value.trim()||'Untitled',k=$('#fDate').value,s=toMin($('#fS').value||'x:x'),en=toMin($('#fE').value||'x:x'),tag=$('#fTag').value.trim(),err=$('#fErr');
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||isNaN(s)||isNaN(en)){err.textContent='Pick a day and both times.';return}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||isNaN(s)||isNaN(en)){err.textContent='Pick a day and both times, 24-hour (for example 20:15).';return}
   if(en<=s){err.textContent='The end has to be after the start.';return}
   if(s<D0||en>D1){err.textContent='Keep it between 06:30 and 01:00.';return}
   const rb=pop.querySelector('[data-rp="wk"]'),rep=!!rb&&rb.getAttribute('aria-pressed')==='true',until=rep?(($('#fUntil')||{}).value||''):'';
@@ -2220,7 +2220,7 @@ function openDay(k,r){
   formEv=null;pop.dataset.k=k;
   pop.innerHTML=`<div class="cp-top"><b class="cp-day">${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}</b><button class="cp-x" data-a="close" aria-label="Close">×</button></div>`+
     (off?`<p class="cp-p">This is a day off.</p>`+(lastAct&&lastAct.key===k?'<div class="cp-btns"><button class="pri" data-a="undo">Undo day off</button></div>':'<p class="cp-hint">Reset the demo calendar to bring it back.</p>')
-    :inPlan?'<div class="cp-btns"><button class="pri" data-a="routine">See this day’s routine</button></div><p class="cp-p">Busy for part of it? Blocks in that time go to catch-up within 14 days. A live class becomes “watch the recording”.</p><div class="cp-grid bz"><label>From<input type="time" id="bzS" step="900" value="14:00"></label><label>To<input type="time" id="bzE" step="900" value="18:00"></label></div><div class="cp-err" id="bzErr"></div><div class="cp-btns"><button data-a="busy">I’m busy then</button></div><p class="cp-p">Taking the whole day off sends its classes to catch-up too.</p><div class="cp-btns"><button data-a="off">Take this day off</button><button data-a="add">Add a block</button></div>'
+    :inPlan?'<div class="cp-btns"><button class="pri" data-a="routine">See this day’s routine</button></div><p class="cp-p">Busy for part of it? Blocks in that time go to catch-up within 14 days. A live class becomes “watch the recording”.</p><div class="cp-grid bz"><label>From<input type="text" id="bzS" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="14:00"></label><label>To<input type="text" id="bzE" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="18:00"></label></div><div class="cp-err" id="bzErr"></div><div class="cp-btns"><button data-a="busy">I’m busy then</button></div><p class="cp-p">Taking the whole day off sends its classes to catch-up too.</p><div class="cp-btns"><button data-a="off">Take this day off</button><button data-a="add">Add a block</button></div>'
     :'<p class="cp-p">This day is outside your plan.</p><div class="cp-btns"><button data-a="add">Add a block</button></div>');
   showPop(r);
 }
@@ -3474,6 +3474,7 @@ function showDaySheet(k){
   $('#dsRows').innerHTML=evs.length?evs.map(e=>{const cls=e.kind==='review'?'review':e.kind==='paper'?'paper':e.subj,rl=e.rec||recFor(e.title);
     return `<div class="ds-r ${cls}${e.done?' done':''}${k===todayKey&&dsM>=e.s&&dsM<e.e?' now':''}" data-id="${e.id}"><span class="t">${e.e-e.s<=5?fm(e.s):fm(e.s)+'–'+fm(e.e)}</span><span class="bar"></span><span class="w"><span class="ti">${esc(e.title)}</span>${e.sub||e.tag||rl?`<span class="si">${e.tag?`<span class="qt">${esc(e.tag)}</span>`:''}${e.fixed?'<span class="qt live">LIVE</span>':''}${e.sub?`<span>${esc(e.sub)}</span>`:''}${rl?`<a class="rec" href="${rl}" target="_blank" rel="noopener">▶ Recordings</a>`:''}</span>`:''}</span><button class="tick" role="checkbox" aria-checked="${!!e.done}" aria-label="Done: ${esc(e.title)}"${fut?' disabled':''}>${CHECK}</button></div>`}).join(''):'<p class="sub">Nothing is planned for this day.</p>';
   $('#daySheet').dataset.k=k;$('#daySheet').classList.add('show');
+  requestAnimationFrame(()=>{const n=$('#dsRows .ds-r.now');if(n)n.scrollIntoView({block:'center'})});/* the block on now is in view when the sheet opens */
 }
 $('#daySheet').addEventListener('click',e=>{
   if(e.target.closest('[data-x]')){$('#daySheet').classList.remove('show');return}

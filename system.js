@@ -186,7 +186,7 @@ function homeGraph(maxS=5){const G=graphAll(),X=focusNode();if(!X)return{X:null,
   nodes=nodes.filter(n=>slots.includes(slot(n))).sort((a,b)=>a.i-b.i);const grid={},row={};
   for(const n of nodes){const c=slots.indexOf(slot(n));let r=n.par.map(pi=>row[pi]).find(r=>r!=null&&!grid[c+'_'+r]);if(r==null){r=0;while(grid[c+'_'+r])r++}if(r>3)continue;grid[c+'_'+r]=1;row[n.i]=r;n._c=c;n._r=r}
   nodes=nodes.filter(n=>row[n.i]!=null);
-  const cols=slots.map(s=>s===tk+'~1'?'Today':s===tk+'~2'?'Tonight':dLab(s));return{X,cols,nodes,rows:Math.max(1,...nodes.map(n=>n._r+1))}}
+  const cols=slots.map(s=>s===tk+'~1'?'Today':s===tk+'~2'?'Later today':dLab(s));return{X,cols,nodes,rows:Math.max(1,...nodes.map(n=>n._r+1))}}
 
 /* ---------- box, panels ---------- */
 let box=null;const PSIG={};
@@ -196,7 +196,7 @@ function shell(){box.innerHTML=`<div class="sx-bar"><div class="sx-crumb">Shadow
   <div class="sx-grid"><div class="sx-col"><section class="sx-pl sx-rk" id="sxRank"></section><section class="sx-pl sx-mis" id="sxMis"></section></div>
     <section class="sx-pl sx-bp"><div class="sx-ph"><div><h3>Blueprint</h3><p>What today builds on, and what it unlocks</p></div><span class="sx-sp"></span><span class="sx-pill sx-unit" id="sxUnit"></span><button class="sx-ib" data-bpopen aria-label="Open the full blueprint">${ICO.full}</button></div>
       <div class="sx-graph" id="sxGraph"><div class="sx-cols" id="sxCols"></div><svg id="sxG"></svg></div>
-      <div class="sx-leg"><span><i class="n"></i>now</span><span><i></i>done</span><span><i class="d"></i>ahead</span><span>Hatched = waiting on a missed block</span></div></section>
+      <div class="sx-leg"><span class="lg-n"><i class="n"></i>now</span><span><i></i>done</span><span><i class="d"></i>ahead</span><span class="lg-h">Hatched = waiting on a missed block</span></div></section>
     <div class="sx-col"><section class="sx-pl" id="sxMast"></section><section class="sx-pl sx-rec" id="sxRec"></section><section class="sx-pl sx-radio" id="sxRadio"></section></div></div>`;for(const k in PSIG)delete PSIG[k]}
 function rankHtml(T,lv,rank){const [nl,nr]=nextRank(lv.L),S=shadow(),seg=14,f=Math.floor(lv.into/lv.need*seg);
   let race;if(!S.days.length)race=`<div class="sx-g"><b class="num">${fmH(S.youTot)}</b><span>verified today</span></div><p class="sx-cap">Your shadow is built from your own timed Focus sessions. It appears after your first full day of them.</p>`;
@@ -245,6 +245,7 @@ function drawGraph(force){const g=box&&box.querySelector('#sxGraph');if(!g||!g.c
   for(const n of H0.nodes){const st=nodeState(n,H0.X),el=document.createElement('div');el.className='sx-nd '+st;el.dataset.i=n.i;const x=n._c*cw+8,y=off+n._r*rh;pos[n.i]=el;
     el.style.left=x+'px';el.style.top=y+'px';el.style.width=(cw-14)+'px';if(H>700)el.style.minHeight=Math.round(rh*.5)+'px';/* round 3: taller nodes on tall screens so the graph fills its panel */el.title=n.title;el.tabIndex=0;
     el.innerHTML=`<span class="sxp sxl"></span><span class="sxp sxr"></span><small><span>${nodeMeta(n,st)}</span>${st==='done'?'<i>✓</i>':''}</small><b class="si">${esc2(n.title)}</b>${st==='act'&&nodeNow(n)?`<div class="pb"><i style="width:${Math.round(Math.max(0,Math.min(1,(nowMin()-n.s)/(n.e-n.s)))*100)}%"></i></div>`:''}`;if(st==='act'&&!nodeNow(n))el.classList.add('nx');g.appendChild(el)}
+  {const lg=box.querySelector('.sx-leg');if(lg){const a=lg.querySelector('.lg-n'),b=lg.querySelector('.lg-h');/* legend lists only what the graph shows */if(a)a.hidden=!g.querySelector('.sx-nd.act:not(.nx)');if(b)b.hidden=!g.querySelector('.sx-nd.lock')}}
   const gr=g.getBoundingClientRect();let h='',flowI=-1,k=0;const boxes=Object.values(pos).map(el=>{const b=el.getBoundingClientRect();return[b.left-gr.left,b.top-gr.top,b.width,b.height]});
   for(const n of H0.nodes)for(const pi of n.par){if(!pos[pi])continue;const A=pos[pi].getBoundingClientRect(),B=pos[n.i].getBoundingClientRect();let d,x1,y1,x2,y2;
     if(B.left<A.right+10){x1=A.left+A.width/2-gr.left;y1=A.bottom-gr.top;x2=B.left+B.width/2-gr.left;y2=B.top-gr.top;if(y2<y1){y1=A.top-gr.top;y2=B.bottom-gr.top}d=`M${x1} ${y1} C${x1} ${(y1+y2)/2} ${x2} ${(y1+y2)/2} ${x2} ${y2}`}
