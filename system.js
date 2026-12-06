@@ -174,7 +174,8 @@ function nodeState(n,X){const tk=todayK();if(X&&n.i===X.i)return 'act';if(liveDo
 function focusNode(){const G=graphAll(),tk=todayK(),m=nowMin(),T=G.filter(n=>n.date===tk);
   return T.find(n=>m>=n.s&&m<n.e&&!liveDone(n))||T.find(n=>n.s>=m&&!liveDone(n))||T.find(n=>!liveDone(n))||G.find(n=>n.date>tk)||null}
 const dLab=d=>{const x=new Date(d+'T00:00');return `${DOW3[x.getDay()]} ${x.getDate()}`};
-function nodeMeta(n,st){const tk=todayK();const day=n.date===tk?'':dLab(n.date).split(' ')[0]+' ';return `${day}${hm(n.s)}${st==='act'?' · now':st==='miss'?' · missed':''}`}
+const nodeNow=n=>n.date===todayK()&&nowMin()>=n.s&&nowMin()<n.e;/* v19 fix: the focus node says now only while it runs */
+function nodeMeta(n,st){const tk=todayK();const day=n.date===tk?'':dLab(n.date).split(' ')[0]+' ';return `${day}${hm(n.s)}${st==='act'?(nodeNow(n)?' · now':' · next'):st==='miss'?' · missed':''}`}
 /* home graph: the current block's chain (2 back, 3 forward) plus today's other blocks */
 function homeGraph(maxS=5){const G=graphAll(),X=focusNode();if(!X)return{X:null,cols:[],nodes:[]};const tk=todayK(),pick=new Map(),addN=(n,p)=>{if(n&&!pick.has(n.i)&&pick.size<11)pick.set(n.i,p)};
   addN(X,0);X.par.forEach(pi=>{addN(G[pi],1);G[pi].par.slice(0,1).forEach(pp=>addN(G[pp],3))});
@@ -243,7 +244,7 @@ function drawGraph(force){const g=box&&box.querySelector('#sxGraph');if(!g||!g.c
   g.querySelectorAll('.sx-nd').forEach(n=>n.remove());const pos={};
   for(const n of H0.nodes){const st=nodeState(n,H0.X),el=document.createElement('div');el.className='sx-nd '+st;el.dataset.i=n.i;const x=n._c*cw+8,y=off+n._r*rh;pos[n.i]=el;
     el.style.left=x+'px';el.style.top=y+'px';el.style.width=(cw-14)+'px';if(H>700)el.style.minHeight=Math.round(rh*.5)+'px';/* round 3: taller nodes on tall screens so the graph fills its panel */el.title=n.title;el.tabIndex=0;
-    el.innerHTML=`<span class="sxp sxl"></span><span class="sxp sxr"></span><small><span>${nodeMeta(n,st)}</span>${st==='done'?'<i>✓</i>':''}</small><b class="si">${esc2(n.title)}</b>${st==='act'?`<div class="pb"><i style="width:${Math.round(Math.max(0,Math.min(1,(nowMin()-n.s)/(n.e-n.s)))*100)}%"></i></div>`:''}`;g.appendChild(el)}
+    el.innerHTML=`<span class="sxp sxl"></span><span class="sxp sxr"></span><small><span>${nodeMeta(n,st)}</span>${st==='done'?'<i>✓</i>':''}</small><b class="si">${esc2(n.title)}</b>${st==='act'&&nodeNow(n)?`<div class="pb"><i style="width:${Math.round(Math.max(0,Math.min(1,(nowMin()-n.s)/(n.e-n.s)))*100)}%"></i></div>`:''}`;if(st==='act'&&!nodeNow(n))el.classList.add('nx');g.appendChild(el)}
   const gr=g.getBoundingClientRect();let h='',flowI=-1,k=0;const boxes=Object.values(pos).map(el=>{const b=el.getBoundingClientRect();return[b.left-gr.left,b.top-gr.top,b.width,b.height]});
   for(const n of H0.nodes)for(const pi of n.par){if(!pos[pi])continue;const A=pos[pi].getBoundingClientRect(),B=pos[n.i].getBoundingClientRect();let d,x1,y1,x2,y2;
     if(B.left<A.right+10){x1=A.left+A.width/2-gr.left;y1=A.bottom-gr.top;x2=B.left+B.width/2-gr.left;y2=B.top-gr.top;if(y2<y1){y1=A.top-gr.top;y2=B.bottom-gr.top}d=`M${x1} ${y1} C${x1} ${(y1+y2)/2} ${x2} ${(y1+y2)/2} ${x2} ${y2}`}
@@ -425,7 +426,7 @@ function openFull(){if(bpEl)return;const src=box.querySelector('.sx-bp').getBoun
   F.days.forEach((d,i)=>h+=`<div class="sxb-dcol${d===tk?' today':''}" style="left:${GX+i*DW}px;width:${DW}px;height:${WH}px"></div>`);
   F.laneY.forEach(([n,y],i)=>h+=i?`<div class="sxb-lane" style="top:${y-30}px;width:${WW}px"></div>`:'');
   h+=`<svg style="position:absolute;inset:0;width:${WW}px;height:${WH}px;overflow:visible">${e}</svg>`;
-  for(const n of F.nodes){const st=nodeState(n,F.X);h+=`<div class="sx-nd ${st}" data-i="${n.i}" title="${esc2(n.title)}" style="left:${n._fx}px;top:${n._fy}px;width:${NW}px;height:${NH}px;--sj:${SJC[n.kind==='paper'?'paper':n.subj]||'#8b928d'}"><em class="sxq">${dLab(n.date).split(' ')[0]} ${hm(n.s)}</em><span class="sxp sxl"></span><span class="sxp sxr"></span><small><span>${n.date===tk?'Today ':dLab(n.date)+' · '}${hm(n.s)}${st==='act'?' · now':st==='miss'?' · missed':''}</span>${st==='done'?'<i>✓</i>':''}</small><b class="si">${esc2(n.title)}</b></div>`}
+  for(const n of F.nodes){const st=nodeState(n,F.X);h+=`<div class="sx-nd ${st}${st==='act'&&!nodeNow(n)?' nx':''}" data-i="${n.i}" title="${esc2(n.title)}" style="left:${n._fx}px;top:${n._fy}px;width:${NW}px;height:${NH}px;--sj:${SJC[n.kind==='paper'?'paper':n.subj]||'#8b928d'}"><em class="sxq">${dLab(n.date).split(' ')[0]} ${hm(n.s)}</em><span class="sxp sxl"></span><span class="sxp sxr"></span><small><span>${n.date===tk?'Today ':dLab(n.date)+' · '}${hm(n.s)}${st==='act'?(nodeNow(n)?' · now':' · next'):st==='miss'?' · missed':''}</span>${st==='done'?'<i>✓</i>':''}</small><b class="si">${esc2(n.title)}</b></div>`}
   h+=`</div><div class="sxb-rx" id="sxRx">${F.days.map(d=>`<span class="${d===tk?'today':''}">${d===tk?'<span class="sxb-lg">Today · </span>':''}${dLab(d)}</span>`).join('')}</div><div class="sxb-ry" id="sxRy">${F.laneY.map(([n])=>`<span>${n}</span>`).join('')}</div>
     <div class="sxb-hint">Scroll or drag to move · Ctrl + scroll or + / − to zoom · click a block to read it · Esc to close</div><div class="sxb-sb" id="sxSb"><i></i></div></div>`;
   o.innerHTML=h;document.body.appendChild(o);o._lanes=F.laneY;centreNow(false);logI('blueprint:open');
@@ -455,7 +456,7 @@ function closeFull(){if(!bpEl)return;const o=bpEl,src=box.querySelector('.sx-bp'
 /* ---------- node tip: the full title on click ---------- */
 function nodeTip(i,el){document.querySelector('.sx-tip')?.remove();const n=graphAll()[i];if(!n)return;const st=nodeState(n,focusNode()),r=el.getBoundingClientRect(),t=document.createElement('div');t.className='sx-tip';
   t.innerHTML=`<small style="--sj:${SJC[n.kind==='paper'?'paper':n.subj]||'#8b928d'}"><i></i>${SUBJ[n.subj]||'Paper'} · ${n.date===todayK()?'Today':dLab(n.date)} · ${hm(n.s)}–${hm(n.e)}</small><b>${esc2(n.title)}</b>${n.sub?`<p>${esc2(n.sub)}</p>`:''}
-    <span class="st">${{act:'Now',done:'Done',miss:'Missed',lock:'Waiting on a missed block','':'Ahead'}[st]}</span>${st==='act'?'<button class="sx-go" data-begin>Begin</button>':''}`;
+    <span class="st">${(st==='act'&&!nodeNow(n)?'Next':{act:'Now',done:'Done',miss:'Missed',lock:'Waiting on a missed block','':'Ahead'}[st])}</span>${st==='act'?'<button class="sx-go" data-begin>Begin</button>':''}`;
   document.body.appendChild(t);const w=t.offsetWidth,hh=t.offsetHeight;t.style.left=Math.max(10,Math.min(innerWidth-w-10,r.left+r.width/2-w/2))+'px';t.style.top=(r.bottom+8+hh>innerHeight?r.top-hh-8:r.bottom+8)+'px';
   setTimeout(()=>{const off=ev=>{if(ev.target.closest&&ev.target.closest('[data-begin]'))return;if(!t.contains(ev.target)){t.remove();removeEventListener('pointerdown',off,true)}};addEventListener('pointerdown',off,true)},0)}
 document.addEventListener('click',e=>{if(e.target.closest('.sx-tip [data-begin]')){document.querySelector('.sx-tip')?.remove();if(bpEl)closeFull();logI('begin');try{(typeof vgo==='function'?vgo:go)('Focus');setTimeout(()=>{if(typeof fRun!=='undefined'&&!fRun&&fPhase==='focus')document.getElementById('fGo').click()},400)}catch(x){}}});
