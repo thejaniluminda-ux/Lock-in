@@ -878,7 +878,9 @@ body.cal-fs .cmain{height:100%}
 .v13t{overflow:auto;min-height:0;border-radius:12px;border:1px solid var(--edge)}.v13t table{width:100%;border-collapse:collapse;font-size:13px}
 .v13t th,.v13t td{text-align:left;padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.06)}.v13t th{position:sticky;top:0;background:#262422;color:var(--ink-3);font-weight:500}
 .v13c .pbtn{align-self:flex-end}
-#missQ .v13t td{vertical-align:middle}#missQ .mq-seg{display:inline-flex;gap:6px;white-space:nowrap}#missQ .mq-seg .pbtn{padding:6px 12px;font-size:12.5px}#missQ .mq-seg .pbtn[aria-pressed="true"]{background:#eceeec;color:#151515;border-color:#eceeec}#missQ .mq-f{display:flex;justify-content:flex-end;gap:8px}#missQ .mq-f .pbtn{align-self:auto}#missQ .pbtn:disabled{opacity:.45;cursor:default}#missQ .mq-n{color:var(--ink-3);font-size:12.5px;margin-right:auto;align-self:center}
+#missQ .v13t td{vertical-align:middle}#missQ .mq-seg{display:inline-flex;gap:6px;white-space:nowrap}#missQ .mq-seg .pbtn{padding:6px 12px;font-size:12.5px}#missQ .mq-seg .pbtn[aria-pressed="true"]{background:#eceeec;color:#151515;border-color:#eceeec}#missQ .mq-f{display:flex;justify-content:flex-end;gap:8px}#missQ .mq-f .pbtn{align-self:auto}#missQ .pbtn:disabled{opacity:.45;cursor:default}#missQ .mq-n{color:var(--ink-2);font-size:12.5px;margin-right:auto;align-self:center}
+#missQ{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#missQ .v13c:focus{outline:none}#missQ .mq-live{color:var(--ink-2);font-size:11.5px}#missQ .pbtn:focus{outline:none;box-shadow:none}#missQ .pbtn:focus-visible{outline:2px solid rgba(238,234,228,.7);outline-offset:2px}#missQ .mq-seg .pbtn[aria-pressed="true"]::before{content:"\2713\00a0"}#missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="true"]{background:#f0b45a;border-color:#f0b45a;color:#1a1408}#missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="true"]::before{content:"\2715\00a0"}#missQ tr.mq-m td:first-child{color:#f0b45a}#missQ tr.mq-d td:first-child{color:var(--ink-3)}#missQ #mqOk{background:#eceeec;color:#151515;border-color:#eceeec;box-shadow:none}#missQ #mqOk:disabled{opacity:1;background:transparent;color:var(--ink-3);border-color:var(--edge);cursor:not-allowed}
+html.shadow #calToast button{color:#eceeec}html.shadow #calToast button:hover{background:rgba(238,234,228,.1)}
 #partQ{position:fixed;left:50%;bottom:26px;z-index:63;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(720px,calc(100vw - 32px));padding:10px 12px 10px 18px;border-radius:22px;background:rgba(36,34,32,.97);border:1px solid rgba(185,168,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.55);font-size:13px;transform:translate(-50%,140%);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
 #partQ.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}#partQ span{flex:1 1 260px}
 #partQ input{width:92px;font:inherit;font-variant-numeric:tabular-nums;padding:7px 10px;border-radius:10px;border:1px solid var(--edge);background:rgba(0,0,0,.25);color:var(--ink)}
@@ -2858,7 +2860,7 @@ function fiftyCheck(){const S0=lsGet('lockin-fstart-v1',{}),ks=Object.keys(S0).f
   const seen=lsGet('lockin-5010-seen','');if(seen&&(new Date(today0)-new Date(seen+'T00:00'))/864e5<7)return;lsSet('lockin-5010-seen',dkey(new Date(today0)));
   toast(`Last 7 days: ${Math.round(dn/st*100)}% of your Focus sessions finished (${dn} of ${st}). You can move to 50/10 now (Focus page, top).`)}
 /* the lighter-day question only opens on Home with nothing else on screen, never over another page's first render */
-function lightTry(){if(/\bpage-/.test(document.body.className)||document.querySelector('.sh-ov,.sx-pop,#v13chk,#awQ,#lightQ,#missQ,#partQ.show'))return false;try{if(missRows().rows.length)return false}catch(e){}/* unticked classes first: they change the completion numbers */try{lightCheck()}catch(e){}return true}
+function lightTry(){if(/\bpage-/.test(document.body.className)||document.querySelector('.sh-ov,.sx-pop,#v13chk,#awQ,#lightQ,#missQ,#partQ.show,#calToast.show'))return false;try{if(missRows().rows.length)return false}catch(e){}/* unticked classes first: they change the completion numbers */try{lightCheck()}catch(e){}return true}
 setTimeout(()=>{if(!lightTry()){let n=0;const iv=setInterval(()=>{if(lightTry()||++n>200)clearInterval(iv)},3000)}try{fiftyCheck()}catch(e){}},5200);/* shown once, after the intro */
 /* v19b (7 Dec 2026): classes left unticked on earlier days (no tick, no skip). The plan can't tell "did it, forgot to tick" from
    "missed it", so it asks once: Did it ticks the class; Missed it re-plans it from tomorrow, in order (skipToCU + one replan).
@@ -2869,23 +2871,26 @@ function missRows(){const tk=planKey(),y=dkey(addDays(dOf(tk),-1)),M=lsGet('lock
   return {rows,y}}
 function missAsk(){if(document.getElementById('missQ'))return true;const {rows,y}=missRows();if(!rows.length){if(y>=kOf(START))lsSet('lockin-miss-v1',{through:y});return true}
   const ans={},d=document.createElement('div');d.id='missQ';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','mqH');
-  const row=(e,i)=>`<tr><td style="white-space:nowrap">${esc(fmtD(e.date))}</td><td style="white-space:nowrap">${hm(e.s)}–${hm(e.e)}</td><td class="si">${esc(e.title)}${e.fixed?' <small style="color:var(--ink-3)">· live class</small>':''}</td><td><span class="mq-seg" role="group" aria-label="${esc(e.title)}"><button class="pbtn" data-i="${i}" data-v="did" aria-pressed="false">Did it</button><button class="pbtn" data-i="${i}" data-v="miss" aria-pressed="false">Missed it</button></span></td></tr>`;
-  d.innerHTML=`<div class="v13c"><h2 id="mqH">${rows.length===1?'One class is not ticked':rows.length+' classes are not ticked'}</h2>
-    <p>Tell the plan what happened. <b>Did it</b> ticks it. <b>Missed it</b> plans the class again from tomorrow, in order: its review and recall, and every class that needs it, move with it.${rows.some(e=>e.fixed)?' A missed live class adds its recording to your Maths catch-up.':''}</p>
+  const row=(e,i)=>`<tr><td style="white-space:nowrap">${esc(fmtD(e.date))}</td><td style="white-space:nowrap">${hm(e.s)}–${hm(e.e)}</td><td class="si">${esc(e.title)}${e.fixed?' <small class="mq-live">· live class</small>':''}</td><td><span class="mq-seg" role="group" aria-label="${esc(e.title)}"><button class="pbtn" data-i="${i}" data-v="did" aria-pressed="false">Did it</button><button class="pbtn" data-i="${i}" data-v="miss" aria-pressed="false">Missed it</button></span></td></tr>`;
+  d.innerHTML=`<div class="v13c" tabindex="-1"><h2 id="mqH">${rows.length===1?'One class is not ticked':rows.length+' classes are not ticked'}</h2>
+    <p><b>Did it</b> ticks the class. <b>Missed it</b> plans the class again from tomorrow. Its review, recall and every class that needs it move after it.</p>${rows.some(e=>e.fixed)?'<p>A missed live class stays on its day; its recording joins your Maths catch-up.</p>':''}
     <div class="v13t"><table><thead><tr><th>Day</th><th>Time</th><th>Class</th><th>What happened</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>
-    <div class="mq-f"><span class="mq-n" id="mqN">0 of ${rows.length} answered</span><button class="pbtn" id="mqLater">Ask me later</button><button class="pbtn pri" id="mqOk" disabled>Save</button></div></div>`;
+    <div class="mq-f"><span class="mq-n" id="mqN">0 of ${rows.length} answered · answer every row to save</span><button class="pbtn" id="mqLater" title="Asked again the next time you open the app">Ask me next time</button><button class="pbtn pri" id="mqOk" disabled>Save</button></div></div>`;
   document.body.appendChild(d);const ok=d.querySelector('#mqOk');
   d.addEventListener('click',ev=>{const b=ev.target.closest('.mq-seg .pbtn');if(!b)return;const i=+b.dataset.i;ans[i]=b.dataset.v;
-    b.parentNode.querySelectorAll('.pbtn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const n=Object.keys(ans).length;d.querySelector('#mqN').textContent=n+' of '+rows.length+' answered';ok.disabled=n<rows.length});
+    b.parentNode.querySelectorAll('.pbtn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));b.closest('tr').className=b.dataset.v==='miss'?'mq-m':'mq-d';const n=Object.keys(ans).length;d.querySelector('#mqN').textContent=n+' of '+rows.length+' answered'+(n<rows.length?' · answer every row to save':'');ok.disabled=n<rows.length});
   d.querySelector('#mqLater').addEventListener('click',()=>d.remove());
   d.addEventListener('keydown',ev=>{if(ev.key==='Escape')d.remove()});
-  ok.addEventListener('click',()=>{snapAct('missed classes');lastAct.miss=localStorage.getItem('lockin-miss-v1');/* Undo asks again */let did=0,mis=0;
+  ok.addEventListener('click',()=>{snapAct('missed classes');lastAct.miss=localStorage.getItem('lockin-miss-v1');/* Undo asks again */let did=0,mis=0;const f0=(classesFinish()||{}).k,m1=rows.find((e,i)=>ans[i]==='miss');
     rows.forEach((e,i)=>{if(ans[i]==='did'){e.done=true;did++}});
     rows.forEach((e,i)=>{if(ans[i]==='miss'){skipToCU(e,true);mis++}});
     if(mis)replan();lsSet('lockin-miss-v1',{through:y});saveCS();d.remove();
     try{renderWeek();renderMini();renderRoutine();renderCU()}catch(e){}try{window.ShadowProtocol&&ShadowProtocol.render()}catch(e){}/* Shadow Home only redraws on page change */
-    undoToast(mis?`${did?did+' ticked. ':''}${mis} missed class${mis>1?'es are':' is'} planned again from tomorrow, in order.`:`${did} class${did>1?'es':''} ticked.`)});
-  setTimeout(()=>{const b=d.querySelector('.mq-seg .pbtn');if(b)b.focus()},30);return true}
+    let where='';if(m1&&!m1.fixed&&m1.iid){const b=String(m1.iid).replace(/[ab]$/,''),tk=planKey();let best=null;for(const k in CS.days)if(k>tk)for(const x of CS.days[k])if(x.kind==='class'&&x.iid&&String(x.iid).replace(/[ab]$/,'')===b&&(!best||k<best.date||(k===best.date&&x.s<best.s)))best=x;
+      if(best)where=`${String(m1.title).replace(/ · Part [12]$/,'')} is now on ${fmtD(best.date)} at ${hm(best.s)}${mis>1?', the others after it':''}.`}
+    const f1=(classesFinish()||{}).k,fin=f0&&f1&&f1!==f0?` Classes now finish ${fmtD(f1)} (was ${fmtD(f0)}).`:'';
+    undoToast(mis?`${did?did+' ticked. ':''}${where||mis+' missed class'+(mis>1?'es are':' is')+' planned again from tomorrow, in order.'}${fin}`:`${did} class${did>1?'es':''} ticked.`)});
+  setTimeout(()=>{d.querySelector('.v13c').focus()},30);return true}
 function missTry(){if(/\bpage-/.test(document.body.className)||document.querySelector('.sh-ov,.sx-pop,#v13chk,#awQ,#lightQ,#partQ.show'))return false;try{missAsk()}catch(e){}return true}
 {let mk='';setTimeout(()=>{mk=planKey();if(!missTry()){let n=0;const iv=setInterval(()=>{if(missTry()||++n>200)clearInterval(iv)},3000)}},4800);
   setInterval(()=>{if(mk&&planKey()!==mk){mk=planKey();missTry()}},60000)}/* asked again when the day changes with the app open */
