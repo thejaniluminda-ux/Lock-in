@@ -158,7 +158,7 @@ function snapMB(){const tk=todayK(),sum=MB.reduce((a,m)=>a+(m.st||0)+(m.ok?1:0),
 /* ---------- the plan as a graph: real dependencies from the scheduler ---------- */
 const isNode=e=>e&&(e.kind==='class'||e.kind==='paper'||(e.kind==='study'&&(e.unit||e.subj==='maths')));
 let GALL=null,GSIG='';
-function graphAll(){const sig=Object.keys(CS.days).length+'|'+todayK();if(GALL&&GSIG===sig)return GALL;GSIG=sig;
+function graphAll(){const sig=Object.keys(CS.days).length+'|'+todayK()+'|'+(window.CSN||0);if(GALL&&GSIG===sig)return GALL;GSIG=sig;
   const list=[];for(const d of Object.keys(CS.days).sort())for(const e of CS.days[d])if(isNode(e))list.push(Object.assign({},e,{date:d,key:d+'#'+e.s}));
   list.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.s-b.s);const byIid={};list.forEach((n,i)=>{n.i=i;if(n.iid)byIid[n.iid]=n});
   const lastClass=(n,f)=>{for(let j=n.i-1;j>=0;j--){const p=list[j];if(p.kind==='class'&&f(p))return p}return null};

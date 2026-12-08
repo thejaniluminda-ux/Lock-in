@@ -1806,7 +1806,7 @@ try{const s=JSON.parse(localStorage.getItem(CKEY)||'null');if(s&&s.v>=2&&s.v<=PL
 if(!CS)CS={v:PLAN_V,days:buildPlan().days,off:{},fresh:true};
 /* if the browser's storage is full, say so loudly instead of silently losing the change */
 let _sfw=0;function storageFull(){const n=Date.now();if(n-_sfw<8000)return;_sfw=n;try{toast('Storage is full, so this change was NOT saved. Make a backup now, then delete some progress photos.')}catch(e){alert('Storage is full, so this change was NOT saved. Make a backup now.')}}
-const saveCS=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CS))}catch(e){storageFull()}};
+const saveCS=()=>{window.CSN=(window.CSN||0)+1;/* plan save count: Shadow's graph cache key */try{localStorage.setItem(CKEY,JSON.stringify(CS))}catch(e){storageFull()}};
 
 /* ---------- Date + countdown ---------- */
 const now=new Date(),today0=planDate()/* v16: the plan day (00:00-01:00 is still the day before) */;
@@ -2165,7 +2165,7 @@ function cuSummary(r){const c=k=>r.filter(x=>x===k).length,p=[];
   if(c('replan'))p.push(`${c('replan')} class${c('replan')===1?'':'es'} planned again in order`);if(c('recording'))p.push(`${c('recording')} live-class recording${c('recording')===1?'':'s'} added to Maths catch-up`);if(c('placed'))p.push(`${c('placed')} to catch-up`);if(c('slid'))p.push(`${c('slid')} slid forward (no room in 14 days)`);if(c('dropped'))p.push(`${c('dropped')} practice block${c('dropped')===1?'':'s'} dropped`);if(c('norec'))p.push(`no room for ${c('norec')} live-class recording${c('norec')===1?'':'s'}, watch it when you can`);
   return p.join(', ')||'nothing to move'}
 function snapAct(label,key){lastAct={label,key,snap:JSON.stringify({days:CS.days,off:CS.off,series:CS.series||null,hold:CS.hold||null,ncl:CS.ncl||null})}}
-function undoAct(){if(!lastAct)return;const o=JSON.parse(lastAct.snap);CS.days=o.days;CS.off=o.off;if(o.series)CS.series=o.series;else delete CS.series;for(const f of ['hold','ncl'])if(o[f])CS[f]=o[f];else delete CS[f];lastAct=null;saveCS();closePop();hideUT();renderWeek();renderMini();try{renderRoutine();renderCU()}catch(e){}}
+function undoAct(){if(!lastAct)return;const o=JSON.parse(lastAct.snap);if('miss' in lastAct){if(lastAct.miss==null)localStorage.removeItem('lockin-miss-v1');else localStorage.setItem('lockin-miss-v1',lastAct.miss);setTimeout(()=>{try{missTry()}catch(e){}},400)}CS.days=o.days;CS.off=o.off;if(o.series)CS.series=o.series;else delete CS.series;for(const f of ['hold','ncl'])if(o[f])CS[f]=o[f];else delete CS[f];lastAct=null;saveCS();closePop();hideUT();renderWeek();renderMini();try{renderRoutine();renderCU()}catch(e){}try{window.ShadowProtocol&&ShadowProtocol.render()}catch(e){}}
 let utT;function undoToast(t){ut.querySelector('span').textContent=t;ut.classList.add('show');clearTimeout(utT);utT=setTimeout(hideUT,7000)}
 function hideUT(){ut.classList.remove('show')}
 ut.querySelector('button').addEventListener('click',undoAct);
@@ -2858,7 +2858,7 @@ function fiftyCheck(){const S0=lsGet('lockin-fstart-v1',{}),ks=Object.keys(S0).f
   const seen=lsGet('lockin-5010-seen','');if(seen&&(new Date(today0)-new Date(seen+'T00:00'))/864e5<7)return;lsSet('lockin-5010-seen',dkey(new Date(today0)));
   toast(`Last 7 days: ${Math.round(dn/st*100)}% of your Focus sessions finished (${dn} of ${st}). You can move to 50/10 now (Focus page, top).`)}
 /* the lighter-day question only opens on Home with nothing else on screen, never over another page's first render */
-function lightTry(){if(/\bpage-/.test(document.body.className)||document.querySelector('.sh-ov,.sx-pop,#v13chk,#awQ,#lightQ,#missQ,#partQ.show'))return false;try{lightCheck()}catch(e){}return true}
+function lightTry(){if(/\bpage-/.test(document.body.className)||document.querySelector('.sh-ov,.sx-pop,#v13chk,#awQ,#lightQ,#missQ,#partQ.show'))return false;try{if(missRows().rows.length)return false}catch(e){}/* unticked classes first: they change the completion numbers */try{lightCheck()}catch(e){}return true}
 setTimeout(()=>{if(!lightTry()){let n=0;const iv=setInterval(()=>{if(lightTry()||++n>200)clearInterval(iv)},3000)}try{fiftyCheck()}catch(e){}},5200);/* shown once, after the intro */
 /* v19b (7 Dec 2026): classes left unticked on earlier days (no tick, no skip). The plan can't tell "did it, forgot to tick" from
    "missed it", so it asks once: Did it ticks the class; Missed it re-plans it from tomorrow, in order (skipToCU + one replan).
@@ -2879,11 +2879,11 @@ function missAsk(){if(document.getElementById('missQ'))return true;const {rows,y
     b.parentNode.querySelectorAll('.pbtn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const n=Object.keys(ans).length;d.querySelector('#mqN').textContent=n+' of '+rows.length+' answered';ok.disabled=n<rows.length});
   d.querySelector('#mqLater').addEventListener('click',()=>d.remove());
   d.addEventListener('keydown',ev=>{if(ev.key==='Escape')d.remove()});
-  ok.addEventListener('click',()=>{snapAct('missed classes');let did=0,mis=0;
+  ok.addEventListener('click',()=>{snapAct('missed classes');lastAct.miss=localStorage.getItem('lockin-miss-v1');/* Undo asks again */let did=0,mis=0;
     rows.forEach((e,i)=>{if(ans[i]==='did'){e.done=true;did++}});
     rows.forEach((e,i)=>{if(ans[i]==='miss'){skipToCU(e,true);mis++}});
     if(mis)replan();lsSet('lockin-miss-v1',{through:y});saveCS();d.remove();
-    try{renderWeek();renderMini();renderRoutine();renderCU()}catch(e){}
+    try{renderWeek();renderMini();renderRoutine();renderCU()}catch(e){}try{window.ShadowProtocol&&ShadowProtocol.render()}catch(e){}/* Shadow Home only redraws on page change */
     undoToast(mis?`${did?did+' ticked. ':''}${mis} missed class${mis>1?'es are':' is'} planned again from tomorrow, in order.`:`${did} class${did>1?'es':''} ticked.`)});
   setTimeout(()=>{const b=d.querySelector('.mq-seg .pbtn');if(b)b.focus()},30);return true}
 function missTry(){if(/\bpage-/.test(document.body.className)||document.querySelector('.sh-ov,.sx-pop,#v13chk,#awQ,#lightQ,#partQ.show'))return false;try{missAsk()}catch(e){}return true}
