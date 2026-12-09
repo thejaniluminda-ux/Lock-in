@@ -208,7 +208,7 @@ function rankHtml(T,lv,rank){const [nl,nr]=nextRank(lv.L),S=shadow(),seg=14,f=Ma
       <div class="sx-who"><span>You today <b>${fmH(S.you)} h</b></span><span>${S.Foe} by now <b>${fmH(S.at(nowMin()))} h</b></span></div>`}
   return `<div class="sx-lvl"><b id="sxLvN">${lv.L}</b><div><span>${rank}</span><small>Level ${lv.L} · next rank ${nr} at level ${nl}</small></div></div>
     <div class="sx-segs" id="sxXp">${segHtml(seg,f)}</div><div class="sx-xpr"><span><b>${lv.into}</b> / ${lv.need} XP</span><em>+${T.today} XP today</em></div>
-    <div class="sx-sr"><div class="sx-t"><span>${S.plan?'Race vs the plan':'Shadow race'}</span><small>${S.plan?'days 1-7 · Focus only':'finished Focus sessions only'}</small></div>${race}
+    <div class="sx-sr"><div class="sx-t"><span>${S.plan?'Race vs the plan':'Shadow race'}</span><small>${S.plan?(dayNo()<=7?'days 1-7 · Focus only':'no sessions yet · Focus only'):'finished Focus sessions only'}</small></div>${race}
       <div class="sx-sec"><span>Right answers <b>${S.right}</b>${S.shRight!=null?` · ${S.Foe.toLowerCase()} ${S.shRight}`:''}</span><span>Fixed <b>${S.fixed}</b>${S.shFixed!=null?` · ${S.Foe.toLowerCase()} ${S.shFixed}`:''}</span></div></div>`}
 function misHtml(){const M=missions(),tk=todayK(),m=nowMin(),b=mib(tk);if(!M.length)return `<div class="sx-ph"><div><h3>Today's missions</h3><p>The exam is done. Nothing left to prove here.</p></div></div>`;
   const xp=x=>x.mib?XP.mib:x.t==='Practice'?30:x.t==='Body'?XP.workout:XP.sleep;
@@ -579,7 +579,7 @@ function sesInfo(){const tk=todayK(),{b,cur}=blockNow(),done=(FO.log[tk]||{n:0})
 function focFull(){const D=q1('#sxFoc');if(!D)return;const brk=fPhase==='break',I=sesInfo(),full=!fRun&&fLeft>=fTotal-.5;
   D.classList.toggle('brk',brk);D.classList.toggle('run',fRun);
   q1('#sxfSt').textContent=brk?`BREAK · ${FMODES[fMode].b} MIN`:full?'READY':!fRun?'PAUSED':`FOCUS · SESSION ${I.done+1} TODAY`;
-  const m=nowMin(),left=fRun?(fEnd-Date.now())/1000:fLeft;q1('#sxfSub').textContent=brk?(fRun?`Back at ${hm(m+Math.ceil(left/60))}`:'Break paused'):fRun?`Break at ${hm(m+Math.ceil(left/60))}`:full?`${FMODES[fMode].f} minutes · press Lock in`:'Paused · the shadow does not wait';
+  const m=nowMin(),left=fRun?(fEnd-Date.now())/1000:fLeft;q1('#sxfSub').textContent=brk?(fRun?`Back at ${hm(m+Math.ceil(left/60))}`:'Break paused'):fRun?`Break at ${hm(m+Math.ceil(left/60))}`:full?`${FMODES[fMode].f} minutes · press Lock in`:'Paused. Resume when ready.';
   const fd=I.done,nd=Math.min(12,Math.max(4,Math.ceil((I.done+1)/4)*4));q1('#sxfDots').innerHTML=Array.from({length:nd},(_,i)=>`<i class="${i<fd?'f':i===fd&&!brk&&fRun?'n':''}"></i>`).join('');q1('#sxfDots').title=I.tot?`Session ${I.n} of ${I.tot} in this block`:`${I.done} sessions today`;
   D.querySelectorAll('#sxfModes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===fMode));
   const sj=(typeof b2FSubj!=='undefined'&&b2FSubj)||(curBlock()||{}).subj;D.querySelectorAll('#sxfSj button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sj));
@@ -758,19 +758,24 @@ function p2boot(){p2wrap();mapWire();bars();focBuild();
   setInterval(()=>{if(!isShadow())return;barTick();const pg=pageOf();if(pg==='foc'){logSessions();focFull()}if(pg==='cal'&&P2.links)calLinks()},20000);
   if(isShadow())p2refresh()}
 /* ===== Focus full screen (9 Dec 2026): presentation only. Reads the app's own fRun/fPhase/fLeft/fEnd, no clock of its own ===== */
-const FS={on:false,real:false,sig:''};
-function fsEl(){let d=document.getElementById('sxFs');if(d)return d;d=document.createElement('div');d.id='sxFs';d.setAttribute('role','dialog');d.setAttribute('aria-label','Focus session, full screen');d.tabIndex=-1;
-  d.innerHTML='<div class="fs-top"><span class="fs-ph" id="fsPh"></span></div><div class="fs-mid"><b class="num" id="fsTm">00:00</b><div class="fs-bar" aria-hidden="true"><i id="fsBar"></i></div><h2 class="fs-t si" id="fsT"></h2><div class="fs-s" id="fsS"></div></div><div class="fs-ctl"><button type="button" class="sx2-btn fs-p" id="fsPause"></button><button type="button" class="sx2-btn" id="fsQuit"></button><button type="button" class="sx2-btn" id="fsExit">Exit full screen</button></div>';
+const FS={on:false,real:false,sig:'',prev:null,inert:[]};
+function fsEl(){let d=document.getElementById('sxFs');if(d)return d;d=document.createElement('div');d.id='sxFs';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Focus session, full screen');d.tabIndex=-1;
+  d.innerHTML='<div class="fs-top"><span class="fs-ph" id="fsPh"></span></div><div class="fs-mid"><b class="num" id="fsTm">00:00</b><div class="fs-bar" aria-hidden="true"><i id="fsBar"></i></div><h2 class="fs-t si" id="fsT"></h2><div class="fs-s" id="fsS"></div><div class="fs-s fs-m" id="fsM"></div></div><div class="fs-ctl"><button type="button" class="sx2-btn fs-p" id="fsPause"></button><button type="button" class="sx2-btn" id="fsQuit"></button><button type="button" class="sx2-btn" id="fsExit">Exit full screen</button></div>';
   document.body.appendChild(d);
   d.querySelector('#fsPause').addEventListener('click',()=>{q1('#fGo').click();fsUpdate(true)});
   d.querySelector('#fsQuit').addEventListener('click',()=>{q1('#sxfQuit')?.click();fsUpdate(true)});
   d.querySelector('#fsExit').addEventListener('click',()=>fsClose(false));
-  d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();fsClose(false)}});return d}
-function fsOpen(){if(!isShadow()||typeof fRun==='undefined')return;const d=fsEl();FS.on=true;FS.sig='';d.classList.add('on');document.documentElement.classList.add('sx-fs');fsUpdate(true);
-  try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'});FS.real=!!r;if(r&&r.catch)r.catch(()=>{FS.real=false})}catch(e){FS.real=false}
+  d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fsClose(false);return}
+    if(e.key==='Tab'){const f=[...d.querySelectorAll('button:not([disabled])')];if(!f.length)return;const a=document.activeElement,i=f.indexOf(a);
+      if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i===f.length-1||i<0)){e.preventDefault();f[0].focus()}}});return d}
+function fsOpen(){if(!isShadow()||typeof fRun==='undefined')return;const d=fsEl();FS.on=true;FS.sig='';FS.prev=document.activeElement;d.classList.add('on');document.documentElement.classList.add('sx-fs');fsUpdate(true);
+  FS.inert=[...document.body.children].filter(x=>x!==d&&!x.inert&&x.tagName!=='SCRIPT');FS.inert.forEach(x=>x.inert=true);
+  /* only a full screen we entered ourselves is left again on close */FS.real=false;
+  try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen){FS.real=true;const r=document.documentElement.requestFullscreen({navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{FS.real=false})}}catch(e){FS.real=false}
   setTimeout(()=>{if(FS.on)d.focus({preventScroll:true})},30)}
 function fsClose(ended){if(!FS.on)return;FS.on=false;const d=document.getElementById('sxFs');if(d)d.classList.remove('on');document.documentElement.classList.remove('sx-fs');
-  if(document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}FS.real=false;q1('#sxfFs')&&focFull()}
+  FS.inert.forEach(x=>x.inert=false);FS.inert=[];if(FS.real&&document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}FS.real=false;
+  try{if(FS.prev&&FS.prev.isConnected&&!FS.prev.closest('[inert]'))FS.prev.focus({preventScroll:true})}catch(e){}FS.prev=null;q1('#sxfFs')&&focFull()}
 function fsUpdate(force){if(!FS.on)return;
   /* the session is over (finished, quit or reset): focus phase, not running, full time left */
   if(fPhase==='focus'&&!fRun&&fLeft>=fTotal-.5){fsClose(true);return}
@@ -780,8 +785,10 @@ function fsUpdate(force){if(!FS.on)return;
   d.querySelector('#fsPh').textContent=brk?'Break':'Focus';d.querySelector('#fsTm').textContent=`${p2(Math.floor(s/60))}:${p2(s%60)}`;
   d.querySelector('#fsBar').style.transform=`scaleX(${fTotal?Math.max(0,Math.min(1,1-left/fTotal)):0})`;
   const T=d.querySelector('#fsT');T.textContent=brk?'Stand up. Water. Eyes off the screen.':(b?b.title:'No study block now');T.classList.toggle('si',!brk);
-  d.querySelector('#fsS').textContent=brk?(fRun?`Back at ${hm(nowMin()+Math.ceil(left/60))}`:'Break paused'):(fRun?`Break at ${hm(nowMin()+Math.ceil(left/60))}`:'Paused · the shadow does not wait');
+  d.querySelector('#fsS').textContent=brk?(fRun?`Back at ${hm(nowMin()+Math.ceil(left/60))}`:'Break paused'):(fRun?`Break at ${hm(nowMin()+Math.ceil(left/60))}`:'Paused. Resume when ready.');
+  {const I=sesInfo(),m=d.querySelector('#fsM');m.textContent=b&&!brk?`Block ends ${hm(b.e)} · ${I.tot?`session ${I.n} of ${I.tot}`:`session ${I.n}`}`:''}
   d.querySelector('#fsPause').textContent=fRun?'Pause':'Resume';const q=d.querySelector('#fsQuit');q.textContent=qt;q.classList.toggle('warn',/again/i.test(qt))}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FS.on){e.preventDefault();fsClose(false)}});/* Escape leaves the view wherever focus is; the session keeps running */
 document.addEventListener('fullscreenchange',()=>{if(FS.on&&FS.real&&!document.fullscreenElement)fsClose(false)});
 document.addEventListener('click',e=>{const g=e.target.closest('#sxfGo,#fGo');if(!g)return;
   const fresh=typeof fRun!=='undefined'&&!fRun&&fPhase==='focus'&&fLeft>=fTotal-1;if(!fresh)return;setTimeout(()=>{if(fRun&&fPhase==='focus'&&!FS.on)fsOpen()},0)},true);

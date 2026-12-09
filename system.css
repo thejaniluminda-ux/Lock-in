@@ -74,9 +74,9 @@ html.shadow #shx{grid-template-rows:48px 1fr;height:calc(100vh - 26px);min-heigh
 .sx-nd{position:absolute;padding:9px 11px 10px;border-radius:12px;background:linear-gradient(180deg,#1b1f1c,#141715);box-shadow:inset 0 1px rgba(255,255,255,.07),0 0 0 1px rgba(255,255,255,.13),0 10px 20px -10px #000;z-index:2;color:#eceeec}
 .sx-nd small{display:flex;justify-content:space-between;gap:6px;font:400 12px 'Geist',system-ui,sans-serif;color:#6b736d}
 .sx-nd b{display:block;margin-top:3px;font:500 14px/1.4 'Noto Sans Sinhala',sans-serif;color:#eceeec;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sx-nd.done{opacity:.6}.sx-nd.done small i{font-style:normal;color:#a6ada8}
-.sx-nd.miss{opacity:.5;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}.sx-nd.miss b{text-decoration:none}/* no strikethrough on Sinhala: it hides the vowel signs */
-.sx-nd.lock{opacity:.5;background:repeating-linear-gradient(135deg,#121413 0 6px,#161917 6px 12px)}
+.sx-nd.done>*{opacity:.6}.sx-nd.done small i{font-style:normal;color:#a6ada8}
+.sx-nd.miss>*{opacity:.5}.sx-nd.miss{box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}.sx-nd.miss b{text-decoration:none}/* no strikethrough on Sinhala: it hides the vowel signs */
+.sx-nd.lock>*{opacity:.5}.sx-nd.lock{background:repeating-linear-gradient(135deg,#121413 0 6px,#161917 6px 12px)}
 .sx-nd.act{box-shadow:inset 0 1px rgba(255,255,255,.1),0 0 0 1.5px #7dffa8,0 0 34px -6px rgba(125,255,168,.5);cursor:pointer}.sx-nd.act small{color:#7dffa8}
 .sx-nd .pb{height:3px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}.sx-nd .pb i{display:block;height:100%;background:#7dffa8}
 .sx-nd .sxp{position:absolute;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#0d0f0e;box-shadow:0 0 0 1.5px rgba(255,255,255,.13)}
@@ -631,8 +631,8 @@ html.shadow #cBody.sx-lk .ev:not(.sx-dim){z-index:5}html.shadow #cBody.sx-lk .ev
 #sxFs .fs-mid{display:flex;flex-direction:column;align-items:center;text-align:center;width:min(900px,100%)}
 #sxFs .fs-mid b{font:300 clamp(120px,26vh,300px)/1 var(--sx-mono);letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:var(--sx-ink)}
 #sxFs.brk .fs-mid b{color:var(--sx-i2)}
-#sxFs .fs-bar{width:min(520px,60vw);height:2px;background:rgba(255,255,255,.08);margin:3vh 0 4vh;overflow:hidden;border-radius:2px}
-#sxFs .fs-bar i{display:block;height:100%;width:100%;background:#eceeec;transform-origin:left;transform:scaleX(0);transition:transform 1s linear}
+#sxFs .fs-bar{width:min(520px,60vw);height:3px;background:rgba(255,255,255,.14);margin:3vh 0 4vh;overflow:hidden;border-radius:2px}
+#sxFs .fs-bar i{display:block;height:100%;width:100%;background:rgba(255,255,255,.6);transform-origin:left;transform:scaleX(0);transition:transform 1s linear}
 #sxFs .fs-t{margin:0;font-size:clamp(22px,3.4vh,34px);font-weight:500;line-height:1.35;max-width:100%}
 #sxFs .fs-s{margin-top:12px;font-size:14px;color:var(--sx-i2)}
 #sxFs .fs-ctl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -642,3 +642,7 @@ html.sx-fs{overflow:hidden}
 #sxFs .fs-ctl .fs-p{background:#eceeec;color:#0b0c0c;box-shadow:none}#sxFs .fs-ctl .fs-p:hover{background:#fff}
 #sxFs .fs-ctl .sx2-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #sxFs .fs-ctl .warn{color:#f0b45a}
+
+#sxFs .fs-m{margin-top:6px;font-variant-numeric:tabular-nums}
+#sxFoc .sx2-btn.pri{background:#eceeec;color:#0b0c0c;box-shadow:none}#sxFoc .sx2-btn.pri:hover{background:#fff}
+#sxFoc .sx2-btn:focus-visible{outline-color:#fff}
