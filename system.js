@@ -410,7 +410,7 @@ function lvSeq(rankUp,from,lv,rank,done){done=done||(()=>{});const o=document.cr
     if(RM){setTimeout(end,T);return}if(t>=T-250){end();return}requestAnimationFrame(frame)};requestAnimationFrame(frame)}
 function firstLaunch(L,rank,xp,done){const days=Math.max(1,Math.round((new Date(todayK()+'T00:00')-START)/864e5)+1);logI('first');
   overlay(`<div class="sh-first"><div class="sh-k">Shadow Protocol</div><p>Starting level from ${days} day${days>1?'s':''} of your real history: ${xp} XP.</p><h2>${rank} · Level ${L}</h2></div>`,0,done)}
-function overlay(html,ms,done){const o=document.createElement('div');o.className='sh-ov';o.innerHTML=html;document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add('on'));
+function overlay(html,ms,done){if(document.querySelector('#missQ,#rstQ,#longQ,#awQ,#lightQ,#v13chk')){setTimeout(()=>overlay(html,ms,done),1500);return null}/* never on top of a dialog */const o=document.createElement('div');o.className='sh-ov';o.innerHTML=html;document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add('on'));
   let c=false;const close=()=>{if(c)return;c=true;o.classList.remove('on');setTimeout(()=>{o.remove();done&&done()},300)};o.addEventListener('click',close);if(ms)setTimeout(close,ms);return o}
 
 /* ---------- blueprint full screen: every class, recording and study block, 2 days back to 8 ahead ---------- */
