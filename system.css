@@ -845,3 +845,4 @@ html.shadow #missQ .mq-x:hover{background:rgba(255,255,255,.08);color:var(--sx-i
 html.shadow #cBody .ev.life .et{color:#a6ada8}html.shadow #cBody .ev.life .em,html.shadow #cBody .ev.life .tg{color:#8f9690}
 .sx-nd.lock b{padding:0 7px;border-radius:7px}/* clamp: no padding below the last line, or the next line peeks through */
 html.shadow #longQ .lq-cause{margin-top:6px;font:400 12.5px/1.45 var(--font);color:var(--sx-i2)}
+#shx .sx-sr .sx-t{flex-wrap:wrap;column-gap:10px;row-gap:2px}#shx .sx-sr .sx-t span{white-space:nowrap}#shx .sx-sr .sx-t small{flex:1 1 auto;text-align:right;min-width:0}
