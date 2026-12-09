@@ -1058,7 +1058,7 @@ html.shadow #awQ{--aw-acc:#eceeec}html.shadow #awQ .aw-k{color:var(--ink-2)}html
           <div class="mg" id="mGrid"></div>
         </div>
         <div class="card filt">
-          <h2>Show <small class="sx-wkn">hours planned this week</small></h2>
+          <h2>Show <small class="sx-wkn">hours of everything planned this week</small></h2>
           <label><input type="checkbox" data-f="phy" checked><i style="background:var(--phy)"></i>Physics</label>
           <label><input type="checkbox" data-f="chem" checked><i style="background:var(--chem)"></i>Chemistry</label>
           <label><input type="checkbox" data-f="maths" checked><i style="background:var(--maths)"></i>Maths</label>
@@ -2139,7 +2139,7 @@ function renderWeek(){
   const a=ds[0],b=ds[6];
   $('#cTitle').textContent=a.getMonth()===b.getMonth()?`${MON[a.getMonth()]} ${a.getFullYear()}`:`${M3(a.getMonth())} to ${M3(b.getMonth())} ${b.getFullYear()}`;
   $('#cRange').textContent=`${a.getDate()} ${M3(a.getMonth())} to ${b.getDate()} ${M3(b.getMonth())}`;
-  cHead.innerHTML='<div></div>'+ds.map((d,i)=>{const k=curKeys[i];return `<button class="dh${k===tk?' today':''}${CS.off[k]?' off':''}" data-k="${k}" aria-label="${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}, day options"><span>${DOW[d.getDay()].toUpperCase()}${CS.off[k]?' · OFF':''}${(CS.long||{})[k]?' · 18 H':''}</span><b>${d.getDate()}</b>${(CS.long||{})[k]?'<i class="dh-s">starts 03:00</i>':''}</button>`}).join('');
+  cHead.innerHTML='<div></div>'+ds.map((d,i)=>{const k=curKeys[i];return `<button class="dh${k===tk?' today':''}${CS.off[k]?' off':''}" data-k="${k}" aria-label="${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}, day options"><span>${DOW[d.getDay()].toUpperCase()}${CS.off[k]?' · OFF':''}${(CS.long||{})[k]?' · LONG DAY':''}</span><b>${d.getDate()}</b>${(CS.long||{})[k]?'<i class="dh-s">starts 03:00</i>':''}</button>`}).join('');
   let g='<div class="gut">'+(D0%60?`<div style="height:${(60-D0%60)/60*HH}px"></div>`:'');for(let h=Math.ceil(D0/60);h<D1/60;h++)g+=`<div>${p2(h%24)}:00</div>`;g+='</div>';
   cBody.innerHTML=g+curKeys.map(k=>`<div class="col${CS.off[k]?' off':''}${k===tk?' today':''}" data-k="${k}">${evHtml(k)}${CS.off[k]?'<div class="offlbl">Day off</div>':''}${k===tk?nowLine():''}</div>`).join('');
   $('#cPrev').disabled=wk<=WMIN;$('#cNext').disabled=wk>=WMAX;
@@ -2384,12 +2384,13 @@ function longCheck(k){const d=dOf(k),tk=planKey(),L=CS.long||{};
   return {ok:true}}
 /* one plain statement of what an 18-hour day is, used by the day sheet, the confirm dialog and the toasts */
 function longFrame(p){return {wake:'03:00',end:hm(p.end),rev:hm(p.end+15),off:hm(p.end+30),h:Math.round(p.studyH*10)/10}}
-function longLine(p){const f=longFrame(p);return '18-hour study day · awake '+f.wake+' to '+f.off+' · '+f.h+' h of study'}
+function longLine(p){const f=longFrame(p);return '18-hour day. Wake '+f.wake+' · '+f.h+' h of study · sleep '+f.off}
+function longHtml(p){const f=longFrame(p);return '<b>18-hour day</b><br>Wake '+f.wake+' · '+f.h+' h of study · sleep '+f.off}
 function longDayP(k){const day=(CS.days[k]||[]).filter(x=>(x.kind==='class'||x.kind==='study'||x.kind==='paper')&&!x.user);if(!day.length)return null;return {studyH:day.reduce((a,x)=>a+x.e-x.s,0)/60,end:Math.max(...day.map(x=>x.e))}}
 function longSection(k){const c=longCheck(k);
-  if(c.on){const q=longDayP(k);return '<p class="cp-p">'+(q?longLine(q):'18-hour study day · awake from 03:00')+'</p><p class="cp-p">The night before ends at 21:00.</p>'+(k>planKey()?'<div class="cp-btns"><button data-a="longoff">Back to a normal day</button></div>':'<p class="cp-hint">It has started, so it cannot be changed back.</p>')}
+  if(c.on){const q=longDayP(k);return '<p class="cp-p">'+(q?longHtml(q):'<b>18-hour day</b><br>Wake 03:00')+'</p><p class="cp-p">The night before ends at 21:00.</p>'+(k>planKey()?'<div class="cp-btns"><button data-a="longoff">Back to a normal day</button></div>':'<p class="cp-hint">It has started, so it cannot be changed back.</p>')}
   LGL='';const cost=c.ok?longCost(k):'';
-  return '<p class="cp-p">One day a week can be an 18-hour study day: up at 03:00, later classes pulled forward, bed at 21:00 the night before.</p>'+(LGL?'<p class="cp-p">If you make it one: '+esc(LGL)+'</p>':'')+(c.ok?'<p class="cp-cost" id="lgCost">'+cost+'</p>':'')+'<div class="cp-btns lg-b'+(c.ok?'':' lg-off')+'"><button data-a="long"'+(c.ok?'':' disabled aria-disabled="true" aria-describedby="lgWhy" title="'+esc(c.why)+'"')+'>Make this an 18-hour day</button>'+(c.ok?'':'<span class="cp-why" id="lgWhy">'+esc(c.why)+'</span>')+'</div>'}
+  return '<p class="cp-p">One day a week can be an 18-hour day: up at 03:00, later classes pulled forward, bed at 21:00 the night before.</p>'+(LGL?'<p class="cp-p">If you make it one: '+esc(LGL)+'</p>':'')+(c.ok?'<p class="cp-cost" id="lgCost">'+cost+'</p>':'')+'<div class="cp-btns lg-b'+(c.ok?'':' lg-off')+'"><button data-a="long"'+(c.ok?'':' disabled aria-disabled="true" aria-describedby="lgWhy" title="'+esc(c.why)+'"')+'>Make this an 18-hour day</button>'+(c.ok?'':'<span class="cp-why" id="lgWhy">'+esc(c.why)+'</span>')+'</div>'}
 /* the cost, worked out on a copy of the plan when the day sheet opens (the real plan is put back) */
 let LGL='';
 function longCost(k){try{const p=longPreview(k);if(!p.ok||!p.f1)return 'See the cost before you confirm.';LGL=longLine(p);const dd=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5),w=(sj,nm)=>{const x=p.f0[sj]&&p.f1[sj]?dd(p.f0[sj],p.f1[sj]):0;return nm+(x>0?' finishes '+x+' day'+(x>1?'s':'')+' later':x<0?' finishes '+(-x)+' day'+(x<-1?'s':'')+' earlier':': no change')};return esc(w('chem','Chemistry')+', '+w('phy','Physics')+'.')}catch(e){return 'See the cost before you confirm.'}}
@@ -2433,7 +2434,7 @@ function longApply(k){const nb=dkey(addDays(dOf(k),-1)),f0=classesFinish();let q
   snapAct('18-hour day',k);CS.long=Object.assign({},CS.long,{[k]:true});replan();if(nb===planKey()){const r=nbTrimToday(nb);q=r.q;lost=r.lost}
   if(!(CS.days[k]||[]).some(x=>x.long)){undoAct();toast('That day could not be built as an 18-hour day.');return false}
   saveCS();closePop();lgRender();const f1=classesFinish();
-  {const q2=longDayP(k);undoToast(fmtD(k)+': '+(q2?longLine(q2):'18-hour study day, awake from 03:00')+'. '+fmtD(nb)+' ends at 21:00.'+(q?' '+q+' catch-up block'+(q>1?'s':'')+' from tonight moved to the next free slot.':'')+(lost>q?' '+(lost-q)+' found no slot and '+(lost-q>1?'are':'is')+' dropped.':'')+(f0&&f1&&f1.k!==f0.k?' Classes now finish '+fmtD(f1.k)+' (was '+fmtD(f0.k)+').':''))}return true}
+  {const q2=longDayP(k);undoToast(fmtD(k)+': '+(q2?longLine(q2):'18-hour day. Wake 03:00')+'. '+fmtD(nb)+' ends at 21:00.'+(q?' '+q+' catch-up block'+(q>1?'s':'')+' from tonight moved to the next free slot.':'')+(lost>q?' '+(lost-q)+' found no slot and '+(lost-q>1?'are':'is')+' dropped.':'')+(f0&&f1&&f1.k!==f0.k?' Classes now finish '+fmtD(f1.k)+' (was '+fmtD(f0.k)+').':''))}return true}
 function longCancel(k){if(k<=planKey()){toast('That day has started, so it cannot be changed back.');return}const nb=dkey(addDays(dOf(k),-1));snapAct('18-hour day off',k);
   const L=Object.assign({},CS.long);delete L[k];if(Object.keys(L).length)CS.long=L;else delete CS.long;
   replan();if(nb===planKey())nbRestore(nb);else if(CS.longNB){delete CS.longNB[nb];if(!Object.keys(CS.longNB).length)delete CS.longNB}
@@ -2446,8 +2447,8 @@ function longAsk(k){if(document.getElementById('longQ'))return;const c=longCheck
     return '<div>'+lab+' '+esc(fmtD(b))+(x>0?', <b style="color:#f0b45a;font-weight:500">'+x+' day'+(x>1?'s':'')+' later</b>':x<0?', '+(-x)+' day'+(x<-1?'s':'')+' earlier':', no change')+'</div>'};
   const mv=(p.moved||[]).slice(0,8).map(m=>'<div class="si">'+esc(m.t)+(m.from?' <small class="mq-live">from '+esc(fmtD(m.from))+'</small>':'')+'</div>').join('')+((p.moved||[]).length>8?'<div class="mq-live">and '+((p.moved||[]).length-8)+' more</div>':'');
   const nbx=(p.nbN?'<br>'+p.nbN+' catch-up block'+(p.nbN>1?'s':'')+' from that evening go back to the catch-up queue.':'')+(p.nbLostN>p.nbN?'<br>'+(p.nbLostN-p.nbN)+' more found no free slot and '+(p.nbLostN-p.nbN>1?'are':'is')+' dropped.':'')+(p.dropN?'<br>'+p.dropN+' practice block'+(p.dropN>1?'s are':' is')+' dropped (practice is not paid back).':'')+(p.notesN?'<br>That evening’s notes review joins tomorrow’s 03:10 consolidation.':'');
-  d.innerHTML='<div class="v13c" tabindex="-1"><h2 id="lqH">Make '+esc(fmtD(k))+' an 18-hour day?</h2>'+(p.ok?'<p class="lq-ln">'+longLine(p)+'</p>'+
-    '<div class="v13t"><table><tbody>'+row('The day','Awake '+LF.wake+', study ends '+LF.end+': '+LF.h+' h of study (meals, workout and breaks not counted).<br>'+h1(p.classH)+' h of that is classes, the rest is consolidation, recall and practice.'+(p.work?'<br>The 30-minute workout sits outside the study hours.':p.swim?'<br>No swim that Sunday.':'')+'<br>Review ends '+LF.rev+', screens off '+LF.off+'.')+
+  d.innerHTML='<div class="v13c" tabindex="-1"><h2 id="lqH">Make '+esc(fmtD(k))+' an 18-hour day?</h2>'+(p.ok?'<p class="lq-ln">'+longHtml(p)+'</p>'+
+    '<div class="v13t"><table><tbody>'+row('The day','Wake '+LF.wake+', study ends '+LF.end+': '+LF.h+' h of study (meals, workout and breaks not counted).<br>'+h1(p.classH)+' h of that is classes, the rest is consolidation, recall and practice.'+(p.work?'<br>The 30-minute workout sits outside the study hours.':p.swim?'<br>No swim that Sunday.':'')+'<br>Review ends '+LF.rev+', screens off '+LF.off+'.')+
     row('Night before',esc(fmtD(p.nb))+': review at 20:30, in bed by 21:00. <span class="lq-am">Evening study after 20:30 is removed</span>; anything you ticked stays.'+nbx)+
     row('Classes moved to '+esc(fmtD(k)),mv||'None: nothing else fits.')+
     row('Class finish dates',fin('chem','Chemistry')+fin('phy','Physics'))+'</tbody></table></div>':'<p>This day could not be built as an 18-hour day.</p>')+
@@ -3086,7 +3087,7 @@ function missAsk(){if(document.getElementById('missQ'))return true;const {rows,y
     <p class="mq-sub">Ask me next time: nothing changes now.</p></div>`;
   document.body.appendChild(d);const ok=d.querySelector('#mqOk');
   d.addEventListener('click',ev=>{const b=ev.target.closest('.mq-seg .pbtn');if(!b)return;const i=+b.dataset.i;ans[i]=b.dataset.v;
-    b.parentNode.querySelectorAll('.pbtn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));b.closest('tr').className=b.dataset.v==='miss'?'mq-m':'mq-d';const n=Object.keys(ans).length;d.querySelector('#mqN').textContent=n<rows.length?'Answer '+(rows.length-n)+' more to save':'All '+rows.length+' answered';ok.disabled=n<rows.length});
+    b.parentNode.querySelectorAll('.pbtn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));b.closest('tr').className=b.dataset.v==='miss'?'mq-m':'mq-d';{const tr=b.closest('tr'),nx=tr.nextElementSibling;if(nx&&nx.classList.contains('mq-nt'))nx.remove();if(b.dataset.v==='miss'){const e=rows[i],t=document.createElement('tr');t.className='mq-nt';t.innerHTML='<td></td><td colspan="3">'+(e.fixed?'Stays on its day. Its recording joins your Maths catch-up.':'Planned again from tomorrow. Every class that needs it moves after it.')+'</td>';tr.after(t)}}const n=Object.keys(ans).length;d.querySelector('#mqN').textContent=n<rows.length?'Answer '+(rows.length-n)+' more to save':'All '+rows.length+' answered';ok.disabled=n<rows.length});
   d.querySelector('#mqLater').addEventListener('click',()=>d.remove());
   d.addEventListener('keydown',ev=>{if(ev.key==='Escape')d.remove()});
   ok.addEventListener('click',()=>{snapAct('missed classes');lastAct.miss=localStorage.getItem('lockin-miss-v1');/* Undo asks again */let did=0,mis=0;const f0=(classesFinish()||{}).k,m1=rows.find((e,i)=>ans[i]==='miss');
@@ -3157,7 +3158,7 @@ function resetPlanAsk(){if(document.getElementById('rstQ'))return;
       <div class="rst-r"><span class="rst-l">Ticks</span>${seg('fresh',['keep','Keep everything I ticked'],['fresh','Start fresh (no ticks count)'])}<small id="rstTn"></small><p class="rst-wn" id="rstWn" hidden>Start fresh: nothing you ticked on or after this date counts as learned. Every class is planned again from this date.</p></div>
       <label class="rst-ck" id="rstCk"><input type="checkbox" id="rstDay1" disabled><span class="rst-cl"><span>Make this date Day 1</span><em class="rst-why" id="rstWhy"></em></span><small id="rstD1n">Day counters, XP and the shadow race count from it.</small></label>
       <div class="rst-r"><span class="rst-l">My own blocks from that date</span>${seg('own',['keep','Keep'],['remove','Remove'])}<small>Remove deletes your unticked own blocks from that date.</small></div>
-      <div class="rst-r"><span class="rst-l">Days off, busy times, holds, 18-hour days</span>${seg('state',['keep','Keep'],['clear','Clear'])}<small>Holds are skipped-class holds. Clear removes all four from that date on.</small></div>
+      <div class="rst-r"><span class="rst-l">Days off and busy times</span>${seg('state',['keep','Keep'],['clear','Clear'])}<small>Also skipped-class holds and 18-hour days. Keep them, or clear them from that date.</small></div>
       <div class="rst-cq" id="rstCq" aria-live="polite"></div>
     </div>
     <div class="rst-rc"><div class="rst-p rst-sm" id="rstS" aria-live="polite"></div><div class="rst-p" id="rstP" aria-live="polite"></div></div></div>
@@ -3185,7 +3186,8 @@ function resetPlanAsk(){if(document.getElementById('rstQ'))return;
         <p class="rst-w">Moved: on a different day or time. Added: only in the new plan. Removed: in the old plan from this date on, not in the new one.</p>
         <div class="rst-lw${showAll?' rst-open':' rst-fold'}" id="rstLw"><div class="v13t rst-l2" tabindex="0" role="region" aria-label="Classes that moved"><table><thead><tr><th>Class</th><th>Was</th><th>Now</th></tr></thead><tbody>${body}${rows.length?'':'<tr><td colspan="3" class="rst-w">No class changes day or time.</td></tr>'}</tbody></table></div></div>${rows.length>FOLD?`<button type="button" class="pbtn rst-all" id="rstAll" aria-expanded="${showAll}">${showAll?'Show fewer':'Show all '+rows.length}</button>`:''}`;
       {const lw=$r('#rstLw'),sc=lw&&lw.firstElementChild;if(sc){const f=()=>{lw.classList.toggle('sh-t',sc.scrollTop>4);lw.classList.toggle('sh-b',sc.scrollTop+sc.clientHeight<sc.scrollHeight-4)};sc.addEventListener('scroll',f,{passive:true});sc._f=f;rsSnap(sc);requestAnimationFrame(f)}}
-      const g=$r('#rstGo');if(g)g.disabled=false},40)};
+      const g=$r('#rstGo');if(g)g.disabled=false;requestAnimationFrame(fo)},40)};
+  const fo=()=>{const o=$r('#rstO');if(o)o.classList.toggle('sh-b',o.scrollTop+o.clientHeight<o.scrollHeight-4)};$r('#rstO').addEventListener('scroll',fo,{passive:true});addEventListener('resize',fo);
   const upd=()=>{if(locked)return;draw();calc()};
   d.addEventListener('click',ev=>{const al=ev.target.closest('#rstAll');if(al){showAll=!showAll;const lw=$r('#rstLw');if(lw){lw.classList.toggle('rst-open',showAll);lw.classList.toggle('rst-fold',!showAll);al.setAttribute('aria-expanded',String(showAll));const n=lw.querySelectorAll('tbody tr').length;al.textContent=showAll?'Show fewer':'Show all '+n;lw.firstElementChild.scrollTop=0;rsSnap(lw.firstElementChild);lw.firstElementChild.dispatchEvent(new Event('scroll'))}return}
     if(locked)return;const b=ev.target.closest('button');if(!b||b.disabled)return;
@@ -3202,7 +3204,7 @@ function resetPlanAsk(){if(document.getElementById('rstQ'))return;
   function confirmStep(){/* second step, same dialog: the options are locked, nothing changes until Confirm */
     if(!res)return;lock(true);F.classList.add('rst-conf');
     F.innerHTML=`<span class="mq-n" id="rstN" role="alert"><b>Warning.</b> This rewrites the plan from ${esc(fmtD(st.from))}${st.day1?' and makes it Day 1':''}${st.fresh?', and none of your ticks count as learned':''}. Your old plan is saved as a copy.</span><button type="button" class="pbtn" id="rstBack">Back</button><button type="button" class="pbtn" id="rstOk">Confirm reset</button>`;
-    $r('#rstOk').focus();
+    $r('.v13c').focus();requestAnimationFrame(fo);
     $r('#rstBack').addEventListener('click',()=>{lock(false);draw();F.classList.remove('rst-conf');F.innerHTML=foot0;wire();$r('#rstGo').disabled=!res;$r('#rstGo').focus()});
     $r('#rstOk').addEventListener('click',apply)}
   function apply(){
@@ -3610,7 +3612,7 @@ function awOpen(n,done){const b=awBlock();if(!b||document.getElementById('awQ'))
   const d=document.createElement('div');d.id='awQ';d.setAttribute('role','dialog');d.setAttribute('aria-label','Write 3 points from memory');
   const sj={phy:'Physics',chem:'Chemistry',maths:'Maths'}[b.subj]||'';
   d.innerHTML=`<div class="aw-c"><div class="aw-top"><div class="aw-ring"><svg viewBox="0 0 92 92" aria-hidden="true"><circle class="bg" cx="46" cy="46" r="42"/><circle class="fg" cx="46" cy="46" r="42"/></svg><b id="awT">1:00</b></div>
-    <div><div class="aw-k">SESSION ${n} DONE · RECORDING</div><h2>Write 3 points from memory</h2><div class="aw-u"><i class="aw-d ${esc(b.subj)}"></i><span class="si">${esc(b.title)}</span> · ${sj}</div></div></div>
+    <div><div class="aw-k">Session ${n} done · write 3 points</div><h2>Write 3 points from memory</h2><div class="aw-u"><i class="aw-d ${esc(b.subj)}"></i><span class="si">${esc(b.title)}</span> · ${sj}</div></div></div>
     <div class="aw-pts">${[1,2,3].map(i=>`<label class="aw-pt"><span>${i}</span><input maxlength="200" placeholder="${['','The main idea of this session','A formula, definition or step','One more thing you just heard'][i]}" aria-label="Point ${i}"></label>`).join('')}</div>
     <p class="aw-h">No notes, no rewinding. What you can't recall is what to re-watch first.</p>
     <p class="aw-o" id="awO">The ring is a guide, not a limit. It never closes by itself and nothing is saved until you press Save points.</p>

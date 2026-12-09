@@ -791,3 +791,46 @@ html.shadow #shx .sx-weak .sx-none{margin:6px 0 0;font:400 13px/1.45 var(--font)
 #sxFoc .sxf-side{flex:none;max-height:100%}
 @media (min-height:1000px){#sxFoc .sxf-race svg{height:190px}}
 #sxFoc .sxf-ax .nw.lo{transform:none}
+
+/* ================= round 6 (10 Dec 2026) ================= */
+/* one table-head style for every dialog table (Reset, missed classes, 18-hour day): small caps, neutral, hairline under */
+html.shadow .v13t th,html.shadow #rstQ .rst-t th,html.shadow #missQ .v13t th,html.shadow #longQ .v13t th{background:rgba(255,255,255,.035);color:var(--sx-i3);font:500 11px var(--font);letter-spacing:.07em;text-transform:uppercase;border-bottom:1px solid var(--sx-ln)}
+html.shadow #rstQ .rst-t th{background:transparent}
+/* one subtitle style for every dialog: 13.5px, --sx-i2, never bold white */
+html.shadow .v13c>p,html.shadow #rstQ .rst-lead,html.shadow #longQ .lq-ln{font:400 13.5px/1.5 var(--font);color:var(--sx-i2)}
+html.shadow .v13c>p b{font-weight:500;color:var(--sx-ink)}
+html.shadow #longQ .lq-ln b{font:600 14px var(--font);color:var(--sx-ink)}
+html.shadow #missQ tr.mq-nt td{padding-top:0;border-top:0;font:400 12.5px/1.4 var(--font);color:var(--sx-i2)}
+html.shadow #missQ tr.mq-m td{background:rgba(240,180,90,.05)}
+/* active-watching prompt shares the dialog surface */
+html.shadow #awQ .aw-c{font-family:var(--font);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.008)),var(--sx-p1);box-shadow:inset 0 1px rgba(255,255,255,.06),0 0 0 1px var(--sx-ln2),0 30px 80px rgba(0,0,0,.65)}
+html.shadow #awQ .aw-k{font-weight:500;letter-spacing:.06em;color:var(--sx-i3)}
+/* Reset: nothing cut at 1366. Left column scrolls inside itself with a fade, the list never overlaps Show all */
+html.shadow #rstQ .rst-o{padding-bottom:4px}
+html.shadow #rstQ .rst-o.sh-b{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
+html.shadow #rstQ .rst-lw{min-height:96px;overflow:hidden}
+html.shadow #rstQ .rst-lw>.rst-l2,html.shadow #rstQ .rst-l2{min-height:0}
+html.shadow #rstQ .rst-p#rstP{overflow:hidden}
+html.shadow #rstQ .rst-all{flex:none;position:static;margin-top:2px}
+html.shadow #rstQ .rst-r small,html.shadow #rstQ .rst-ck small,html.shadow #rstQ .rst-o>.rst-r small{font:400 13px/1.45 var(--font);color:var(--sx-i2)}
+html.shadow #rstQ #rstOk{background:#f0b45a;color:#1a1408;border:0;box-shadow:none}
+html.shadow #rstQ #rstOk:focus{outline:none;box-shadow:none}
+html.shadow #rstQ #rstOk:focus-visible{outline:2px solid #f0b45a;outline-offset:2px}
+html.shadow #rstQ #rstGo:focus-visible,html.shadow #rstQ #rstBack:focus-visible{outline:2px solid rgba(238,234,228,.85);outline-offset:2px}
+@media (max-height:800px){html.shadow #rstQ .v13c{padding:16px 22px;gap:8px}html.shadow #rstQ .rst-o{gap:10px}html.shadow #rstQ .rst-g{gap:16px}html.shadow #rstQ .rst-p{padding:12px 14px;gap:8px}html.shadow #rstQ .rst-rc{gap:10px}html.shadow #rstQ .rst-t td{padding-top:4px;padding-bottom:4px}}
+/* 18-hour day */
+html.shadow #calPop .cp-btns button[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+html.shadow #calPop .cp-btns button[aria-disabled="true"]:hover{background:var(--sx-p2)!important}
+html.shadow #calPop .cp-p b{font-weight:600;color:var(--sx-ink)}
+body.page-cal #calToast{top:238px;right:28px;bottom:auto;left:auto;max-width:min(440px,calc(100vw - 460px));transform:translateY(-12px)}
+body.page-cal #calToast.show{transform:none}
+/* Home */
+html.shadow #shx .sx-unit{display:block;white-space:nowrap;-webkit-line-clamp:unset;line-clamp:unset;overflow:hidden;text-overflow:ellipsis;padding:8px 14px;line-height:1.2}
+#shx .sx-cols span{position:relative}
+#shx .sx-cols .sx-gp{display:block;margin:3px 0 0;font:500 11px var(--font);font-style:normal;color:var(--sx-i3);letter-spacing:.02em}
+#shx .sx-nd.miss>*{opacity:1}#shx .sx-nd.miss b{color:var(--sx-i2)}#shx .sx-nd.miss small,#shx .sx-nd.miss small span{color:var(--sx-i2)}
+#shx .sx-leg{color:var(--sx-i2)}
+#shx .sx-rw{position:relative;width:104px;height:104px}#shx .sx-rw svg{width:100%;height:100%}
+#shx .sx-dn{position:absolute;transform:translate(6px,-15px);font:500 11px var(--sx-mono);color:var(--sx-i2);pointer-events:none}
+#shx .sx-wn{display:inline-block;width:14px;margin-right:6px;font-style:normal;font-size:11px;color:var(--sx-i2)}
+@media (min-height:950px){html.shadow #shx #sxMast .sx-rw{width:min(270px,90%);height:auto;aspect-ratio:1}}
