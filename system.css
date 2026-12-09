@@ -211,7 +211,7 @@ html.shadow .num{font-family:var(--sx-mono);font-variant-numeric:tabular-nums}
 .sx2-btn.pri{background:var(--sx-acc);color:#07140c;box-shadow:0 0 24px -6px rgba(125,255,168,.7)}.sx2-btn.pri:hover{background:var(--sx-acc2)}
 .sx2-btn.warn{background:rgba(255,107,107,.14);color:#ffb3b3;box-shadow:inset 0 0 0 1px rgba(255,107,107,.5)}
 .sx2-btn.sm{padding:6px 12px;font-size:12.5px;border-radius:999px}
-.sx2-btn:focus-visible,.sx2-seg button:focus-visible,.sxl-main:focus-visible,.sxl-tabs button:focus-visible{outline:2px solid var(--sx-acc);outline-offset:2px}
+.sx2-btn:focus-visible,.sx2-seg button:focus-visible,.sxl-main:focus-visible,.sxl-tabs button:focus-visible{outline:2px solid rgba(238,234,228,.85);outline-offset:2px}/* focus rings are neutral white: green is only for the current block, missions and XP */
 html.shadow .lbl,#sxFoc .lbl{font-size:12.5px;color:var(--sx-i3)}
 
 /* ---------- FOCUS ---------- */
@@ -229,7 +229,7 @@ html.shadow #sxFoc{display:grid;flex:1;min-height:0;grid-template-columns:minmax
 #sxFoc .sxf-ch .c:not(:last-child)::after{content:'';position:absolute;left:7px;top:22px;bottom:-10px;border-left:1.5px solid rgba(255,255,255,.1)}
 #sxFoc .sxf-ch .ok::before{background:var(--sx-mut);box-shadow:0 0 0 1.5px var(--sx-mut)}
 #sxFoc .sxf-ch .now{color:var(--sx-ink);font-weight:500}#sxFoc .sxf-ch .now::before{background:var(--sx-acc);box-shadow:0 0 0 1.5px var(--sx-acc),0 0 10px var(--sx-acc)}#sxFoc .sxf-ch .now small{color:var(--sx-acc)}
-#sxFoc .sxf-ch .miss small{color:#ffb3b3}#sxFoc .sxf-ch .lock{opacity:.6}
+#sxFoc .sxf-ch .miss small{color:#f0b45a}#sxFoc .sxf-ch .lock{opacity:.6}
 #sxFoc .sxf-cf{margin-top:auto;padding-top:14px;border-top:1px solid var(--sx-ln)}
 #sxFoc .sxf-cf .in{display:flex;gap:8px;margin-top:8px}
 #sxFoc .sxf-cf input,#sxFoc .sxf-cf select{flex:1;min-width:0;font:400 13.5px var(--font);color:var(--sx-ink);background:var(--sx-bg);border:1px solid var(--sx-ln2);border-radius:10px;padding:8px 10px}
@@ -245,7 +245,7 @@ html.shadow #sxFoc{display:grid;flex:1;min-height:0;grid-template-columns:minmax
 #sxFoc #sxfRing .t{stroke:rgba(255,255,255,.16);stroke-width:1.6;stroke-linecap:round;transition:stroke .3s}#sxFoc #sxfRing .t.M{stroke-width:2.6}
 #sxFoc #sxfRing .t.on{stroke:var(--sx-acc)}#sxFoc.brk #sxfRing .t.on{stroke:var(--sx-mut)}
 #sxFoc .sxf-in{position:absolute;text-align:center}
-#sxFoc .sxf-in .st{font:600 12px var(--sx-mono);letter-spacing:.2em;color:var(--sx-i2)}#sxFoc.run:not(.brk) .sxf-in .st{color:var(--sx-acc)}
+#sxFoc .sxf-in .st{font:600 12px var(--sx-mono);letter-spacing:.2em;color:var(--sx-i2)}
 #sxFoc .sxf-in b{display:block;font:300 clamp(64px,10vh,100px)/1 var(--sx-mono);letter-spacing:-.05em;margin:8px 0;color:var(--sx-ink)}#sxFoc.brk .sxf-in b{color:var(--sx-i2)}
 #sxFoc .sxf-in .sub{font-size:13px;color:var(--sx-i2)}
 #sxFoc .sxf-dots{display:flex;gap:6px;justify-content:center;margin-top:10px}#sxFoc .sxf-dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.12)}#sxFoc .sxf-dots i.f{background:var(--sx-mut)}#sxFoc .sxf-dots i.n{background:var(--sx-acc);box-shadow:0 0 8px var(--sx-acc)}
@@ -351,7 +351,7 @@ html.shadow #libPage #lbList{flex:1;min-height:0;overflow:auto;scrollbar-width:t
 .sxl-d .n{font-size:12px;color:var(--sx-i3)}.sxl-d b{font:500 15px/1.45 var(--si);color:var(--sx-ink);overflow-wrap:anywhere}.sxl-d .d{font-size:12.5px;color:var(--sx-i3);white-space:nowrap}
 .sxl-d .tk{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--sx-i3);display:grid;place-items:center;font-size:12px}
 .sxl-d.ok .tk{background:var(--sx-mut);box-shadow:none;color:#0a0b0a}.sxl-d.ok b{color:var(--sx-i2)}
-.sxl-d.miss .d{color:#ffb3b3}
+.sxl-d.miss .d{color:#f0b45a}
 .sxl-d.nx{background:rgba(255,255,255,.035);border-radius:10px}.sxl-d.nx .d{color:var(--sx-ink)}
 .sxl-d.now{background:linear-gradient(90deg,rgba(125,255,168,.08),transparent 70%);border-radius:10px}.sxl-d.now .d{color:var(--sx-acc)}
 .sxl-xh{margin:16px 6px 4px;font:600 12px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--sx-i3)}
@@ -627,7 +627,7 @@ html.shadow #cBody.sx-lk .ev:not(.sx-dim){z-index:5}html.shadow #cBody.sx-lk .ev
 #sxFs{position:fixed;inset:0;z-index:8000;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:6vh 6vw 7vh;background:#08090a;color:var(--sx-ink);font-family:var(--font);outline:none}
 #sxFs.on{display:flex}
 #sxFs .fs-top{font:600 13px var(--sx-mono);letter-spacing:.24em;text-transform:uppercase;color:var(--sx-i2)}
-#sxFs.run:not(.brk) .fs-ph{color:var(--sx-acc)}
+#sxFs .fs-ph{color:var(--sx-i2)}
 #sxFs .fs-mid{display:flex;flex-direction:column;align-items:center;text-align:center;width:min(900px,100%)}
 #sxFs .fs-mid b{font:300 clamp(120px,26vh,300px)/1 var(--sx-mono);letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:var(--sx-ink)}
 #sxFs.brk .fs-mid b{color:var(--sx-i2)}
@@ -640,9 +640,16 @@ html.shadow #cBody.sx-lk .ev:not(.sx-dim){z-index:5}html.shadow #cBody.sx-lk .ev
 html.sx-fs{overflow:hidden}
 @media (prefers-reduced-motion:reduce){#sxFs .fs-bar i{transition:none}}
 #sxFs .fs-ctl .fs-p{background:#eceeec;color:#0b0c0c;box-shadow:none}#sxFs .fs-ctl .fs-p:hover{background:#fff}
-#sxFs .fs-ctl .sx2-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#sxFs .fs-ctl .sx2-btn:focus-visible{outline:2px solid #fff;outline-offset:4px;box-shadow:none;background:var(--sx-p2);color:var(--sx-ink)}
 #sxFs .fs-ctl .warn{color:#f0b45a}
 
 #sxFs .fs-m{margin-top:6px;font-variant-numeric:tabular-nums}
 #sxFoc .sx2-btn.pri{background:#eceeec;color:#0b0c0c;box-shadow:none}#sxFoc .sx2-btn.pri:hover{background:#fff}
 #sxFoc .sx2-btn:focus-visible{outline-color:#fff}
+
+/* round 3 (10 Dec 2026): a "N more below" cue under the missions fade; recall "Done · rate" is a white button, never green; Blueprint pill clamps at a word */
+#shx .sx-col{position:relative}
+#shx .sx-mcue{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:3px 11px;border-radius:999px;background:rgba(20,22,21,.96);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);font:500 11.5px var(--font);color:var(--sx-i2);pointer-events:none;white-space:nowrap}
+#shx .sx-mcue[hidden]{display:none}
+html.shadow #shx .sx-du .sx-go,html.shadow #shx .sx-du.now .sx-go{background:#eceeec;color:#151515;box-shadow:none}
+html.shadow #shx .sx-unit{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow:hidden;text-overflow:ellipsis;border-radius:16px;line-height:1.3;padding:6px 14px;max-width:46%;text-align:left}

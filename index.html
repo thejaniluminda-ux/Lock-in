@@ -363,7 +363,7 @@ body.page-cal #calPage{display:grid}
 .chead{position:sticky;top:0;z-index:7;background:rgba(30,29,27,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--edge)}
 .dh{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 8px;margin:4px 3px;border-radius:14px}
 .dh:hover{background:rgba(255,255,255,.05)}
-.dh span{font-size:10.5px;letter-spacing:.06em;color:var(--ink-3)}
+.dh span{font-size:10.5px;letter-spacing:.06em;color:var(--ink-3)}.dh .dh-s{font-style:normal;font-size:10px;letter-spacing:.04em;color:var(--ink-2);margin-top:-2px}
 .dh b{font-size:20px;font-weight:300;width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
 .dh.today span{color:var(--lav)}
 .dh.today b{background:var(--lav);color:#16121f;font-weight:500;box-shadow:0 0 16px rgba(185,168,255,.5)}
@@ -537,7 +537,7 @@ body.page-pap #papPage{display:block}
 .demo button{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--edge);color:var(--ink-2)}
 .demo button:hover{background:rgba(255,255,255,.06)}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);padding:10px 16px;border-radius:14px;background:rgba(30,29,28,.85);border:1px solid var(--edge);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.show{opacity:1;transform:translate(-50%,0)}body.page-foc .toast{bottom:auto;top:14px;transform:translate(-50%,-12px)}body.page-foc .toast.show{transform:translate(-50%,0)}
 
 @media (max-width:1080px){
   .grid{grid-template-columns:1fr 1fr;grid-template-areas:"routine routine" "cu cu" "cal rings" "week week"}
@@ -879,7 +879,7 @@ body.cal-fs .cmain{height:100%}
 .v13t th,.v13t td{text-align:left;padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.06)}.v13t th{position:sticky;top:0;background:#262422;color:var(--ink-3);font-weight:500}
 .v13c .pbtn{align-self:flex-end}
 #missQ .v13t td{vertical-align:middle}#missQ .mq-seg{display:inline-flex;gap:6px;white-space:nowrap}#missQ .mq-seg .pbtn{padding:6px 12px;font-size:12.5px}#missQ .mq-seg .pbtn[aria-pressed="true"]{background:#eceeec;color:#151515;border-color:#eceeec}#missQ .mq-f{display:flex;justify-content:flex-end;gap:8px}#missQ .mq-f .pbtn{align-self:auto}#missQ .pbtn:disabled{opacity:.45;cursor:default}#missQ .mq-n{color:var(--ink-2);font-size:12.5px;margin-right:auto;align-self:center}
-#missQ{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#missQ .v13c:focus{outline:none}#missQ .mq-live{color:var(--ink-2);font-size:11.5px}#missQ .pbtn:focus{outline:none;box-shadow:none}#missQ .pbtn:focus-visible{outline:2px solid rgba(238,234,228,.7);outline-offset:2px}#missQ .mq-seg .pbtn[aria-pressed="true"]::before{content:"\2713\00a0"}#missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="true"]{background:#f0b45a;border-color:#f0b45a;color:#1a1408}#missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="true"]::before{content:"\2715\00a0"}#missQ tr.mq-m td:first-child{color:#f0b45a}#missQ tr.mq-d td:first-child{color:var(--ink-3)}#missQ #mqOk{background:#eceeec;color:#151515;border-color:#eceeec;box-shadow:none}#missQ #mqOk:disabled{opacity:1;background:transparent;color:var(--ink-3);border-color:var(--edge);cursor:not-allowed}
+#missQ{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#missQ .v13c:focus{outline:none}#missQ .mq-live{color:var(--ink-2);font-size:11.5px}#missQ .pbtn:focus{outline:none;box-shadow:none}#missQ .pbtn:focus-visible{outline:2px solid rgba(238,234,228,.7);outline-offset:2px}#missQ .mq-seg .pbtn[aria-pressed="true"]::before{content:"\2713\00a0"}#missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="true"]{background:#f0b45a;border-color:#f0b45a;color:#1a1408}#missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="true"]::before{content:"\2715\00a0"}#missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="false"]{color:#f0b45a;border-color:rgba(240,180,90,.6)}#missQ tr.mq-m td:first-child{color:#f0b45a}#missQ tr.mq-d td:first-child{color:var(--ink-3)}#missQ #mqOk{background:#eceeec;color:#151515;border-color:#eceeec;box-shadow:none}#missQ #mqOk:disabled{opacity:1;background:transparent;color:var(--ink-3);border-color:var(--edge);cursor:not-allowed}
 #rstQ{position:fixed;inset:0;z-index:96;display:grid;place-items:center;background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:16px}
 #rstQ .v13c{width:min(980px,100%);max-height:calc(100vh - 32px)}#rstQ .v13c:focus{outline:none}#rstQ .rst-lead{font-size:13.5px}
 #rstQ .rst-g{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18px;min-height:0;flex:1 1 auto}
@@ -899,11 +899,13 @@ body.cal-fs .cmain{height:100%}
 #rstQ .pbtn:focus{outline:none;box-shadow:none}#rstQ .pbtn:focus-visible,#rstQ input:focus-visible{outline:2px solid rgba(238,234,228,.7);outline-offset:2px}#rstQ .pbtn:disabled{opacity:.45;cursor:default}
 #rstQ .mq-seg .pbtn[aria-pressed="true"]{background:#eceeec;color:#151515;border-color:#eceeec}#rstQ .mq-seg .pbtn[aria-pressed="true"]::before{content:"\2713\00a0"}
 #rstQ #rstGo,#rstQ #rstOk{background:#eceeec;color:#151515;border-color:#eceeec;box-shadow:none}#rstQ #rstGo:disabled{opacity:.45}
-@media (max-width:900px){#rstQ .rst-g{grid-template-columns:1fr;overflow:auto}}
-#calPop .cp-why{color:var(--ink);font-size:12.5px;line-height:1.4;margin:6px 0 8px}#calPop .cp-btns button[aria-disabled="true"],html.shadow #calPop .cp-btns button[aria-disabled="true"]{opacity:.4!important;cursor:not-allowed!important;filter:grayscale(1)}
+@media (max-width:900px){#rstQ .rst-g{grid-template-columns:1fr;overflow:auto}#rstQ .rst-rc>#rstP{min-height:260px}}
+#calPop .cp-why{color:var(--ink);font-size:12.5px;line-height:1.4;margin:8px 0 0}#calPop .cp-cost{color:#f0b45a;font-size:12.5px;line-height:1.4;margin:0 0 8px}#longQ .lq-am{color:#f0b45a}#calPop .lg-b{margin-bottom:0}#calPop .cp-btns button[aria-disabled="true"],html.shadow #calPop .cp-btns button[aria-disabled="true"]{opacity:1!important;cursor:not-allowed!important;filter:none;background:transparent!important;border:1px dashed var(--edge)!important;color:var(--ink-2)!important}
 body.page-cal #calToast{bottom:auto;top:14px;transform:translate(-50%,-16px)}body.page-cal #calToast.show{transform:translate(-50%,0)}
+#rstQ .rst-rc{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}#rstQ .rst-rc>#rstP{flex:1 1 auto;min-height:0}#rstQ .rst-sm .rst-t td,#rstQ .rst-sm .rst-t th{white-space:nowrap}#rstQ .rst-sm .rst-t td:first-child{white-space:normal}#rstQ .rst-sm{padding:12px 16px}#rstQ .rst-sm .rst-t td{padding:4px 8px 4px 0}#rstQ .rst-o>.rst-r small{max-width:34ch}
+#rstQ .rst-conf{flex-wrap:wrap}#rstQ .rst-conf .mq-n{flex:1 0 100%;margin:0 0 6px;font-size:13px;line-height:1.45}#rstQ .rst-conf .mq-n b{font-weight:600}#rstQ #rstOk{background:transparent;color:#f0b45a;border:1px solid #f0b45a;box-shadow:none}#rstQ #rstOk:hover{background:rgba(240,180,90,.1)}#rstQ #rstGo{background:#eceeec;color:#151515;border-color:#eceeec;box-shadow:none}#rstQ #rstGo:disabled{opacity:1;background:transparent;color:var(--ink-2);border:1px dashed var(--edge);cursor:not-allowed}#rstQ .rst-v th{color:var(--ink-3)}
 #rstQ .rst-wn{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:#f0b45a}#rstQ .rst-sm{flex:none}#rstQ.rst-lock .rst-o{opacity:.55}#rstQ .rst-o>.rst-p h3,#rstQ .rst-p .rst-w{margin:0}
-#calPop .cp-btns button:disabled{opacity:.4;cursor:not-allowed}#calPop .cp-btns button:disabled:hover{background:transparent}#longQ{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#longQ .v13c{width:min(680px,100%)}#longQ .v13c:focus{outline:none}#longQ .v13t td{vertical-align:top;line-height:1.45}#longQ .v13t td:first-child{width:150px}#longQ .mq-f{display:flex;justify-content:flex-end;gap:8px}#longQ .mq-f .pbtn{align-self:auto}#longQ .mq-live{color:var(--ink-2);font-size:11.5px}#longQ .pbtn:focus{outline:none;box-shadow:none}#longQ .pbtn:focus-visible{outline:2px solid rgba(238,234,228,.7);outline-offset:2px}#longQ #lqOk{background:#eceeec;color:#151515;border-color:#eceeec;box-shadow:none}
+#calPop .cp-btns button:disabled:not([aria-disabled="true"]){opacity:.4;cursor:not-allowed}#calPop .cp-btns button:disabled:hover{background:transparent}#longQ{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#longQ .v13c{width:min(680px,100%)}#longQ .v13c:focus{outline:none}#longQ .v13t td{vertical-align:top;line-height:1.45}#longQ .v13t td:first-child{width:150px}#longQ .mq-f{display:flex;justify-content:flex-end;gap:8px}#longQ .mq-f .pbtn{align-self:auto}#longQ .mq-live{color:var(--ink-2);font-size:11.5px}#longQ .pbtn:focus{outline:none;box-shadow:none}#longQ .pbtn:focus-visible{outline:2px solid rgba(238,234,228,.7);outline-offset:2px}#longQ #lqOk{background:#eceeec;color:#151515;border-color:#eceeec;box-shadow:none}
 html.shadow #calToast button{color:#eceeec}html.shadow #calToast button:hover{background:rgba(238,234,228,.1)}
 #partQ{position:fixed;left:50%;bottom:26px;z-index:63;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(720px,calc(100vw - 32px));padding:10px 12px 10px 18px;border-radius:22px;background:rgba(36,34,32,.97);border:1px solid rgba(185,168,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.55);font-size:13px;transform:translate(-50%,140%);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
 #partQ.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}#partQ span{flex:1 1 260px}
@@ -955,7 +957,7 @@ body.page-wo #woPage{display:block;animation:pageIn .45s cubic-bezier(.2,.8,.2,1
 #awQ .aw-pt input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:#eeeae4;background:#121110;border:1px solid rgba(255,255,255,.13);border-radius:12px;padding:11px 14px}#awQ .aw-pt input:focus{outline:none;border-color:var(--aw-acc,#b9a8ff)}
 #awQ .aw-h{margin:6px 0 0 40px;font-size:12.5px;color:#7f7972}#awQ .aw-b{display:flex;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.07)}
 #awQ .aw-x{flex:1;font-size:13px;color:#b4ada4}#awQ .aw-x b{color:#eeeae4;font-weight:500}#awQ .aw-seg{display:flex;gap:3px;margin-top:6px}#awQ .aw-seg i{width:22px;height:5px;border-radius:3px;background:rgba(255,255,255,.1)}#awQ .aw-seg i.f{background:#b4ada4}#awQ .aw-seg i.n{background:var(--aw-acc,#b9a8ff)}
-html.shadow #awQ{--aw-acc:#7dffa8}html.shadow #awQ .aw-c{background:#121413;color:#eceeec;font-family:var(--font,inherit)}html.shadow #awQ .aw-d.chem{background:#0d9488}
+html.shadow #awQ{--aw-acc:#eceeec}html.shadow #awQ .aw-k{color:var(--ink-2)}html.shadow #awQ .pbtn.pri{background:#eceeec;color:#151515;border-color:#eceeec;box-shadow:none}html.shadow #awQ .aw-pt span{color:var(--ink);font-weight:600;font-size:14px}html.shadow #awQ .pbtn:focus{outline:none;box-shadow:none}html.shadow #awQ .pbtn:focus-visible{outline:2px solid rgba(238,234,228,.7);outline-offset:2px}html.shadow #awQ .aw-pt input:focus{border-color:rgba(238,234,228,.7);box-shadow:none}html.shadow #awQ .aw-c{background:#121413;color:#eceeec;font-family:var(--font,inherit)}html.shadow #awQ .aw-d.chem{background:#0d9488}
 .aw-l{margin:14px 0 0;padding:0 2px}.lb-card .aw-l,.lb .aw-l{padding:0 20px 16px}.aw-l h4{margin:0 0 8px;font-weight:500}.aw-l h4 small{color:#7f7972;font-weight:400;margin-left:6px}.aw-r{display:grid;grid-template-columns:90px 1fr;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px}.aw-r b{font-weight:500;color:#b4ada4}.aw-r ol{margin:0;padding-left:18px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1a1918">
@@ -1707,15 +1709,15 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
        practice), meals and 10-minute breaks outside them, then review. A live Maths class stays where it is and counts toward the class hours. */
     const longDay=()=>{
       const fx=(w===2||w===5)?{s:w===2?900:480,e:w===2?1200:780}:null,lt=fx?liveTopic(d):null;
-      let t=LONG_START,since=0,sum=0,cls=fx?fx.e-fx.s:0,bf=0,lu=0,di=0,livePut=!fx,fill=0,mcuDay=0;
+      let t=LONG_START,since=0,sum=0,cls=fx?fx.e-fx.s:0,bf=0,lu=0,di=0,livePut=!fx,fill=0,mcuDay=0,woP=0;
       L(t,t+10,'Wake, water, stretch',{sub:'18-hour day: up at 03:00. Meals and short breaks are not part of the 18 hours.',long:true});t+=10;
       const room=()=>livePut?1e9:fx.s-t;
       const gap=(m,title,sub)=>{L(t,t+m,title,{sub:sub||''});t+=m;since=0};
       const brk=()=>gap(10,'Short break','Stand up, drink water, look far away. Phone stays away.');
       const meal=()=>{if(!bf&&t>=315){bf=1;gap(30,'Breakfast','A proper breakfast: this is a long day.');return true}
         if(bf&&!lu&&t>=690){lu=1;gap(45,'Lunch');/* the Workout page counts a planned day without a workout as missed, so the 30-minute session (and a shower) sits after lunch, outside the 18 h; Sunday is a rest day */
-          if(w!==0&&(livePut||room()>=75)){gap(30,'Workout','Today’s session on the Workout page. It is outside the 18 hours.');gap(15,'Shower')}return true}
-        if(lu&&!di&&t>=1050){di=1;gap(45,'Dinner');return true}return false};
+          if(w!==0){if(livePut||room()>=75){gap(30,'Workout','Today’s session on the Workout page. It is outside the 18 hours.');gap(15,'Shower')}else woP=1/* no room before the live class: the session moves to before dinner */}return true}
+        if(lu&&!di&&t>=1050){di=1;if(woP){woP=0;gap(30,'Workout','Today’s session on the Workout page, moved here because there was no room before the live class. It is outside the 18 hours.');gap(15,'Shower')}gap(45,'Dinner');return true}return false};
       const due=()=>{if(room()<=60)return;if(since>=60&&meal())return;if(since>=150)brk()};
       const soft=len=>{if(since>=75&&since+len>200){if(livePut||fx.s-t-len>=50){if(!meal())brk()}else brk()}};
       const acc=len=>{t+=len;sum+=len;since+=len};
@@ -2137,7 +2139,7 @@ function renderWeek(){
   const a=ds[0],b=ds[6];
   $('#cTitle').textContent=a.getMonth()===b.getMonth()?`${MON[a.getMonth()]} ${a.getFullYear()}`:`${M3(a.getMonth())} to ${M3(b.getMonth())} ${b.getFullYear()}`;
   $('#cRange').textContent=`${a.getDate()} ${M3(a.getMonth())} to ${b.getDate()} ${M3(b.getMonth())}`;
-  cHead.innerHTML='<div></div>'+ds.map((d,i)=>{const k=curKeys[i];return `<button class="dh${k===tk?' today':''}${CS.off[k]?' off':''}" data-k="${k}" aria-label="${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}, day options"><span>${DOW[d.getDay()].toUpperCase()}${CS.off[k]?' · OFF':''}${(CS.long||{})[k]?' · 18 H':''}</span><b>${d.getDate()}</b></button>`}).join('');
+  cHead.innerHTML='<div></div>'+ds.map((d,i)=>{const k=curKeys[i];return `<button class="dh${k===tk?' today':''}${CS.off[k]?' off':''}" data-k="${k}" aria-label="${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}, day options"><span>${DOW[d.getDay()].toUpperCase()}${CS.off[k]?' · OFF':''}${(CS.long||{})[k]?' · 18 H':''}</span><b>${d.getDate()}</b>${(CS.long||{})[k]?'<i class="dh-s">starts 03:00</i>':''}</button>`}).join('');
   let g='<div class="gut">'+(D0%60?`<div style="height:${(60-D0%60)/60*HH}px"></div>`:'');for(let h=Math.ceil(D0/60);h<D1/60;h++)g+=`<div>${p2(h%24)}:00</div>`;g+='</div>';
   cBody.innerHTML=g+curKeys.map(k=>`<div class="col${CS.off[k]?' off':''}${k===tk?' today':''}" data-k="${k}">${evHtml(k)}${CS.off[k]?'<div class="offlbl">Day off</div>':''}${k===tk?nowLine():''}</div>`).join('');
   $('#cPrev').disabled=wk<=WMIN;$('#cNext').disabled=wk>=WMAX;
@@ -2209,7 +2211,7 @@ function cuTry(it,pay){
       const s=x.s,e=s+it.dur;
       const ne={id:k+'-cu'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),date:k,s,e,subj:it.subj,kind:it.kind,title:it.title,
         sub:`${it.sub||''}${it.sub?' · ':''}catch-up from ${fmtD(it.from)}, due ${fmtD(it.due)}`,tag:'Catch-up',rec:it.rec||'',unit:it.unit||'',cu:{from:it.from,due:it.due,type}};
-      if(it.bp)ne.bp=it.bp;if(it.iid){ne.iid=it.iid;ne.deps=it.deps}
+      if(it.cuFrom)ne.cuFrom=it.cuFrom;if(it.bp)ne.bp=it.bp;if(it.iid){ne.iid=it.iid;ne.deps=it.deps}
       const rest=x.e-e;
       if(type==='sunday'){a.splice(a.indexOf(x),1);if(rest>=30)a.push({id:k+'-cf'+Date.now().toString(36),date:k,s:e,e:x.e,title:'Free time',sub:'Catch-up Sunday. What is left of your evening.',tag:'',subj:'life',kind:'life'})}
       else if(rest>=45)x.s=e;else a.splice(a.indexOf(x),1);
@@ -2223,7 +2225,7 @@ function cuItem(ev){
   const sub=ev.fixed?'Live class missed. Watch the recording':String(ev.sub||'').replace(/ · catch-up from .*$/,'');
   /* the first later block that needs this item: catch-up must land before it */
   let before=null;if(ev.iid)for(const k in CS.days)for(const x of CS.days[k])if(x!==ev&&!x.done&&x.deps&&x.deps.includes(ev.iid)&&(!before||k<before))before=k;
-  return {title:ev.title,sub,subj:ev.subj,kind:ev.kind==='paper'?'paper':ev.kind==='class'?'class':'study',unit:ev.unit||'',rec:ev.rec||'',bp:ev.bp,dur:ev.e-ev.s,from,due,iid:ev.iid,deps:ev.deps,before};
+  return {title:ev.title,sub,cuFrom:ev.cuFrom,subj:ev.subj,kind:ev.kind==='paper'?'paper':ev.kind==='class'?'class':'study',unit:ev.unit||'',rec:ev.rec||'',bp:ev.bp,dur:ev.e-ev.s,from,due,iid:ev.iid,deps:ev.deps,before};
 }
 /* v19b (7 Dec 2026, his "fix the skip/miss order"): a skipped or missed class is not learned. It comes off its day, waits at least until
    the next day (CS.hold), and the plan is rebuilt from tomorrow (replan), so the class comes back in prerequisite order with its
@@ -2269,8 +2271,8 @@ function renderCU(){}
 function cuSummary(r){const c=k=>r.filter(x=>x===k).length,p=[];
   if(c('replan'))p.push(`${c('replan')} class${c('replan')===1?'':'es'} planned again in order`);if(c('recording'))p.push(`${c('recording')} live-class recording${c('recording')===1?'':'s'} added to Maths catch-up`);if(c('placed'))p.push(`${c('placed')} to catch-up`);if(c('slid'))p.push(`${c('slid')} slid forward (no room in 14 days)`);if(c('dropped'))p.push(`${c('dropped')} practice block${c('dropped')===1?'':'s'} dropped`);if(c('norec'))p.push(`no room for ${c('norec')} live-class recording${c('norec')===1?'':'s'}, watch it when you can`);
   return p.join(', ')||'nothing to move'}
-function snapAct(label,key){lastAct={label,key,snap:JSON.stringify({days:CS.days,off:CS.off,series:CS.series||null,hold:CS.hold||null,ncl:CS.ncl||null,slid:CS.slid||null,spill:CS.spill||null,repaired:CS.repaired||null,long:CS.long||null,longNB:CS.longNB||null,start:localStorage.getItem(START_KEY)})}}
-function undoAct(){if(!lastAct)return;const o=JSON.parse(lastAct.snap);if('miss' in lastAct){if(lastAct.miss==null)localStorage.removeItem('lockin-miss-v1');else localStorage.setItem('lockin-miss-v1',lastAct.miss);setTimeout(()=>{try{missTry()}catch(e){}},400)}CS.days=o.days;CS.off=o.off;if(o.series)CS.series=o.series;else delete CS.series;for(const f of ['hold','ncl','spill','repaired','long','longNB'])if(o[f])CS[f]=o[f];else delete CS[f];if(o.slid)CS.slid=o.slid;else delete CS.slid;if((o.start||null)!==(localStorage.getItem(START_KEY)||null)){/* Reset plan with a new Day 1: put the old Day 1 back */if(o.start)localStorage.setItem(START_KEY,o.start);else localStorage.removeItem(START_KEY);const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(o.start||'');START=m?new Date(+m[1],+m[2]-1,+m[3]):DEF_START;WMIN=monOf(START)}lastAct=null;saveCS();closePop();hideUT();renderWeek();renderMini();try{renderRoutine();renderCU()}catch(e){}try{window.ShadowProtocol&&ShadowProtocol.render()}catch(e){}}
+function snapAct(label,key){lastAct={label,key,sys:(label==='reset plan'&&window.ShadowProtocol&&ShadowProtocol.sysRaw)?ShadowProtocol.sysRaw():null,snap:JSON.stringify({days:CS.days,off:CS.off,series:CS.series||null,hold:CS.hold||null,ncl:CS.ncl||null,slid:CS.slid||null,spill:CS.spill||null,repaired:CS.repaired||null,long:CS.long||null,longNB:CS.longNB||null,start:localStorage.getItem(START_KEY)})}}
+function undoAct(){if(!lastAct)return;const o=JSON.parse(lastAct.snap);if('miss' in lastAct){if(lastAct.miss==null)localStorage.removeItem('lockin-miss-v1');else localStorage.setItem('lockin-miss-v1',lastAct.miss);setTimeout(()=>{try{missTry()}catch(e){}},400)}CS.days=o.days;CS.off=o.off;if(o.series)CS.series=o.series;else delete CS.series;for(const f of ['hold','ncl','spill','repaired','long','longNB'])if(o[f])CS[f]=o[f];else delete CS[f];if(o.slid)CS.slid=o.slid;else delete CS.slid;if((o.start||null)!==(localStorage.getItem(START_KEY)||null)){/* Reset plan with a new Day 1: put the old Day 1 back */if(o.start)localStorage.setItem(START_KEY,o.start);else localStorage.removeItem(START_KEY);const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(o.start||'');START=m?new Date(+m[1],+m[2]-1,+m[3]):DEF_START;WMIN=monOf(START)}if(lastAct.sys&&window.ShadowProtocol&&ShadowProtocol.sysLoad)ShadowProtocol.sysLoad(lastAct.sys);lastAct=null;saveCS();closePop();hideUT();renderWeek();renderMini();try{renderRoutine();renderCU()}catch(e){}try{window.ShadowProtocol&&ShadowProtocol.render()}catch(e){}}
 let utT;function undoToast(t){ut.querySelector('span').textContent=t;ut.classList.add('show');clearTimeout(utT);utT=setTimeout(hideUT,7000)}
 function hideUT(){ut.classList.remove('show')}
 ut.querySelector('button').addEventListener('click',undoAct);
@@ -2382,18 +2384,20 @@ function longCheck(k){const d=dOf(k),tk=planKey(),L=CS.long||{};
   return {ok:true}}
 function longSection(k){const c=longCheck(k);
   if(c.on)return '<p class="cp-p">This is an 18-hour day: up at 03:00, and the night before ends at 21:00.</p>'+(k>planKey()?'<div class="cp-btns"><button data-a="longoff">Back to a normal day</button></div>':'<p class="cp-hint">It has started, so it cannot be changed back.</p>');
-  return '<p class="cp-p">One day a week can be an 18-hour day: up at 03:00, later classes pulled forward, bed at 21:00 the night before.</p>'+(c.ok?'':'<p class="cp-why" id="lgWhy">'+esc(c.why)+'</p>')+'<div class="cp-btns"><button data-a="long"'+(c.ok?'':' disabled aria-disabled="true" aria-describedby="lgWhy" title="'+esc(c.why)+'"')+'>Make this an 18-hour day</button></div>'}
+  return '<p class="cp-p">One day a week can be an 18-hour day: up at 03:00, later classes pulled forward, bed at 21:00 the night before.</p>'+(c.ok?'<p class="cp-cost" id="lgCost">'+longCost(k)+'</p>':'')+'<div class="cp-btns lg-b"><button data-a="long"'+(c.ok?'':' disabled aria-disabled="true" aria-describedby="lgWhy" title="'+esc(c.why)+'"')+'>Make this an 18-hour day</button></div>'+(c.ok?'':'<p class="cp-why" id="lgWhy">'+esc(c.why)+'</p>')}
+/* the cost, worked out on a copy of the plan when the day sheet opens (the real plan is put back) */
+function longCost(k){try{const p=longPreview(k);if(!p.ok||!p.f1)return 'See the cost before you confirm.';const dd=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5),w=(sj,nm)=>{const x=p.f0[sj]&&p.f1[sj]?dd(p.f0[sj],p.f1[sj]):0;return nm+(x>0?' finishes '+x+' day'+(x>1?'s':'')+' later':x<0?' finishes '+(-x)+' day'+(x<-1?'s':'')+' earlier':': no change')};return esc(w('chem','Chemistry')+', '+w('phy','Physics')+'.')}catch(e){return 'See the cost before you confirm.'}}
 const finBy=sj=>{let e='';for(const k in CS.days)if(k>e&&CS.days[k].some(x=>x.kind==='class'&&x.subj===sj&&!x.done))e=k;return e};
 /* what would happen: build it on a copy of the plan, read the result, put the plan back */
 function longPreview(k){const snap=JSON.stringify(CS),f0={phy:finBy('phy'),chem:finBy('chem')},loc={},nb=dkey(addDays(dOf(k),-1));
   for(const d in CS.days)for(const x of CS.days[d])if(x.kind==='class'&&x.iid&&!x.fixed&&!x.done)loc[String(x.iid).replace(/[ab]$/,'')]=d;
-  let out={ok:false,nb,f0},nbN=0,notesN=0;
-  {const A=JSON.parse(JSON.stringify(CS.days[nb]||[])),gone=[];nbTrimList(A,nb,gone);nbN=nbLost(gone).length;notesN=gone.filter(e=>!e.done&&e.cons&&(e.refs||[]).some(r=>/^live:/.test(r))).length}
-  try{CS.long=Object.assign({},CS.long,{[k]:true});replan();
+  let out={ok:false,nb,f0},nbN=0,nbLostN=0,dropN=0,notesN=0;
+  {const A=JSON.parse(JSON.stringify(CS.days[nb]||[])),gone=[];nbTrimList(A,nb,gone);nbLostN=nbN=nbLost(gone).filter(cuQueueable).length;dropN=gone.filter(e=>!e.done&&!e.user&&e.kind==='study'&&!e.cons&&!e.recall&&!cuQueueable(e)).length;notesN=gone.filter(e=>!e.done&&e.cons&&(e.refs||[]).some(r=>/^live:/.test(r))).length}
+  try{CS.long=Object.assign({},CS.long,{[k]:true});replan();if(nb===planKey()){const r=nbTrimToday(nb);nbN=r.q;nbLostN=r.lost}/* today's evening: the real placement decides how many are re-queued */
     const day=CS.days[k]||[],isS=x=>x.kind==='class'||x.kind==='study'||x.kind==='paper';
     if(day.some(x=>x.long)){
       const cl=day.filter(x=>x.kind==='class'&&!x.fixed&&x.part!==2),moved=cl.filter(x=>loc[String(x.iid).replace(/[ab]$/,'')]!==k).map(x=>({t:String(x.title).replace(/ · Part 1$/,''),from:loc[String(x.iid).replace(/[ab]$/,'')]||''}));
-      out={ok:true,nb,f0,nbN,notesN,swim:dOf(k).getDay()===0,work:day.some(x=>x.kind==='life'&&x.title==='Workout'),f1:{phy:finBy('phy'),chem:finBy('chem')},moved,studyH:day.filter(x=>isS(x)&&!x.user).reduce((a,x)=>a+x.e-x.s,0)/60,classH:day.filter(x=>x.kind==='class').reduce((a,x)=>a+x.e-x.s,0)/60,end:Math.max(...day.filter(x=>isS(x)&&!x.user).map(x=>x.e))}}
+      out={ok:true,nb,f0,nbN,nbLostN,dropN,notesN,swim:dOf(k).getDay()===0,work:day.some(x=>x.kind==='life'&&x.title==='Workout'),f1:{phy:finBy('phy'),chem:finBy('chem')},moved,studyH:day.filter(x=>isS(x)&&!x.user).reduce((a,x)=>a+x.e-x.s,0)/60,classH:day.filter(x=>x.kind==='class').reduce((a,x)=>a+x.e-x.s,0)/60,end:Math.max(...day.filter(x=>isS(x)&&!x.user).map(x=>x.e))}}
   }finally{CS=JSON.parse(snap)}
   return out}
 const lgRender=()=>{try{renderWeek();renderMini()}catch(e){}try{renderRoutine();renderCU()}catch(e){}try{window.ShadowProtocol&&ShadowProtocol.render()}catch(e){}};
@@ -2401,21 +2405,29 @@ const lgRender=()=>{try{renderWeek();renderMini()}catch(e){}try{renderRoutine();
 /* what the night before takes out that cannot just be dropped: catch-up blocks and papers go back to the catch-up queue (the same place Busy and Day off use);
    a recall block and the Tue/Fri notes review are re-queued by the rebuild itself (it replays today with the same trim) */
 const nbLost=gone=>gone.filter(e=>!e.done&&!e.user&&e.kind!=='life'&&e.kind!=='review'&&e.kind!=='class'&&!e.fixed&&(e.cu||e.kind==='paper'));
-function nbTrimToday(nb){const A=CS.days[nb];if(!A)return 0;(CS.longNB||(CS.longNB={}))[nb]=JSON.stringify(A);
-  const gone=[],kept=nbTrimList(A.slice(),nb,gone);let i=0;for(const e of kept)if(!e.id)e.id=nb+'-nb'+(i++);CS.days[nb]=kept.sort((a,b)=>a.s-b.s);
-  let q=0;for(const e of nbLost(gone))if(cuQueueable(e)){cuPlace(cuItem(e));q++}return q}
-/* put the evening back. Ticks made on the trimmed day are never lost: matched by id, else by iid or title, else the ticked block is kept as it is */
-function nbRestore(nb){const raw=(CS.longNB||{})[nb];if(!raw)return;const orig=JSON.parse(raw),cur=CS.days[nb]||[],used=new Set();
-  for(const c of cur){if(!c.done)continue;
-    const o=orig.find(x=>!used.has(x)&&x.id===c.id)||orig.find(x=>!used.has(x)&&!x.done&&((c.iid&&x.iid===c.iid)||(x.title===c.title&&x.kind===c.kind)));
-    if(o){o.done=true;used.add(o)}else orig.push(c)}
-  for(const c of cur)if(c.user&&!c.done&&!orig.some(x=>x.id===c.id))orig.push(c);
-  CS.days[nb]=orig.sort((a,b)=>a.s-b.s);delete CS.longNB[nb];if(!Object.keys(CS.longNB).length)delete CS.longNB}
-function longApply(k){const nb=dkey(addDays(dOf(k),-1)),f0=classesFinish();let q=0;
-  snapAct('18-hour day',k);CS.long=Object.assign({},CS.long,{[k]:true});replan();if(nb===planKey())q=nbTrimToday(nb);
+function nbTrimToday(nb){const A=CS.days[nb];if(!A)return {q:0,lost:0};
+  /* only what the trim changes is remembered (not the whole day): removed blocks, blocks whose end was cut, blocks it added, and the catch-up copies made from removed blocks */
+  let i=0;for(const e of A)if(!e.id)e.id=nb+'-o'+(i++);
+  const ends=new Map(A.map(e=>[e,e.e])),gone=[],kept=nbTrimList(A.slice(),nb,gone),rec={rm:gone.map(e=>JSON.parse(JSON.stringify(e))),ed:[],add:[]};
+  i=0;for(const e of kept){if(!ends.has(e)){if(!e.id)e.id=nb+'-nb'+(i++);rec.add.push(e.id)}else if(ends.get(e)!==e.e)rec.ed.push({id:e.id,e:ends.get(e)})}
+  (CS.longNB||(CS.longNB={}))[nb]=rec;CS.days[nb]=kept.sort((a,b)=>a.s-b.s);
+  let q=0;const L=nbLost(gone).filter(cuQueueable);for(const e of L){const it=cuItem(e);it.cuFrom=e.id;if(cuPlace(it))q++}return {q,lost:L.length}}
+/* put the evening back by merging: restore only what the trim took out or cut, remove what it added and the catch-up copies made from it.
+   Ticks are never touched: a ticked catch-up copy means the original is not put back; a ticked added block stays */
+function nbRestore(nb){const rec=(CS.longNB||{})[nb];if(!rec)return [];const fin=()=>{delete CS.longNB[nb];if(!Object.keys(CS.longNB).length)delete CS.longNB};
+  if(typeof rec!=='object'||!rec.rm){fin();return []}
+  const ids=new Set(rec.rm.map(x=>x.id)),did=new Set();
+  for(const k in CS.days)CS.days[k]=CS.days[k].filter(x=>{if(!x.cuFrom||!ids.has(x.cuFrom))return true;if(x.done){did.add(x.cuFrom);return true}return false});
+  let A=CS.days[nb]||(CS.days[nb]=[]);const add=new Set(rec.add||[]);
+  A=CS.days[nb]=A.filter(x=>!(add.has(x.id)&&!x.done));
+  for(const c of rec.ed||[]){const x=A.find(y=>y.id===c.id);if(x&&x.e<c.e)x.e=c.e}
+  for(const o of rec.rm){if(did.has(o.id)||A.some(x=>x.id===o.id))continue;const n=JSON.parse(JSON.stringify(o));n.done=false;A.push(n)}
+  A.sort((a,b)=>a.s-b.s);fin();return rec.rm.filter(o=>!did.has(o.id)).map(o=>o.id)}
+function longApply(k){const nb=dkey(addDays(dOf(k),-1)),f0=classesFinish();let q=0,lost=0;
+  snapAct('18-hour day',k);CS.long=Object.assign({},CS.long,{[k]:true});replan();if(nb===planKey()){const r=nbTrimToday(nb);q=r.q;lost=r.lost}
   if(!(CS.days[k]||[]).some(x=>x.long)){undoAct();toast('That day could not be built as an 18-hour day.');return false}
   saveCS();closePop();lgRender();const f1=classesFinish();
-  undoToast(fmtD(k)+' is an 18-hour day: up at 03:00. '+fmtD(nb)+' ends at 21:00.'+(q?' '+q+' catch-up block'+(q>1?'s':'')+' from tonight moved to the next free slot.':'')+(f0&&f1&&f1.k!==f0.k?' Classes now finish '+fmtD(f1.k)+' (was '+fmtD(f0.k)+').':''));return true}
+  undoToast(fmtD(k)+' is an 18-hour day: up at 03:00. '+fmtD(nb)+' ends at 21:00.'+(q?' '+q+' catch-up block'+(q>1?'s':'')+' from tonight moved to the next free slot.':'')+(lost>q?' '+(lost-q)+' found no slot and '+(lost-q>1?'are':'is')+' dropped.':'')+(f0&&f1&&f1.k!==f0.k?' Classes now finish '+fmtD(f1.k)+' (was '+fmtD(f0.k)+').':''));return true}
 function longCancel(k){if(k<=planKey()){toast('That day has started, so it cannot be changed back.');return}const nb=dkey(addDays(dOf(k),-1));snapAct('18-hour day off',k);
   const L=Object.assign({},CS.long);delete L[k];if(Object.keys(L).length)CS.long=L;else delete CS.long;
   replan();if(nb===planKey())nbRestore(nb);else if(CS.longNB){delete CS.longNB[nb];if(!Object.keys(CS.longNB).length)delete CS.longNB}
@@ -2427,11 +2439,10 @@ function longAsk(k){if(document.getElementById('longQ'))return;const c=longCheck
   const fin=(sj,lab)=>{const a=p.f0[sj],b=(p.f1||{})[sj];if(!a||!b)return '';const x=dd(a,b);
     return '<div>'+lab+' '+esc(fmtD(b))+(x>0?', <b style="color:#f0b45a;font-weight:500">'+x+' day'+(x>1?'s':'')+' later</b>':x<0?', '+(-x)+' day'+(x<-1?'s':'')+' earlier':', no change')+'</div>'};
   const mv=(p.moved||[]).slice(0,8).map(m=>'<div class="si">'+esc(m.t)+(m.from?' <small class="mq-live">from '+esc(fmtD(m.from))+'</small>':'')+'</div>').join('')+((p.moved||[]).length>8?'<div class="mq-live">and '+((p.moved||[]).length-8)+' more</div>':'');
-  const nbx=(p.nbN?'<br>'+p.nbN+' catch-up block'+(p.nbN>1?'s':'')+' from that evening go back to the catch-up queue.':'')+(p.notesN?'<br>That evening’s notes review joins tomorrow’s 03:10 consolidation.':'');
+  const nbx=(p.nbN?'<br>'+p.nbN+' catch-up block'+(p.nbN>1?'s':'')+' from that evening go back to the catch-up queue.':'')+(p.nbLostN>p.nbN?'<br>'+(p.nbLostN-p.nbN)+' more found no free slot and '+(p.nbLostN-p.nbN>1?'are':'is')+' dropped.':'')+(p.dropN?'<br>'+p.dropN+' practice block'+(p.dropN>1?'s are':' is')+' dropped (practice is not paid back).':'')+(p.notesN?'<br>That evening’s notes review joins tomorrow’s 03:10 consolidation.':'');
   d.innerHTML='<div class="v13c" tabindex="-1"><h2 id="lqH">Make '+esc(fmtD(k))+' an 18-hour day?</h2>'+(p.ok?
-    '<div class="v13t"><table><tbody>'+row('The day','Wake 03:00 · last study block ends '+hm(p.end)+' · '+h1(p.studyH)+' h of study, meals and breaks not counted.'+(p.work?'<br>The 30-minute workout moves to after lunch, outside the study hours.':p.swim?'<br>No swim that Sunday.':'')+'<br>Review and screens off by '+hm(p.end+30)+'.')+
-    row('Night before',esc(fmtD(p.nb))+': review at 20:30, in bed by 21:00. Evening study after 20:30 is removed; anything you ticked stays.'+nbx)+
-    row('Study',h1(p.studyH)+' h: '+h1(p.classH)+' h of classes, the rest is consolidation, recall and practice.')+
+    '<div class="v13t"><table><tbody>'+row('The day','Wake 03:00 · study ends '+hm(p.end)+' · '+h1(p.studyH)+' h of study (meals, workout and breaks not counted)<br>'+h1(p.classH)+' h of that is classes, the rest is consolidation, recall and practice.'+(p.work?'<br>The 30-minute workout sits outside the study hours.':p.swim?'<br>No swim that Sunday.':'')+'<br>Review ends '+hm(p.end+15)+', screens off by '+hm(p.end+30)+'.')+
+    row('Night before',esc(fmtD(p.nb))+': review at 20:30, in bed by 21:00. <span class="lq-am">Evening study after 20:30 is removed</span>; anything you ticked stays.'+nbx)+
     row('Classes moved to '+esc(fmtD(k)),mv||'None: nothing else fits.')+
     row('Class finish dates',fin('chem','Chemistry')+fin('phy','Physics'))+'</tbody></table></div>':'<p>This day could not be built as an 18-hour day.</p>')+
     '<div class="mq-f"><button class="pbtn" id="lqNo">Cancel</button>'+(p.ok?'<button class="pbtn pri" id="lqOk">Make it an 18-hour day</button>':'')+'</div></div>';
@@ -2847,13 +2858,15 @@ function rebuildOrder(keepPast,keepToday,opts){
   if(old.hold)CS.hold=old.hold;if(old.ncl)CS.ncl=old.ncl;if(old.long)CS.long=old.long;if(old.longNB)CS.longNB=old.longNB;if(BP0&&BP0.spill&&BP0.spill.length)CS.spill=BP0.spill;
   /* 10 Dec 2026: CS.long only keeps the 18-hour days that really exist (a past or today's one with its 03:00 block, a later one this build made).
      The others (day off, Busy, classes over, paper day...) are dropped and their night before gets its evening back */
+  const nbBack=new Set();
   if(old.long){const L={},gone=[];for(const k in old.long){if(k<sk?(days[k]||[]).some(x=>x.long):(BP0&&BP0.longBuilt&&BP0.longBuilt.has(k)))L[k]=true;else gone.push(k)}
     if(Object.keys(L).length)CS.long=L;else delete CS.long;
-    for(const k of gone){const nb=kOf(addD(dOf(k),-1));if(CS.longNB&&CS.longNB[nb]){if(nb<sk)nbRestore(nb);else{delete CS.longNB[nb];if(!Object.keys(CS.longNB).length)delete CS.longNB}}}}
+    for(const k of gone){const nb=kOf(addD(dOf(k),-1));if(CS.longNB&&CS.longNB[nb]){if(nb<sk)nbRestore(nb).forEach(i=>nbBack.add(i));else{delete CS.longNB[nb];if(!Object.keys(CS.longNB).length)delete CS.longNB}}}}
   if(keepToday){const back=[];for(const k of Object.keys(CS.days).sort())if(k>=sk)for(const e of CS.days[k])if(e.kind==='class'&&e.iid&&!e.fixed&&!oldIid.has(base(e.iid))&&!back.some(b=>b.iid===base(e.iid)))back.push({iid:base(e.iid),title:e.title,to:k});CS.repaired=back}
   /* an old catch-up of a class the new plan already holds is not placed twice */
   const nowIid=new Set();for(const k in CS.days)for(const x of CS.days[k])if(x.iid&&!x.cu)nowIid.add(base(x.iid));
-  for(const e of redo)if(!(e.iid&&nowIid.has(base(e.iid))))cuPlace(cuItem(e));
+  /* a catch-up copy of a block the night-before restore just put back is not placed again */
+  for(const e of redo)if(!(e.iid&&nowIid.has(base(e.iid)))&&!(e.cuFrom&&nbBack.has(e.cuFrom)))cuPlace(cuItem(e));
   /* days off: only the live class and his own blocks stay; papers there go to catch-up, practice is dropped (no class lands there: ncl) */
   for(const k in (old.off||{}))if(old.off[k]){CS.off[k]=true;if(k<sk)continue;
     const gone=(CS.days[k]||[]).filter(x=>x.kind!=='life'&&x.kind!=='review'&&!x.fixed&&!x.done&&!x.user);
@@ -3119,7 +3132,7 @@ function rsDiff(A,B,from){const a=rsPos(A,from),b=rsPos(B,from),mv=[],gone=[],ad
   for(const i in b)if(!a[i])add.push({t:b[i].t,k2:b[i].k,s2:b[i].s});
   mv.sort((x,y)=>x.k<y.k?-1:x.k>y.k?1:x.s-y.s);return {mv,gone,add}}
 /* the Focus/Shadow records before a new Day 1 are cleaned the way the plan restarts do it */
-function sysCleanBefore(sk){try{const S=JSON.parse(localStorage.getItem('lockin-system-v1')||'null');if(S){for(const f of ['ses','radio','msg','misSeen','mbSnap','mbFix','sleep','phone','away'])if(S[f])for(const d in S[f])if(d<sk)delete S[f][d];S.started=null;S.seenL=null;S.seenRank=null;S.guard=null;localStorage.setItem('lockin-system-v1',JSON.stringify(S))}}catch(e){}}
+function sysCleanBefore(sk){/* in memory + saved through system.js when it is loaded; boot-time upgrades run before it, so they edit the stored copy */try{if(window.ShadowProtocol&&ShadowProtocol.cleanBefore){ShadowProtocol.cleanBefore(sk);return}const S=JSON.parse(localStorage.getItem('lockin-system-v1')||'null');if(S){for(const f of ['ses','radio','msg','misSeen','mbSnap','mbFix','sleep','phone','away'])if(S[f])for(const d in S[f])if(d<sk)delete S[f][d];S.started=null;S.seenL=null;S.seenRank=null;S.guard=null;localStorage.setItem('lockin-system-v1',JSON.stringify(S))}}catch(e){}}
 function resetPlanAsk(){if(document.getElementById('rstQ'))return;
   const tk=planKey(),tom=kOf(addDays(dOf(tk),1)),maxK=kOf(EXAM),st={from:tom,fresh:false,day1:false,own:'keep',state:'keep'};let pt=0,res=null,locked=false;
   const d=document.createElement('div');d.id='rstQ';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','rstH');
@@ -3130,11 +3143,10 @@ function resetPlanAsk(){if(document.getElementById('rstQ'))return;
       <div class="rst-r"><span class="rst-l" id="rstDl">Rebuild from</span><span class="rst-dt" role="group" aria-labelledby="rstDl"><button type="button" class="pbtn" data-d="-7" aria-label="1 week back" title="1 week back">&laquo;</button><button type="button" class="pbtn" data-d="-1" aria-label="1 day back" title="1 day back">&lsaquo;</button><b id="rstD" class="num" aria-live="polite"></b><button type="button" class="pbtn" data-d="1" aria-label="1 day on" title="1 day on">&rsaquo;</button><button type="button" class="pbtn" data-d="7" aria-label="1 week on" title="1 week on">&raquo;</button></span><span class="rst-q"><button type="button" class="pbtn" data-set="today">Today</button><button type="button" class="pbtn" data-set="tom">Tomorrow</button></span></div>
       <div class="rst-r"><span class="rst-l">Ticks</span>${seg('fresh',['keep','Keep everything I ticked'],['fresh','Start fresh (no ticks count)'])}<small id="rstTn"></small><p class="rst-wn" id="rstWn" hidden>Start fresh: nothing you ticked on or after this date counts as learned. Every class is planned again from this date.</p></div>
       <label class="rst-ck"><input type="checkbox" id="rstDay1" disabled><span>Make this date Day 1</span><small id="rstD1n">Only with Start fresh. Day counters, XP and the shadow race count from it.</small></label>
-      <div class="rst-r"><span class="rst-l">My own blocks from that date</span>${seg('own',['keep','Keep'],['remove','Remove'])}</div>
+      <div class="rst-r"><span class="rst-l">My own blocks from that date</span>${seg('own',['keep','Keep'],['remove','Remove'])}<small>Remove deletes your unticked own blocks from that date.</small></div>
       <div class="rst-r"><span class="rst-l">Days off, busy times, skipped-class holds, 18-hour days</span>${seg('state',['keep','Keep'],['clear','Clear'])}</div>
-      <div class="rst-p rst-sm" id="rstS" aria-live="polite"></div>
     </div>
-    <div class="rst-p" id="rstP" aria-live="polite"></div></div>
+    <div class="rst-rc"><div class="rst-p rst-sm" id="rstS" aria-live="polite"></div><div class="rst-p" id="rstP" aria-live="polite"></div></div></div>
     <div class="mq-f" id="rstF"><span class="mq-n" id="rstN"></span><button type="button" class="pbtn" id="rstX">Cancel</button><button type="button" class="pbtn pri" id="rstGo">Reset plan</button></div></div>`;
   document.body.appendChild(d);
   const $r=q=>d.querySelector(q),fin=(P)=>rsFin(P),dd=(a,b)=>a&&b?Math.round((dOf(b)-dOf(a))/864e5):0;
@@ -3171,18 +3183,22 @@ function resetPlanAsk(){if(document.getElementById('rstQ'))return;
   const lock=on=>{locked=on;d.classList.toggle('rst-lock',on);O.inert=on;O.setAttribute('aria-disabled',String(on));if(on)O.querySelectorAll('input,button').forEach(b=>{b.dataset.wasDis=b.disabled?'1':'';b.disabled=true});else O.querySelectorAll('input,button').forEach(b=>{b.disabled=b.dataset.wasDis==='1';delete b.dataset.wasDis})};
   function confirmStep(){/* second step, same dialog: the options are locked, nothing changes until Confirm */
     if(!res)return;lock(true);F.classList.add('rst-conf');
-    F.innerHTML=`<span class="mq-n" id="rstN" role="alert">This rewrites the plan from ${esc(fmtD(st.from))}${st.day1?' and makes it Day 1':''}${st.fresh?', and none of your ticks count as learned':''}. Your old plan is saved as a copy.</span><button type="button" class="pbtn" id="rstBack">Back</button><button type="button" class="pbtn pri" id="rstOk">Confirm reset</button>`;
+    F.innerHTML=`<span class="mq-n" id="rstN" role="alert"><b>Warning.</b> This rewrites the plan from ${esc(fmtD(st.from))}${st.day1?' and makes it Day 1':''}${st.fresh?', and none of your ticks count as learned':''}. Your old plan is saved as a copy.</span><button type="button" class="pbtn" id="rstBack">Back</button><button type="button" class="pbtn" id="rstOk">Confirm reset</button>`;
     $r('#rstOk').focus();
     $r('#rstBack').addEventListener('click',()=>{lock(false);draw();F.classList.remove('rst-conf');F.innerHTML=foot0;wire();$r('#rstGo').disabled=!res;$r('#rstGo').focus()});
     $r('#rstOk').addEventListener('click',apply)}
   function apply(){
-    const bad=m=>{const n=$r('#rstN');n.textContent=m;n.classList.add('rst-bad')};
+    const bad=m=>{const n=$r('#rstN');n.textContent=m;n.classList.add('rst-bad');try{toast(m)}catch(e){}};
     try{localStorage.setItem(RS_KEY,JSON.stringify(CS))}catch(e){bad('Could not save a copy of your old plan (storage is full). Nothing was changed. Make a backup first.');return}
-    const f0=fin(CS),sOld=START,wOld=WMIN;snapAct('reset plan');
-    if(st.day1&&st.fresh){try{localStorage.setItem(START_KEY,st.from)}catch(e){bad('Could not save the new Day 1 (storage is full). Nothing was changed. Make a backup first.');return}}
-    const next=res||rsBuild({from:st.from,fresh:st.fresh,own:st.own,state:st.state});CS=next;
-    if(st.day1&&st.fresh){START=dOf(st.from);WMIN=monOf(START);sysCleanBefore(st.from)}
-    if(!saveCS()&&st.day1&&st.fresh){/* the plan did not reach storage: go back to the old Day 1 */START=sOld;WMIN=wOld;try{localStorage.setItem(START_KEY,kOf(sOld))}catch(e){}}
+    const f0=fin(CS),sOld=START,wOld=WMIN,oldCS=CS,d1=st.day1&&st.fresh,startStr=localStorage.getItem(START_KEY);snapAct('reset plan');
+    const next=res||rsBuild({from:st.from,fresh:st.fresh,own:st.own,state:st.state});
+    /* both writes must succeed before anything else changes; otherwise put everything back */
+    CS=next;if(d1){START=dOf(st.from);WMIN=monOf(START)}
+    let ok=true;if(d1){try{localStorage.setItem(START_KEY,st.from)}catch(e){ok=false}}
+    if(ok&&!saveCS())ok=false;
+    if(!ok){CS=oldCS;START=sOld;WMIN=wOld;try{if(startStr==null)localStorage.removeItem(START_KEY);else localStorage.setItem(START_KEY,startStr)}catch(e){}lastAct=null;try{saveCS()}catch(e){}
+      bad('Could not save the new plan (storage is full). Nothing was changed. Make a backup first.');return}
+    if(d1)sysCleanBefore(st.from);
     pt++;d.remove();
     try{renderWeek();renderMini();renderRoutine();renderCU()}catch(e){console.warn(e)}try{window.ShadowProtocol&&ShadowProtocol.render()}catch(e){}
     const f1=fin(CS),x=dd(f0.chem,f1.chem),y=dd(f0.phy,f1.phy),w=(a,n)=>n?` (${Math.abs(n)} d ${n>0?'later':'earlier'})`:'';
@@ -3505,8 +3521,8 @@ $('#fSpeed').addEventListener('click',e=>{const x=e.target.closest('[data-sp]');
 let quitArm=0;
 $('#fSkip').addEventListener('click',()=>{
   if(fPhase==='break'){fSet('focus');return}
-  if(!fRun&&fLeft===fTotal)return;
-  if(Date.now()-quitArm>4000){quitArm=Date.now();toast('Please don’t quit now. Keep going! Tap Skip again to really quit.');try{window.bakuStudy&&bakuStudy('quit1')}catch(e){}
+  if(!fRun&&fLeft>=fTotal-.5)return;
+  if(Date.now()-quitArm>4000){quitArm=Date.now();if(fRun)toast('Please don’t quit now. Keep going! Tap Skip again to really quit.');try{window.bakuStudy&&bakuStudy('quit1')}catch(e){}
     if(typeof setPose==='function'){setPose('sad');say('Nooo, keep going… 🥺',3500);setTimeout(()=>{if(typeof lmood!=='undefined'&&lmood==='idle')setPose('sit')},3800)}return}
   quitArm=0;fSet('focus');lockMode(false);
 });
@@ -3584,10 +3600,11 @@ function awOpen(n,done){const b=awBlock();if(!b||document.getElementById('awQ'))
   document.body.appendChild(d);const ins=[...d.querySelectorAll('input')];setTimeout(()=>ins[0].focus(),50);
   let left=60;const tm=setInterval(()=>{left=Math.max(0,left-1);const el=d.querySelector('#awT');if(el)el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;const fg=d.querySelector('.fg');if(fg)fg.style.strokeDashoffset=264*(1-left/60)},1000);
   const close=save=>{clearInterval(tm);if(save){const pts=ins.map(i=>i.value.trim());if(pts.some(Boolean)){const A2=lsGet(AWKEY,{});(A2[k]||(A2[k]=[])).push({t:Date.now(),unit:b.unit||'',iid:b.iid||'',title:b.title,pts});lsSet(AWKEY,A2);
-      toast(pts.filter(Boolean).length>=3?'3 points saved to the unit card.':'Saved. Three points count as verified recall.')}}d.remove();try{done&&done()}catch(e){}};
+      toast(pts.filter(Boolean).length>=3?'3 points saved to the unit card.':'Saved. Three points count as verified recall.')}}d.remove();try{done&&done()}catch(e){}const fs=document.querySelector('#sxFs.on');if(fs)try{fs.focus({preventScroll:true})}catch(e){}};
   ins.forEach((i,j)=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(j<2)ins[j+1].focus();else close(true)}}));
   d.querySelector('#awSave').addEventListener('click',()=>close(true));d.querySelector('#awSkip').addEventListener('click',()=>close(false));
-  d.addEventListener('keydown',e=>{if(e.key==='Escape')close(false)});return true}
+  d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close(false);return}/* inside the full-screen Focus view this dialog is part of the studying: it keeps its own Tab loop and Escape closes only it */
+    if(e.key==='Tab'){const f=[...d.querySelectorAll('input,button:not([disabled])')],i=f.indexOf(document.activeElement);if(!f.length)return;if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i===f.length-1||i<0)){e.preventDefault();f[0].focus()}}});d.setAttribute('aria-modal','true');return true}
 function awList(u){const A=lsGet(AWKEY,{}),L=[];for(const d of Object.keys(A).sort().reverse())for(const x of A[d])if(x.unit===u)L.push(Object.assign({d},x));if(!L.length)return '';
   return `<div class="aw-l"><h4>Recalled from memory <small>${L.length} session${L.length>1?'s':''}</small></h4>${L.slice(0,8).map(x=>`<div class="aw-r"><b>${esc(fmtD(x.d))}</b><ol>${x.pts.filter(Boolean).map(p=>`<li>${esc(p)}</li>`).join('')}</ol></div>`).join('')}</div>`}
 function cfList(u){return cfList0(u)+awList(u)}
@@ -3914,9 +3931,10 @@ const pqDur=m=>{m=Math.round(m);return `${Math.floor(m/60)} h${m%60?' '+(m%60)+'
 let pqEv=null;
 function partTwin(ev){const id=String(ev.iid||'').replace(/a$/,'b');if(!id||id===ev.iid)return null;for(const k in CS.days){const x=CS.days[k].find(y=>y.iid===id);if(x)return x}return null}
 function partFull(ev,p2){return ev.full?Math.round(ev.full*60):(ev.e-ev.s)+(p2.e-p2.s)}
+let partWait=null,partWaitOn=false;
 function partAsk(ev){const p2=partTwin(ev);if(!p2||p2.done)return;
-  /* the full-screen Focus view (#sxFs.on) is open: ask again when it closes, so the Part 1 question is never lost */
-  if(document.querySelector('#sxFs.on')){let n=0;const iv=setInterval(()=>{if(!document.querySelector('#sxFs.on')||++n>7200){clearInterval(iv);if(!document.querySelector('#sxFs.on'))setTimeout(()=>partAsk(ev),600)}},1000);return}
+  /* the full-screen Focus view (#sxFs.on) is open: one pending question at most (the newest), asked when the view closes if the block is still unanswered */
+  if(document.querySelector('#sxFs.on')){partWait=ev;if(!partWaitOn){partWaitOn=true;document.addEventListener('sxfs-close',()=>{partWaitOn=false;const w=partWait;partWait=null;if(w)setTimeout(()=>{const t=partTwin(w);if(t&&!t.done&&w.part===1&&w.done&&!/stopped at|watched it all/.test(w.sub||'')&&!document.querySelector('#sxFs.on')&&CS.days[w.date]&&CS.days[w.date].includes(w))partAsk(w)},600)},{once:true})}return}
   pqEv=ev;const full=partFull(ev,p2);
   $('#pqTxt').textContent=`Where did you stop in “${ev.title.replace(/ · Part 1$/,'')}”? Part 1 was planned to ${pqClock(ev.e-ev.s)} of ${pqDur(full)}.`;
   $('#pqIn').value=pqClock(ev.e-ev.s);$('#partQ').classList.add('show');setTimeout(()=>{try{$('#pqIn').focus();$('#pqIn').select()}catch(e){}},60)}

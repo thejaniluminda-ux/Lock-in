@@ -238,7 +238,7 @@ function radioHtml(){bakuLine();const L=(SYS.radio[todayK()]||[]).slice(innerHei
 let HG=null,flowRaf=0;
 function drawGraph(force){const g=box&&box.querySelector('#sxGraph');if(!g||!g.clientWidth)return;const H0=homeGraph(Math.max(3,Math.min(5,Math.floor(g.clientWidth/185))));
   const sig=g.clientWidth+'x'+g.clientHeight+'|'+H0.nodes.map(n=>n.i+':'+nodeState(n,H0.X)).join(',');if(!force&&HG&&HG.sig===sig)return;HG={sig,...H0};
-  const unit=H0.X?(H0.X.unit?(String(H0.X.sub||'').split(',')[0]||H0.X.unit):''):'';box.querySelector('#sxUnit').textContent=H0.X?`${SUBJ[H0.X.subj]||''}${H0.X.unit?' · '+unit:''}`:'Nothing scheduled';
+  const unit=H0.X?(H0.X.unit?(String(H0.X.sub||'').split(',')[0]||H0.X.unit):''):'';{const u=box.querySelector('#sxUnit'),t=H0.X?`${SUBJ[H0.X.subj]||''}${H0.X.unit?' · '+unit:''}`:'Nothing scheduled';u.textContent=t;u.title=t}
   const W=g.clientWidth,H=g.clientHeight,nc=Math.max(1,H0.cols.length),cw=W/nc,rows=HG.rows||1,rh=H>700?Math.min(230,(H-150)/Math.max(rows-1,1)):Math.min(135,(H-60)/Math.max(rows,1)),off=Math.max(34,Math.min(H>700?110:80,(H-rh*(rows-1)-80-(H>700?Math.round(rh*.25):0))/2));
   box.querySelector('#sxCols').style.gridTemplateColumns=`repeat(${nc},1fr)`;box.querySelector('#sxCols').innerHTML=H0.cols.map(c=>`<span class="${c==='Today'?'today':''}">${c}</span>`).join('');
   g.querySelectorAll('.sx-nd').forEach(n=>n.remove());const pos={};
@@ -327,7 +327,12 @@ function earlyOpen(){if(typeof earlyList!=='function')return;const L=earlyList()
 document.addEventListener('click',e=>{if(e.target.closest('#earlyBtn'))earlyOpen()});
 
 /* missions column: a fade and "more below" cue while there is more to scroll (26 Nov 2026) */
-function misMore(){const m=box&&box.querySelector('#sxMis');if(!m)return;const f=()=>m.classList.toggle('sx-more',m.scrollHeight>m.clientHeight+4&&m.scrollTop+m.clientHeight<m.scrollHeight-4);requestAnimationFrame(f);if(!m.__mm){m.__mm=1;m.addEventListener('scroll',f,{passive:true});addEventListener('resize',f)}}
+function misMore(){const m=box&&box.querySelector('#sxMis');if(!m)return;
+  const f=()=>{const more=m.scrollHeight>m.clientHeight+4&&m.scrollTop+m.clientHeight<m.scrollHeight-4;m.classList.toggle('sx-more',more);
+    let c=m.parentElement.querySelector('.sx-mcue');if(!c){c=document.createElement('div');c.className='sx-mcue';c.setAttribute('aria-hidden','true');m.parentElement.appendChild(c)}
+    if(!more){c.hidden=true;return}const lim=m.getBoundingClientRect().bottom-6;let n=0;m.querySelectorAll('.sx-m,.sx-du').forEach(x=>{if(x.getBoundingClientRect().bottom>lim)n++});
+    c.textContent=(n||1)+' more below';c.hidden=false};
+  requestAnimationFrame(f);if(!m.__mm){m.__mm=1;m.addEventListener('scroll',f,{passive:true});addEventListener('resize',f)}}
 /* ---------- Baku study voice (27 Nov 2026, his "Add Baku study lines too") ----------
    Recorded clips through workout/js/voice.js (loaded on demand). One line per event; voice.js stop()s the previous one, so lines
    never overlap. Never during the intro or while any dialog is open. The switch and the day counters live in lockin-baku-voice. */
@@ -775,7 +780,7 @@ function fsOpen(){if(!isShadow()||typeof fRun==='undefined')return;const d=fsEl(
   setTimeout(()=>{if(FS.on)d.focus({preventScroll:true})},30)}
 function fsClose(ended){if(!FS.on)return;FS.on=false;const d=document.getElementById('sxFs');if(d)d.classList.remove('on');document.documentElement.classList.remove('sx-fs');
   FS.inert.forEach(x=>x.inert=false);FS.inert=[];if(FS.real&&document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}FS.real=false;
-  try{if(FS.prev&&FS.prev.isConnected&&!FS.prev.closest('[inert]'))FS.prev.focus({preventScroll:true})}catch(e){}FS.prev=null;q1('#sxfFs')&&focFull()}
+  try{if(FS.prev&&FS.prev.isConnected&&!FS.prev.closest('[inert]'))FS.prev.focus({preventScroll:true})}catch(e){}FS.prev=null;q1('#sxfFs')&&focFull();try{document.dispatchEvent(new CustomEvent('sxfs-close'))}catch(e){}}
 function fsUpdate(force){if(!FS.on)return;
   /* the session is over (finished, quit or reset): focus phase, not running, full time left */
   if(fPhase==='focus'&&!fRun&&fLeft>=fTotal-.5){fsClose(true);return}
@@ -786,7 +791,7 @@ function fsUpdate(force){if(!FS.on)return;
   d.querySelector('#fsBar').style.transform=`scaleX(${fTotal?Math.max(0,Math.min(1,1-left/fTotal)):0})`;
   const T=d.querySelector('#fsT');T.textContent=brk?'Stand up. Water. Eyes off the screen.':(b?b.title:'No study block now');T.classList.toggle('si',!brk);
   d.querySelector('#fsS').textContent=brk?(fRun?`Back at ${hm(nowMin()+Math.ceil(left/60))}`:'Break paused'):(fRun?`Break at ${hm(nowMin()+Math.ceil(left/60))}`:'Paused. Resume when ready.');
-  {const I=sesInfo(),m=d.querySelector('#fsM');m.textContent=b&&!brk?`Block ends ${hm(b.e)} · ${I.tot?`session ${I.n} of ${I.tot}`:`session ${I.n}`}`:''}
+  {const ck=[brk,b?b.id:'',fMode,(FO.log[todayK()]||{n:0}).n].join('|');if(FS.sk!==ck||!FS.si){FS.sk=ck;FS.si=sesInfo()}/* once per session or phase, not every tick */const I=FS.si,m=d.querySelector('#fsM');m.textContent=b&&!brk?`Block ends ${hm(b.e)} · ${I.tot?`session ${I.n} of ${I.tot}`:`session ${I.n}`}`:''}
   d.querySelector('#fsPause').textContent=fRun?'Pause':'Resume';const q=d.querySelector('#fsQuit');q.textContent=qt;q.classList.toggle('warn',/again/i.test(qt))}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FS.on){e.preventDefault();fsClose(false)}});/* Escape leaves the view wherever focus is; the session keeps running */
 document.addEventListener('fullscreenchange',()=>{if(FS.on&&FS.real&&!document.fullscreenElement)fsClose(false)});
@@ -802,6 +807,9 @@ function boot(){const main=document.querySelector('main');if(!main)return;if(isS
   const rows=document.getElementById('rows');if(rows)new MutationObserver(()=>render()).observe(rows,{childList:true,subtree:true,attributes:true});
   setInterval(()=>{if(logSessions()&&onHome())render()},15000);logSessions();snapMB();setInterval(()=>{snapMB();if(!document.hidden)render()},20000);
   /* tests and the demo button need a way to fire moments by hand */
-  window.ShadowProtocol={totals,levelOf,rankOf,ledger,trajectory,XP,RANKS,openDue,dueOf,render:()=>render(true),openFull,closeFull,fitAll,zoomC,graphAll,homeGraph,shadow,logSessions,lvSeq:(u)=>{const T=totals(),lv=levelOf(T.tot);lvSeq(!!u,Math.max(1,lv.L-1),lv,rankOf(lv.L))}}}
+  /* index.html's Reset plan edits these in memory (never behind SYS's back) and Undo puts the exact string back */
+  const cleanBefore=sk=>{for(const f of ['ses','radio','msg','misSeen','mbSnap','mbFix','sleep','phone','away'])if(SYS[f])for(const d in SYS[f])if(d<sk)delete SYS[f][d];SYS.started=null;SYS.seenL=null;SYS.seenRank=null;SYS.guard=null;saveSys()};
+  const sysRaw=()=>JSON.stringify(SYS),sysLoad=raw=>{try{const o=JSON.parse(raw);if(o&&typeof o==='object'){SYS=Object.assign({v:1,sleep:{},phone:{},seenRank:null,seenL:null,started:null,msg:{},log:[],off:{},ses:{},radio:{},mbSnap:{},mbFix:{},misSeen:{}},o);wr(SK,SYS)}}catch(e){}};
+  window.ShadowProtocol={cleanBefore,sysRaw,sysLoad,totals,levelOf,rankOf,ledger,trajectory,XP,RANKS,openDue,dueOf,render:()=>render(true),openFull,closeFull,fitAll,zoomC,graphAll,homeGraph,shadow,logSessions,lvSeq:(u)=>{const T=totals(),lv=levelOf(T.tot);lvSeq(!!u,Math.max(1,lv.L-1),lv,rankOf(lv.L))}}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
