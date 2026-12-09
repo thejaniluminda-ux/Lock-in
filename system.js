@@ -84,7 +84,7 @@ function missions(){const tk=todayK(),L=CS.days[tk]||[],out=[],b=mib(tk);if(new 
   const wo=L.find(e=>e.title==='Workout'),W=rd('lockin-workout-v1',{extra:{}}),woDone=(W.extra[tk]&&W.extra[tk].done!=null)||(wo&&wo.done);
   const sw=!wo&&L.find(e=>e.swim);/* Sunday swim (plan v19) is the Body mission on Sundays */
   if(wo)out.push({t:'Body',s:`Workout at ${hm(wo.s)}`,done:!!woDone});else if(sw){const mn=nowMin(),on=mn>=sw.s&&mn<sw.e;out.push({t:'Body',s:on?`Swimming now, until ${hm(sw.e)}`:`Swim at ${hm(sw.s)}`,done:!!sw.done})}
-  else out.push({t:'Sleep',s:'Asleep by 01:00 tonight (answer tomorrow morning)',done:false});
+  else out.push({t:'Sleep',s:`Asleep by ${hm((L.find(e=>e.title==='Screens off, sleep')||{e:1500}).e)} tonight (answer tomorrow morning)`,done:false});/* 21:00 the night before an 18-hour day, about 23:50 on it */
   return out.slice(0,3)}
 
 /* ---------- Baku the analyst: few words, rate-limited (max 4 lines a day, his own line max once a day) ---------- */
@@ -200,8 +200,8 @@ function shell(){box.innerHTML=`<div class="sx-bar"><div class="sx-crumb">Shadow
     <div class="sx-col"><section class="sx-pl" id="sxMast"></section><section class="sx-pl sx-rec" id="sxRec"></section><section class="sx-pl sx-radio" id="sxRadio"></section></div></div>`;for(const k in PSIG)delete PSIG[k]}
 function rankHtml(T,lv,rank){const [nl,nr]=nextRank(lv.L),S=shadow(),seg=14,f=Math.floor(lv.into/lv.need*seg);
   let race;if(!S.days.length)race=`<div class="sx-g"><b class="num">${fmH(S.youTot)}</b><span>verified today</span></div><p class="sx-cap">Your shadow is built from your own timed Focus sessions. It appears after your first full day of them.</p>`;
-  else{const g=S.you-S.at(nowMin()),W=260,x=t=>((t-390)/(1500-390)*W).toFixed(1),mx=Math.max(60,S.at(1500),S.you)*1.1,y=v=>(38-(v/mx)*36).toFixed(1);
-    const pts=t0=>{const o=[];for(let t=390;t<=t0;t+=30)o.push(t);o.push(t0);return o};
+  else{const T0=(CS.long&&CS.long[todayK()])?LONG_START:390,g=S.you-S.at(nowMin()),W=260,x=t=>((t-T0)/(1500-T0)*W).toFixed(1),mx=Math.max(60,S.at(1500),S.you)*1.1,y=v=>(38-(v/mx)*36).toFixed(1);
+    const pts=t0=>{const o=[];for(let t=T0;t<=t0;t+=30)o.push(t);o.push(t0);return o};
     const yl=pts(Math.min(nowMin(),1500)).map((t,i)=>(i?'L':'M')+x(t)+' '+y(cumAt(todayK(),t))).join(' '),sl=pts(1500).map((t,i)=>(i?'L':'M')+x(t)+' '+y(S.at(t))).join(' ');
     race=`<div class="sx-g"><b class="num">${g===0?'0:00':(g>0?'+':'−')+fmH(Math.abs(g))}</b><span>${g>0?'ahead of':g<0?'behind':'level with'} ${S.foe}</span></div>
       <svg viewBox="0 0 ${W} 40" preserveAspectRatio="none"><path class="sl" d="${sl}"/><path class="yl" d="${yl}"/></svg>
@@ -472,7 +472,7 @@ function targetPop(){if(document.querySelector('.sx-pop'))return;const P=prof(),
     <button class="sx-go" data-popclose>Done</button></div>`;document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-popclose]')){o.remove();render()}})}
 
 /* ---------- sleep guard: first open after 01:00 (v16 sleep time) and before 05:30, once a night ---------- */
-function sleepGuard(){const m=nowMin();if(!isShadow()||!(m>=1500||m<330))return;const night=m<330?dk(add(now(),-1)):todayK();if(SYS.guard===night)return;SYS.guard=night;saveSys();
+function sleepGuard(){const m=nowMin();if(!isShadow()||!(m>=1500||m<330))return;if(m>=175&&m<330&&CS.long&&CS.long[todayK()])return;/* an 18-hour day starts at 03:00 */const night=m<330?dk(add(now(),-1)):todayK();if(SYS.guard===night)return;SYS.guard=night;saveSys();
   logI('say:sleep');overlay(`<div class="sh-first"><div class="sh-k">${hm(m)}</div><h2>Sleep is part of the plan.</h2><p>Close it.</p></div>`,0)}
 
 /* ---------- Shadow fonts ---------- */
@@ -552,7 +552,7 @@ function focBlk(){const{b,cur}=blockNow(),el=q1('#sxfBlk');if(!el)return;
 function cfListF(){const el=q1('#sxfCfL');if(!el)return;const tk=todayK(),L=(typeof CF!=='undefined'?CF:[]).filter(x=>x.d===tk).slice(-3).reverse();
   el.innerHTML=L.map(x=>`<div class="q"><span class="num">${x.ok?'✓':'?'}</span><span>${esc2(x.q)}</span></div>`).join('');
   const s=q1('#sxfCfU'),src=q1('#cfUnit');if(s&&src&&document.activeElement!==s){s.innerHTML=src.innerHTML;s.value=src.value}}
-function raceSvg(S,tk){const t0=390,t1=1500,/* v16 day 06:30-01:00 */X=t=>((t-t0)/(t1-t0)*260).toFixed(1),you=SYS.ses[tk]||[],m=nowMin();
+function raceSvg(S,tk){const t0=(CS.long&&CS.long[tk])?LONG_START:390,t1=1500,/* v16 day 06:30-01:00 */X=t=>((t-t0)/(t1-t0)*260).toFixed(1),you=SYS.ses[tk]||[],m=nowMin();
   const shEnd=S.days.length?S.at(1500):0,vm=Math.max(60,shEnd,S.you+(fRun&&fPhase==='focus'?FMODES[fMode].f:0))*1.08,Y=v=>(80-v/vm*76).toFixed(1);
   let yp=`M${X(t0)} ${Y(0)}`,c=0;you.slice().sort((a,b)=>a[0]-b[0]).forEach(([t,v])=>{yp+=` L${X(t)} ${Y(c)} L${X(t)} ${Y(c+v)}`;c+=v});yp+=` L${X(Math.min(m,t1))} ${Y(c)}`;
   let sp='';if(S.days.length)for(let t=t0;t<=t1;t+=15)sp+=(sp?' L':'M')+X(t)+' '+Y(S.at(t));

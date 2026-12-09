@@ -347,7 +347,7 @@ body.page-cal #calPage{display:grid}
 .md:hover{background:rgba(255,255,255,.06)}
 .md.wk{background:rgba(185,168,255,.1);color:var(--ink)}
 .md.td{background:var(--lav);color:#16121f;font-weight:500;box-shadow:0 0 12px rgba(185,168,255,.45)}
-.md.off{text-decoration:line-through;color:var(--ink-3)}
+.md.off{text-decoration:line-through;color:var(--ink-3)}.md.lgd{box-shadow:inset 0 -2px #eceeec}
 .filt h2{margin-bottom:8px}
 .filt label{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2);padding:5px 0;cursor:pointer}
 .filt input{accent-color:var(--lav);width:15px;height:15px;margin:0}
@@ -872,7 +872,7 @@ body.cal-fs .cmain{height:100%}
 .ds-f{padding:12px 18px;border-top:1px solid var(--edge)}
 /* finish-early prompt */
 #fin{position:fixed;left:50%;bottom:26px;z-index:62;display:flex;gap:12px;align-items:center;padding:10px 12px 10px 18px;border-radius:999px;background:rgba(36,34,32,.96);border:1px solid rgba(185,168,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.55);font-size:13px;transform:translate(-50%,140%);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s ease;pointer-events:none}
-#v13chk,#lightQ,#missQ{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px}
+#v13chk,#lightQ,#missQ,#longQ{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px}
 .v13c{width:min(760px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;gap:10px;padding:20px 22px;border-radius:20px;background:#1e1d1b;border:1px solid var(--edge);box-shadow:0 30px 80px rgba(0,0,0,.6);color:var(--ink)}
 .v13c h2{margin:0;font-size:20px;font-weight:500}.v13c p{margin:0;color:var(--ink-2);font-size:14px}
 .v13t{overflow:auto;min-height:0;border-radius:12px;border:1px solid var(--edge)}.v13t table{width:100%;border-collapse:collapse;font-size:13px}
@@ -900,6 +900,7 @@ body.cal-fs .cmain{height:100%}
 #rstQ .mq-seg .pbtn[aria-pressed="true"]{background:#eceeec;color:#151515;border-color:#eceeec}#rstQ .mq-seg .pbtn[aria-pressed="true"]::before{content:"\2713\00a0"}
 #rstQ #rstGo,#rstQ #rstOk{background:#eceeec;color:#151515;border-color:#eceeec;box-shadow:none}#rstQ #rstGo:disabled{opacity:.45}
 @media (max-width:900px){#rstQ .rst-g{grid-template-columns:1fr;overflow:auto}}
+#calPop .cp-btns button:disabled{opacity:.4;cursor:not-allowed}#calPop .cp-btns button:disabled:hover{background:transparent}#longQ{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#longQ .v13c{width:min(680px,100%)}#longQ .v13c:focus{outline:none}#longQ .v13t td{vertical-align:top;line-height:1.45}#longQ .v13t td:first-child{width:150px}#longQ .mq-f{display:flex;justify-content:flex-end;gap:8px}#longQ .mq-f .pbtn{align-self:auto}#longQ .mq-live{color:var(--ink-2);font-size:11.5px}#longQ .pbtn:focus{outline:none;box-shadow:none}#longQ .pbtn:focus-visible{outline:2px solid rgba(238,234,228,.7);outline-offset:2px}#longQ #lqOk{background:#eceeec;color:#151515;border-color:#eceeec;box-shadow:none}
 html.shadow #calToast button{color:#eceeec}html.shadow #calToast button:hover{background:rgba(238,234,228,.1)}
 #partQ{position:fixed;left:50%;bottom:26px;z-index:63;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(720px,calc(100vw - 32px));padding:10px 12px 10px 18px;border-radius:22px;background:rgba(36,34,32,.97);border:1px solid rgba(185,168,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.55);font-size:13px;transform:translate(-50%,140%);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
 #partQ.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}#partQ span{flex:1 1 260px}
@@ -1435,6 +1436,25 @@ const BP=[
 /* the 06:15 consolidation is retrieval practice: recall first, then check, then questions (testing effect) */
 const CONS_HOW='blank page 15 min (write everything you remember), check your notes 10 min, then 5 questions. Tick it and rate your recall 1–5';
 const PAIR={cur:'therm',therm:'cur'};
+/* 18-hour day (9 Dec 2026, his call): one day in a Mon-Sun week can start at 03:00 and hold 18 h of study (classes pulled forward from later
+   days, consolidation, recall, practice); meals and 10-minute breaks are outside the 18 h. The night before ends early: review 20:30, bed 21:00.
+   CS.long = {'YYYY-MM-DD':true} rides along in every rebuild (buildPlan hist.long). */
+const LONG_START=180,LONG_H=1080,LONG_CLS=720,NB_CUT=1230;
+/* the night before an 18-hour day: nothing after 20:30 except what is ticked or is his own block; review 20:30, bed 21:00.
+   gone (optional array) collects the blocks that were taken out */
+function nbTrimList(ev,k,gone){const keep=[],isB=e=>e.kind==='review'||e.title==='Screens off, sleep'||e.title==='Sleep';
+  for(const e of ev){
+    if(e.done||e.user){keep.push(e);continue}
+    if(isB(e)||e.s>=NB_CUT){if(gone)gone.push(e);continue}
+    if(e.e>NB_CUT){if(e.kind==='class'||e.kind==='paper'||e.fixed){keep.push(e);continue}
+      if(NB_CUT-e.s>=(e.kind==='life'?10:30)&&!(e.recall&&NB_CUT-e.s<7*(e.refs||[]).length)){e.e=NB_CUT;keep.push(e)}else if(gone)gone.push(e);continue}
+    keep.push(e)}
+  if(keep.some(x=>x.kind==='review'&&x.done))return keep;
+  let le=0;for(const e of keep)if(!e.user&&e.s<NB_CUT&&e.e>le)le=e.e;
+  const mk=(s,e,title,sub,x)=>Object.assign({date:k,s,e,title,sub:sub||'',tag:'',subj:'life',kind:'life'},x||{});
+  if(le&&le<NB_CUT)keep.push(mk(le,NB_CUT,'Free time','Early night: tomorrow is an 18-hour day.'));
+  keep.push(mk(NB_CUT,NB_CUT+15,'Review and check tomorrow','',{kind:'review'}),mk(NB_CUT+15,NB_CUT+30,'Screens off, sleep','In bed by 21:00. Tomorrow starts at 03:00.'),mk(NB_CUT+30,1500,'Sleep','Early night for tomorrow’s 18-hour day. Up at 03:00.',{tag:'Early bed',nb:true}));
+  return keep}
 function buildPlan(hist){
   const p2=n=>String(n).padStart(2,'0'),kOf=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
   /* expand units into class items, grouped into four queues */
@@ -1452,7 +1472,7 @@ function buildPlan(hist){
   }
   /* v19b replan (7 Dec 2026): hist.hold {iid: day} = a class he skipped on a future day waits until that day; hist.ncl {day} = no class
      that day (day off, or Busy over a class); NCL() also stops a Part 2 and a Maths recording from landing there */
-  const NCL=()=>!!(hist&&hist.ncl&&hist.ncl[CURK]),HOLD=(hist&&hist.hold)||{};
+  const NCL=()=>!!(hist&&hist.ncl&&hist.ncl[CURK]),HOLD=(hist&&hist.hold)||{},LONG=(hist&&hist.long)||{};
   const ok=it=>it.deps.every(d=>taken.has(d))&&(!hist||!hist.taken||CURK>=hist.sk||hist.taken.has(it.iid))&&!(HOLD[it.iid]&&HOLD[it.iid]>CURK)&&!NCL();
   const papers=[];/* unit past-paper question tasks waiting for a study slot */
   const last={phy:null,chem:null};
@@ -1581,10 +1601,12 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
     const nm=r=>r.it.title.replace(/^ගණිත පසු පන්තිය: /,'');
     ADD(s,s+len,due[0].it.subj,'study',{title:`ස්මරණ පුනරාවර්තනය: ${due.map(nm).join(' · ')}`,sub:`Spaced recall (${due.map(r=>r.n+'-day').join(', ')}): for each class, about ${Math.floor(len/due.length)} minutes on a blank page from memory, then check and mark gaps. No re-watching.`,tag:'Recall',unit:due[0].it.unit||''},{recall:true,refs:due.map(r=>r.it.iid)});return len};
   const days={};let pr=0,measDone=false,rot=0,tsR=0;
-  const allEmpty=()=>Object.values(Q).every(q=>!q.length);
+  const allEmpty=()=>!PEND&&Object.values(Q).every(q=>!q.length);/* 9 Dec 2026: not while a Part 2 is still to come (a split last class used to end the classes one day too early) */
   let classesEnd=null,PEND=null;const SPILL={on:0,n:[]};
   const isBufD=x=>{const w=x.getDay(),wi=Math.floor((addD(x,-((w+6)%7))-new Date(2026,10,9))/6048e5);return x<JULY&&wi>0&&wi%4===0&&wi<=24};
   const next2ok=d=>[1,2].some(i=>{const x=addD(d,i),w=x.getDay();if(x>=JULY||isBufD(x))return false;return (w>=1&&w<=5)||(w===6&&x<new Date(2027,0,1))});
+  /* 18-hour day on date x? Not in a buffer week, on a day off, from July, on a Saturday paper day, or once classes are done (nothing to pull forward) */
+  const longOn=x=>{const kx=kOf(x);return !!LONG[kx]&&x>=START&&x<JULY&&!isBufD(x)&&!classesEnd&&!(x.getDay()===6&&x>=new Date(2027,0,1))&&!(hist&&((hist.ncl&&hist.ncl[kx])||(hist.off&&hist.off[kx])))};
   for(let d=new Date(START);d<=EXAM;d=addD(d,1)){
     const k=kOf(d),w=d.getDay(),ev=[];
     const wkIdx=Math.floor((addD(d,-((w+6)%7))-new Date(2026,10,9))/6048e5);CURW=wkIdx;CURK=k;
@@ -1658,7 +1680,8 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
     const paperOr=(s,e,subj)=>{const i=papers.findIndex(x=>!subj||x.subj===subj);const p=i>=0?papers.splice(i,1)[0]:(papers.length?papers.shift():null);if(p)add(s,e,p.subj,'study',p);else put(s,e,pick(subj||'phy'))};
     /* 07:00 to 01:00 frame (v16). Friday (live Maths at 08:00) wakes at 06:30 and has no morning study block */
     const FRI=w===5&&!july;
-    if(FRI)L(390,405,'Wake, water, stretch',{sub:'Live Maths at 08:00. 10-minute stretch in your room'});else L(420,435,'Wake, water, stretch',{sub:'10-minute stretch in your room'});
+    const LONGD=longOn(d),NB=!LONGD&&longOn(addD(d,1));let liveM=null;
+    if(LONGD){}else if(FRI)L(390,405,'Wake, water, stretch',{sub:'Live Maths at 08:00. 10-minute stretch in your room'});else L(420,435,'Wake, water, stretch',{sub:'10-minute stretch in your room'});
     const PSUB=[['phy','Physics','භෞතික විද්‍යාව'],['chem','Chemistry','රසායන විද්‍යාව'],['maths','Combined Maths','සංයුක්ත ගණිතය']];
     /* v14: a full paper only once every topic in it is learned (Physics and Chemistry after the last class, Maths from July).
        Before that, a paper day is past-paper questions from learned units only. */
@@ -1673,11 +1696,61 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
     const formula=sj=>study(435,510,sj[0],`${sj[2]}: සූත්‍ර සහ ඉක්මන් සමාලෝචනය`,`${sj[1]}: formula sheet and quick review of learned units before the paper`,'','',{refs:[fullOK(sj)?'post':'learned:'+sj[0]]});
     /* the Tue/Fri live Maths class (fixed). Its notes review the same evening is its consolidation */
     const live=(s,e,lt)=>{add(s,e,'maths','class',{title:'සංයුක්ත ගණිතය: සජීවී පන්තිය',sub:'Combined Maths live class',tag:'Live · 2027',rec:d<new Date(2026,11,1)?REC.mNov:''},{fixed:true,topic:lt?lt[1]:'',iid:'live:'+k});
-      if(lt&&!(hist&&hist.missed&&hist.missed.has('live:'+k))){mAdd({si:lt[0],en:lt[1],rec:''});const m={iid:'live:'+k,subj:'maths',title:'සජීවී පන්තිය: '+lt[0],topic:{si:lt[0],en:lt[1]},unit:'',rec:''};taken.add(m.iid);compl[m.iid]={k,e};SEQ.push(m);[3,7,21].forEach(n=>recallQ.push({it:m,n,due:kOf(addD(d,n))}))}};
+      if(lt&&!(hist&&hist.missed&&hist.missed.has('live:'+k))){mAdd({si:lt[0],en:lt[1],rec:''});const m={iid:'live:'+k,subj:'maths',title:'සජීවී පන්තිය: '+lt[0],topic:{si:lt[0],en:lt[1]},unit:'',rec:''};taken.add(m.iid);compl[m.iid]={k,e};SEQ.push(m);liveM=m;[3,7,21].forEach(n=>recallQ.push({it:m,n,due:kOf(addD(d,n))}))}};
     const post=!!classesEnd&&!july,pw=post?Math.floor((d-new Date(classesEnd+'T00:00'))/6048e5):0;
     const wkN=sj=>ev.filter(x=>x.tag==='Weak unit'&&x.subj===sj[0]).length+1,wkT=sj=>`ඒකක පසුගිය ප්‍රශ්න: දුර්වල ඒකකය${wkN(sj)>1?' '+wkN(sj):''} (${sj[2]})`;
     const weak=(s,e)=>{const sj=PSUB[rot++%3];add(s,e,sj[0],'study',{title:wkT(sj),sub:`${sj[1]}: unit past papers for your weakest learned unit on the Report radar (lowest score first). Time it, mark it, log the score.`,tag:'Weak unit',refs:['post']})};
-    if(july){
+    /* 18-hour day (9 Dec 2026): 03:00 wake, LONG_H minutes of study (classes pulled forward in prerequisite order via take(), consolidation, recall,
+       practice), meals and 10-minute breaks outside them, then review. A live Maths class stays where it is and counts toward the class hours. */
+    const longDay=()=>{
+      const fx=(w===2||w===5)?{s:w===2?900:480,e:w===2?1200:780}:null,lt=fx?liveTopic(d):null;
+      let t=LONG_START,since=0,sum=0,cls=fx?fx.e-fx.s:0,bf=0,lu=0,di=0,livePut=!fx,fill=0,mcuDay=0;
+      L(t,t+10,'Wake, water, stretch',{sub:'18-hour day: up at 03:00. Meals and short breaks are not part of the 18 hours.',long:true});t+=10;
+      const room=()=>livePut?1e9:fx.s-t;
+      const gap=(m,title,sub)=>{L(t,t+m,title,{sub:sub||''});t+=m;since=0};
+      const brk=()=>gap(10,'Short break','Stand up, drink water, look far away. Phone stays away.');
+      const meal=()=>{if(!bf&&t>=315){bf=1;gap(30,'Breakfast','A proper breakfast: this is a long day.');return true}
+        if(bf&&!lu&&t>=690){lu=1;gap(45,'Lunch');return true}
+        if(lu&&!di&&t>=1050){di=1;gap(45,'Dinner');return true}return false};
+      const due=()=>{if(room()<=60)return;if(since>=60&&meal())return;if(since>=150)brk()};
+      const soft=len=>{if(since>=75&&since+len>200){if(livePut||fx.s-t-len>=50){if(!meal())brk()}else brk()}};
+      const acc=len=>{t+=len;sum+=len;since+=len};
+      const filler=len=>{const sj=['maths','phy','chem'][rot++%3],s=t;if(!fill++&&papers.length)paperOr(s,s+len,sj);else put(s,s+len,pick(sj));acc(len)};
+      const fillTo=lim=>{let g=0;while(lim-t>=30&&g++<20){due();const r=lim-t;if(r<30)break;filler(r>180?150:r)}if(t<lim){L(t,lim,'Short break');t=lim;since=0}};
+      const putLive=()=>{fillTo(fx.s);live(fx.s,fx.e,lt);livePut=true;t=fx.e;since=300;sum+=300};
+      /* morning: the 1-day consolidation of the classes learned yesterday (the post-pass fills it in), then spaced recall */
+      put(t,t+90,pick(w===3?'phy':'chem'));acc(90);
+      if(PEND&&!NCL()&&!(hist&&hist.taken&&CURK<hist.sk&&!hist.pb.has(PEND.it.iid))){const P=PEND;PEND=null;const m=Math.round(P.rem*60);add(t,t+m,P.it.subj,'class',Object.assign({},P.it,{title:P.it.title+' · Part 2',sub:P.it.sub+' (part 2)'}),{part:2,iid:P.it.iid+'b',deps:[P.it.iid+'a'],full:P.it.h});today.push(P.it);complete(P.it,t+m);acc(m);cls+=m}
+      if(MPEND&&mcuP2(t)){acc(120);cls+=120}
+      {const r=recall(t,60);if(r)acc(r)}
+      /* classes: the next ones in prerequisite order, up to LONG_CLS minutes of class (the live class counts), leaving room for the evening work */
+      const clsMax=Math.min(LONG_CLS,LONG_H-sum-(fx?60:0)-150);let guard=0;
+      while(cls<clsMax&&guard++<10){
+        if(!livePut&&room()<=5){putLive();continue}
+        /* Saturday/Sunday long day: one Maths catch-up recording (Part 1 3 h, break, Part 2 2 h) first, as a normal weekend does */
+        if((w===0||w===6)&&!mcuDay&&!MPEND&&mcuHas()&&clsMax-cls>=300-.01&&room()>=320){mcuDay=1;due();soft(180);mcuPut(t,3);acc(180);brk();if(mcuP2(t)){acc(120);cls+=300}else cls+=180;continue}
+        due();
+        /* p1: with 3 h of the class budget left, a last 5 h recording can start as Part 1 (3 h); Part 2 is the next class slot, as always */
+        const rm=room(),left=(clsMax-cls)/60,cap=Math.min(left,rm>=320?5:Math.min(4.99,(rm-10)/60)),p1=left>=3-.01&&rm>=190&&next2ok(d);
+        if(cap<2.99&&!p1){if(!livePut){putLive();continue}break}
+        let it=cap>=2.99?(take(['phyA','chemA'],cap,false)||take(['phyB','chemB'],cap,false)):null,pt=0;
+        if(!it&&p1){it=take(['phyA','chemA'],3,false,true);pt=it?1:0}
+        if(!it){if(!livePut){putLive();continue}break}
+        const len=Math.round(it.h*60);
+        if(pt){soft(180);add(t,t+180,it.subj,'class',Object.assign({},it,{title:it.title+' · Part 1',sub:it.sub+' (part 1)'}),{part:1,iid:it.iid+'a',full:it.h});PEND={it,rem:2,from:k};acc(180);cls+=180;break}
+        if(len>=300){/* a 5 h recording: Part 1 (3 h), a break, Part 2 (2 h), the same day */
+          soft(180);add(t,t+180,it.subj,'class',Object.assign({},it,{title:it.title+' · Part 1',sub:it.sub+' (part 1)'}),{part:1,iid:it.iid+'a',full:it.h});acc(180);brk();
+          add(t,t+120,it.subj,'class',Object.assign({},it,{title:it.title+' · Part 2',sub:it.sub+' (part 2)'}),{part:2,iid:it.iid+'b',deps:[it.iid+'a'],full:it.h});complete(it,t+120);acc(120);cls+=300}
+        else{soft(len);add(t,t+len,it.subj,'class',it);complete(it,t+len);acc(len);cls+=len}}
+      if(!livePut)putLive();
+      /* evening work: same-day consolidation of hard classes, the live class's notes, recall, then practice up to the 18 hours */
+      {const mx=Math.min(2,Math.floor((LONG_H-sum-(fx?60:0))/45));if(mx>=1){due();const c=consX(t,mx);if(c)acc(c)}}
+      if(fx){due();study(t,t+60,'maths',w===2?(lt?`අද පන්තියේ සටහන් සමාලෝචනය: ${lt[0]}`:'අද පන්තියේ සටහන් සමාලෝචනය'):(lt?`ගණිත සටහන් සහ ප්‍රශ්න: ${lt[0]}`:'ගණිත පන්තියේ සටහන් සහ ප්‍රශ්න'),lt?(w===2?`Review today’s Maths notes (${lt[1]}): blank-page recall first, then the notes`:`Notes and questions on ${lt[1]} (today’s class)`):'Maths class notes and questions','','',{refs:['live:'+k],keep:true,cons:true});acc(60)}
+      {const len=Math.min(60,LONG_H-sum);if(len>=30){due();const r=recall(t,len);if(r)acc(r)}}
+      while(sum<LONG_H&&fill<30){due();const rem=LONG_H-sum;filler(rem>180?150:rem)}
+      L(t,t+15,'Review and check tomorrow',{kind:'review'});L(t+15,t+30,'Screens off, sleep',{sub:'Tomorrow is a normal day again: up at 07:00.'});if(t+30<1500)L(t+30,1500,'Sleep',{sub:'Up at 07:00 tomorrow.'});
+    };
+    if(LONGD){longDay()}else if(july){
       /* July: full papers most days */
       if(w===0){study(435,510,'maths','සංයුක්ත ගණිතය: දුර්වල තැන්','Fix this week’s weakest paper questions','','',{refs:['post']});L(510,525,'Shower');L(525,555,'Breakfast');study(555,810,'phy','සතියේ ප්‍රශ්න පත්‍ර සමාලෝචනය','Review this week’s papers and update your weak-spot radar','','',{refs:['post']});L(810,870,'Lunch');study(870,1080,'chem','දුර්වල ඒකක ප්‍රතිශෝධනය','Revise the weakest units from the radar','','',{refs:['post']});sunEve('Sunday evening is yours')}
       else if(w===3){put(435,510,pick('maths'));L(510,525,'Shower');L(525,555,'Breakfast');weak(555,810);L(810,870,'Lunch');weak(870,1080);afternoonOff(1080);evening()}
@@ -1767,7 +1840,12 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
     }
     /* morning block (v16: 07:15, or Friday 14:00 after the live class): consolidate the classes learned since the last one
        (the 1-day review), before that unit's next class. Until something is learned, it stays a self-study block */
-    const MO=FRI?840:435,mo=ev.find(e=>e.s===MO&&e.kind==='study');
+    /* the night before an 18-hour day: evening cut at 20:30, bed 21:00. A recall block that is cut goes back into the queue; the live class's
+       notes (Tue/Fri evening) become part of tomorrow's morning consolidation */
+    if(NB){const gone=[],kept=nbTrimList(ev,k,gone);
+      for(const e of gone){if(e.recall)recallQ.forEach(r=>{if(r.done===k&&(e.refs||[]).includes(r.it.iid))delete r.done});if(e.cons&&liveM&&(e.refs||[]).includes('live:'+k)&&!consPend.includes(liveM))consPend.push(liveM)}
+      ev.length=0;ev.push(...kept)}
+    const MO=LONGD?190:FRI?840:435,mo=ev.find(e=>e.s===MO&&e.kind==='study');
     if(mo){mo.morn=true;const cp=consPend.filter(x=>compl[x.iid]&&compl[x.iid].k<k);
       if(cp.length){cp.forEach(x=>consPend.splice(consPend.indexOf(x),1));const a=cp[0],nm=x=>x.title.replace(/^ගණිත පසු පන්තිය: /,'');
         Object.assign(mo,{subj:a.subj,title:`ඒකාබද්ධ කිරීම: ${cp.map(nm).join(' + ')}`,sub:`Consolidate (1-day review): ${CONS_HOW}`,tag:'Consolidate',unit:a.unit||'',rec:a.rec||'',cons:true,refs:cp.map(x=>x.iid)})}}
@@ -1811,7 +1889,7 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
      back to back) and at most 11 h on the others. Only evening practice is trimmed; classes, papers, consolidation, recall and
      the Maths notes review are never cut. The freed time becomes free time before the night review. */
   {const HARD=[1,3,5],CAP_H=window.__capH||810,CAP_O=window.__capO||810,/* v17 (3 Dec 2026, his "Yes, more study"): 13.5 h every day = the longest day the plan builds, so the evening is study to 00:15 */SD=x=>x.kind==='class'||x.kind==='study'||x.kind==='paper';
-    for(const k of Object.keys(days)){const L=days[k];if(L.some(x=>x.free))continue;const lim=HARD.includes(new Date(k+'T00:00').getDay())?CAP_H:CAP_O;
+    for(const k of Object.keys(days)){const L=days[k];if(L.some(x=>x.free||x.long))continue;const lim=HARD.includes(new Date(k+'T00:00').getDay())?CAP_H:CAP_O;
       let tot=L.filter(SD).reduce((a,x)=>a+x.e-x.s,0);if(tot<=lim)continue;
       for(const x of L.filter(x=>x.kind==='study'&&!x.cons&&!x.recall&&!x.keep&&x.s>=510).sort((a,b)=>b.s-a.s)){if(tot<=lim)break;
         let cut=Math.min(x.e-x.s,tot-lim);if(x.e-x.s-cut<30)cut=x.e-x.s;x.e-=cut;tot-=cut;
@@ -2000,7 +2078,7 @@ function bkSvg(m){
 }
 const say=()=>{},hop=()=>{},setMood=()=>{},setPose=()=>{},leoNudge=()=>{};let lmood='idle';
 /* ================= Calendar ================= */
-const HH=64,D0=390,D1=1500;/* v16: calendar shows 06:30 (Friday wake) to 01:00 */
+const HH=64,D1=1500;let D0=390;/* D0 = 03:00 (180) in a week that holds an 18-hour day *//* v16: calendar shows 06:30 (Friday wake) to 01:00 */
 const p2=n=>String(n).padStart(2,'0');
 const kOf=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 const dOf=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
@@ -2050,11 +2128,11 @@ function evHtml(k){
 }
 function nowLine(){const m=planMin();return m<D0||m>D1?'':`<div class="nowline" style="top:${(m-D0)/60*HH}px"></div>`}
 function renderWeek(){
-  const wk=monOf(viewD),ds=[0,1,2,3,4,5,6].map(i=>addD(wk,i)),tk=kOf(today0);curKeys=ds.map(kOf);
+  const wk=monOf(viewD),ds=[0,1,2,3,4,5,6].map(i=>addD(wk,i)),tk=kOf(today0);curKeys=ds.map(kOf);D0=curKeys.some(k=>(CS.long||{})[k])?LONG_START:390;cBody.style.height=((D1-D0)/60*HH)+'px';
   const a=ds[0],b=ds[6];
   $('#cTitle').textContent=a.getMonth()===b.getMonth()?`${MON[a.getMonth()]} ${a.getFullYear()}`:`${M3(a.getMonth())} to ${M3(b.getMonth())} ${b.getFullYear()}`;
   $('#cRange').textContent=`${a.getDate()} ${M3(a.getMonth())} to ${b.getDate()} ${M3(b.getMonth())}`;
-  cHead.innerHTML='<div></div>'+ds.map((d,i)=>{const k=curKeys[i];return `<button class="dh${k===tk?' today':''}${CS.off[k]?' off':''}" data-k="${k}" aria-label="${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}, day options"><span>${DOW[d.getDay()].toUpperCase()}${CS.off[k]?' · OFF':''}</span><b>${d.getDate()}</b></button>`}).join('');
+  cHead.innerHTML='<div></div>'+ds.map((d,i)=>{const k=curKeys[i];return `<button class="dh${k===tk?' today':''}${CS.off[k]?' off':''}" data-k="${k}" aria-label="${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}, day options"><span>${DOW[d.getDay()].toUpperCase()}${CS.off[k]?' · OFF':''}${(CS.long||{})[k]?' · 18 H':''}</span><b>${d.getDate()}</b></button>`}).join('');
   let g='<div class="gut">'+(D0%60?`<div style="height:${(60-D0%60)/60*HH}px"></div>`:'');for(let h=Math.ceil(D0/60);h<D1/60;h++)g+=`<div>${p2(h%24)}:00</div>`;g+='</div>';
   cBody.innerHTML=g+curKeys.map(k=>`<div class="col${CS.off[k]?' off':''}${k===tk?' today':''}" data-k="${k}">${evHtml(k)}${CS.off[k]?'<div class="offlbl">Day off</div>':''}${k===tk?nowLine():''}</div>`).join('');
   $('#cPrev').disabled=wk<=WMIN;$('#cNext').disabled=wk>=WMAX;
@@ -2068,7 +2146,7 @@ function renderMini(){
   let h=['M','T','W','T','F','S','S'].map(x=>`<span class="mw">${x}</span>`).join('');
   for(let i=0;i<first;i++)h+='<span></span>';
   for(let d=1;d<=dim;d++){const dt=new Date(miniM.getFullYear(),miniM.getMonth(),d),k=kOf(dt);
-    h+=`<button class="md${+dt===+today0?' td':''}${dt>=wk&&dt<=wkE?' wk':''}${CS.off[k]?' off':''}" data-k="${k}">${d}</button>`}
+    h+=`<button class="md${+dt===+today0?' td':''}${dt>=wk&&dt<=wkE?' wk':''}${CS.off[k]?' off':''}${(CS.long||{})[k]?' lgd':''}" data-k="${k}">${d}</button>`}
   $('#mGrid').innerHTML=h;
   $('#mPrev').disabled=miniM<=MMIN;$('#mNext').disabled=miniM>=MMAX;
 }
@@ -2186,8 +2264,8 @@ function renderCU(){}
 function cuSummary(r){const c=k=>r.filter(x=>x===k).length,p=[];
   if(c('replan'))p.push(`${c('replan')} class${c('replan')===1?'':'es'} planned again in order`);if(c('recording'))p.push(`${c('recording')} live-class recording${c('recording')===1?'':'s'} added to Maths catch-up`);if(c('placed'))p.push(`${c('placed')} to catch-up`);if(c('slid'))p.push(`${c('slid')} slid forward (no room in 14 days)`);if(c('dropped'))p.push(`${c('dropped')} practice block${c('dropped')===1?'':'s'} dropped`);if(c('norec'))p.push(`no room for ${c('norec')} live-class recording${c('norec')===1?'':'s'}, watch it when you can`);
   return p.join(', ')||'nothing to move'}
-function snapAct(label,key){lastAct={label,key,snap:JSON.stringify({days:CS.days,off:CS.off,series:CS.series||null,hold:CS.hold||null,ncl:CS.ncl||null,slid:CS.slid||null,spill:CS.spill||null,repaired:CS.repaired||null,start:localStorage.getItem(START_KEY)})}}
-function undoAct(){if(!lastAct)return;const o=JSON.parse(lastAct.snap);if('miss' in lastAct){if(lastAct.miss==null)localStorage.removeItem('lockin-miss-v1');else localStorage.setItem('lockin-miss-v1',lastAct.miss);setTimeout(()=>{try{missTry()}catch(e){}},400)}CS.days=o.days;CS.off=o.off;if(o.series)CS.series=o.series;else delete CS.series;for(const f of ['hold','ncl','spill','repaired'])if(o[f])CS[f]=o[f];else delete CS[f];if(o.slid)CS.slid=o.slid;else delete CS.slid;if((o.start||null)!==(localStorage.getItem(START_KEY)||null)){/* Reset plan with a new Day 1: put the old Day 1 back */if(o.start)localStorage.setItem(START_KEY,o.start);else localStorage.removeItem(START_KEY);const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(o.start||'');START=m?new Date(+m[1],+m[2]-1,+m[3]):DEF_START}lastAct=null;saveCS();closePop();hideUT();renderWeek();renderMini();try{renderRoutine();renderCU()}catch(e){}try{window.ShadowProtocol&&ShadowProtocol.render()}catch(e){}}
+function snapAct(label,key){lastAct={label,key,snap:JSON.stringify({days:CS.days,off:CS.off,series:CS.series||null,hold:CS.hold||null,ncl:CS.ncl||null,slid:CS.slid||null,spill:CS.spill||null,repaired:CS.repaired||null,long:CS.long||null,longNB:CS.longNB||null,start:localStorage.getItem(START_KEY)})}}
+function undoAct(){if(!lastAct)return;const o=JSON.parse(lastAct.snap);if('miss' in lastAct){if(lastAct.miss==null)localStorage.removeItem('lockin-miss-v1');else localStorage.setItem('lockin-miss-v1',lastAct.miss);setTimeout(()=>{try{missTry()}catch(e){}},400)}CS.days=o.days;CS.off=o.off;if(o.series)CS.series=o.series;else delete CS.series;for(const f of ['hold','ncl','spill','repaired','long','longNB'])if(o[f])CS[f]=o[f];else delete CS[f];if(o.slid)CS.slid=o.slid;else delete CS.slid;if((o.start||null)!==(localStorage.getItem(START_KEY)||null)){/* Reset plan with a new Day 1: put the old Day 1 back */if(o.start)localStorage.setItem(START_KEY,o.start);else localStorage.removeItem(START_KEY);const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(o.start||'');START=m?new Date(+m[1],+m[2]-1,+m[3]):DEF_START}lastAct=null;saveCS();closePop();hideUT();renderWeek();renderMini();try{renderRoutine();renderCU()}catch(e){}try{window.ShadowProtocol&&ShadowProtocol.render()}catch(e){}}
 let utT;function undoToast(t){ut.querySelector('span').textContent=t;ut.classList.add('show');clearTimeout(utT);utT=setTimeout(hideUT,7000)}
 function hideUT(){ut.classList.remove('show')}
 ut.querySelector('button').addEventListener('click',undoAct);
@@ -2265,7 +2343,7 @@ function saveForm(){
   const t=$('#fTitle').value.trim()||'Untitled',k=$('#fDate').value,s=toMin($('#fS').value||'x:x'),en=toMin($('#fE').value||'x:x'),tag=$('#fTag').value.trim(),err=$('#fErr');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||isNaN(s)||isNaN(en)){err.textContent='Pick a day and both times, 24-hour (for example 20:15).';return}
   if(en<=s){err.textContent='The end has to be after the start.';return}
-  if(s<D0||en>D1){err.textContent='Keep it between 06:30 and 01:00.';return}
+  if(s<D0||en>D1){err.textContent='Keep it between '+hm(D0)+' and 01:00.';return}
   const rb=pop.querySelector('[data-rp="wk"]'),rep=!!rb&&rb.getAttribute('aria-pressed')==='true',until=rep?(($('#fUntil')||{}).value||''):'';
   if(rep&&(!/^\d{4}-\d{2}-\d{2}$/.test(until)||until<k)){err.textContent='Pick a repeat end date on or after the day.';return}
   let kind=fSubj==='life'?'life':fSubj==='paper'?'paper':(formEv.kind==='class'?'class':'study');
@@ -2280,12 +2358,77 @@ function saveForm(){
   if(!curKeys.includes(k)){viewD=dOf(k);miniM=new Date(viewD.getFullYear(),viewD.getMonth(),1);renderMini()}
   renderWeek();
 }
+/* ---- 18-hour day (9 Dec 2026) ---- */
+function longCheck(k){const d=dOf(k),tk=planKey(),L=CS.long||{};
+  if(L[k])return {on:true,ok:true};
+  const no=why=>({ok:false,why});
+  if(k<=tk)return no('Only for tomorrow or a later day, because the night before changes.');
+  if(d<START||d>EXAM)return no('This day is outside your plan.');
+  if(d>=JULY)return no('Not from July: those are paper days.');
+  if(CS.off[k])return no('This day is already off.');
+  const A=CS.days[k]||[];
+  if(A.some(x=>x.kind==='paper')||(d.getDay()===6&&d>=new Date(2027,0,1)))return no('Paper days stay as they are.');
+  if(A.some(x=>x.tag==='Buffer week'||x.free))return no('Buffer weeks and free days stay light.');
+  if(A.some(x=>x.user&&x.busy))return no('Part of this day is marked Busy.');
+  const fc=classesFinish();if(!fc||fc.k<k)return no('No classes are left to pull forward.');
+  const m=monOf(d);for(let i=0;i<7;i++){const x=dkey(addD(m,i));if(x!==k&&L[x])return no('This week already has an 18-hour day ('+fmtD(x)+'). One per Monday to Sunday week.')}
+  for(const o of [-1,1]){const x=dkey(addD(d,o));if(L[x])return no('The day next to it ('+fmtD(x)+') is already an 18-hour day.')}
+  return {ok:true}}
+function longSection(k){const c=longCheck(k);
+  if(c.on)return '<p class="cp-p">This is an 18-hour day: up at 03:00, and the night before ends at 21:00.</p><div class="cp-btns"><button data-a="longoff">Back to a normal day</button></div>';
+  return '<p class="cp-p">One day a week can be an 18-hour day: up at 03:00, later classes pulled forward, bed at 21:00 the night before.</p><div class="cp-btns"><button data-a="long"'+(c.ok?'':' disabled')+'>Make this an 18-hour day</button></div>'+(c.ok?'':'<p class="cp-hint">'+esc(c.why)+'</p>')}
+const finBy=sj=>{let e='';for(const k in CS.days)if(k>e&&CS.days[k].some(x=>x.kind==='class'&&x.subj===sj&&!x.done))e=k;return e};
+/* what would happen: build it on a copy of the plan, read the result, put the plan back */
+function longPreview(k){const snap=JSON.stringify(CS),f0={phy:finBy('phy'),chem:finBy('chem')},loc={},nb=dkey(addDays(dOf(k),-1));
+  for(const d in CS.days)for(const x of CS.days[d])if(x.kind==='class'&&x.iid&&!x.fixed&&!x.done)loc[String(x.iid).replace(/[ab]$/,'')]=d;
+  let out={ok:false,nb,f0};
+  try{CS.long=Object.assign({},CS.long,{[k]:true});replan();
+    const day=CS.days[k]||[],isS=x=>x.kind==='class'||x.kind==='study'||x.kind==='paper';
+    if(day.some(x=>x.long)){
+      const cl=day.filter(x=>x.kind==='class'&&!x.fixed&&x.part!==2),moved=cl.filter(x=>loc[String(x.iid).replace(/[ab]$/,'')]!==k).map(x=>({t:String(x.title).replace(/ · Part 1$/,''),from:loc[String(x.iid).replace(/[ab]$/,'')]||''}));
+      out={ok:true,nb,f0,f1:{phy:finBy('phy'),chem:finBy('chem')},moved,studyH:day.filter(x=>isS(x)&&!x.user).reduce((a,x)=>a+x.e-x.s,0)/60,classH:day.filter(x=>x.kind==='class').reduce((a,x)=>a+x.e-x.s,0)/60,end:Math.max(...day.filter(x=>isS(x)&&!x.user).map(x=>x.e))}}
+  }finally{CS=JSON.parse(snap)}
+  return out}
+const lgRender=()=>{try{renderWeek();renderMini()}catch(e){}try{renderRoutine();renderCU()}catch(e){}try{window.ShadowProtocol&&ShadowProtocol.render()}catch(e){}};
+/* the real today is kept by a re-plan, so its evening is cut here (the original is kept for Back to a normal day) */
+function nbTrimToday(nb){const A=CS.days[nb];if(!A)return;(CS.longNB||(CS.longNB={}))[nb]=JSON.stringify(A);
+  const kept=nbTrimList(A.slice(),nb);let i=0;for(const e of kept)if(!e.id)e.id=nb+'-nb'+(i++);CS.days[nb]=kept.sort((a,b)=>a.s-b.s)}
+function nbRestore(nb){const raw=(CS.longNB||{})[nb];if(!raw)return;const orig=JSON.parse(raw),cur=CS.days[nb]||[];
+  for(const e of orig){const c=cur.find(x=>x.id===e.id);if(c&&c.done)e.done=true}
+  for(const c of cur)if(c.user&&!orig.some(x=>x.id===c.id))orig.push(c);
+  CS.days[nb]=orig.sort((a,b)=>a.s-b.s);delete CS.longNB[nb];if(!Object.keys(CS.longNB).length)delete CS.longNB}
+function longApply(k){const nb=dkey(addDays(dOf(k),-1)),f0=classesFinish();
+  snapAct('18-hour day',k);CS.long=Object.assign({},CS.long,{[k]:true});replan();if(nb===planKey())nbTrimToday(nb);
+  if(!(CS.days[k]||[]).some(x=>x.long)){undoAct();toast('That day could not be built as an 18-hour day.');return false}
+  saveCS();closePop();lgRender();const f1=classesFinish();
+  undoToast(fmtD(k)+' is an 18-hour day: up at 03:00. '+fmtD(nb)+' ends at 21:00.'+(f0&&f1&&f1.k!==f0.k?' Classes now finish '+fmtD(f1.k)+' (was '+fmtD(f0.k)+').':''));return true}
+function longCancel(k){const nb=dkey(addDays(dOf(k),-1));snapAct('18-hour day off',k);
+  const L=Object.assign({},CS.long);delete L[k];if(Object.keys(L).length)CS.long=L;else delete CS.long;
+  replan();if(nb===planKey())nbRestore(nb);else if(CS.longNB){delete CS.longNB[nb];if(!Object.keys(CS.longNB).length)delete CS.longNB}
+  saveCS();closePop();lgRender();undoToast(fmtD(k)+' is a normal day again.')}
+function longAsk(k){if(document.getElementById('longQ'))return;const c=longCheck(k);if(!c.ok){toast(c.why||'Not possible.');return}
+  const p=longPreview(k),d=document.createElement('div');d.id='longQ';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','lqH');
+  const row=(a,b)=>'<tr><td style="white-space:nowrap;color:var(--ink-3)">'+a+'</td><td>'+b+'</td></tr>',h1=x=>x.toFixed(1).replace(/\.0$/,'');
+  const fin=sj=>{const a=p.f0[sj],b=(p.f1||{})[sj];return a&&b?(a===b?'stay '+fmtD(a):'now '+fmtD(b)+' (was '+fmtD(a)+')'):''};
+  const mv=(p.moved||[]).slice(0,6).map(m=>'<div class="si">'+esc(m.t)+(m.from?' <small class="mq-live">from '+esc(fmtD(m.from))+'</small>':'')+'</div>').join('')+((p.moved||[]).length>6?'<div class="mq-live">and '+((p.moved||[]).length-6)+' more</div>':'');
+  d.innerHTML='<div class="v13c" tabindex="-1"><h2 id="lqH">Make '+esc(fmtD(k))+' an 18-hour day?</h2>'+(p.ok?
+    '<div class="v13t"><table><tbody>'+row('The day','Up at 03:00. The last study block ends at '+hm(p.end)+', then review. Meals and 10-minute breaks are outside the 18 hours. No workout that day.')+
+    row('Night before',esc(fmtD(p.nb))+': review at 20:30, in bed by 21:00. Evening study after 20:30 is removed; anything you ticked stays.')+
+    row('Study',h1(p.studyH)+' h: '+h1(p.classH)+' h of classes, the rest is consolidation, recall and practice.')+
+    row('Moves into it',mv||'No class moves: nothing else fits.')+
+    row('Class finish dates','Physics '+fin('phy')+'. Chemistry '+fin('chem')+'.')+'</tbody></table></div>':'<p>This day could not be built as an 18-hour day.</p>')+
+    '<div class="mq-f"><button class="pbtn" id="lqNo">Cancel</button>'+(p.ok?'<button class="pbtn pri" id="lqOk">Make it an 18-hour day</button>':'')+'</div></div>';
+  document.body.appendChild(d);const close=()=>{d.remove()};
+  d.querySelector('#lqNo').addEventListener('click',close);d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  d.addEventListener('click',e=>{if(e.target===d)close()});
+  const ok=d.querySelector('#lqOk');if(ok)ok.addEventListener('click',()=>{close();longApply(k)});
+  setTimeout(()=>{d.querySelector('.v13c').focus()},30)}
 function openDay(k,r){
   const d=dOf(k),off=CS.off[k],inPlan=d>=START&&d<=EXAM;
   formEv=null;pop.dataset.k=k;
   pop.innerHTML=`<div class="cp-top"><b class="cp-day">${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}</b><button class="cp-x" data-a="close" aria-label="Close">×</button></div>`+
     (off?`<p class="cp-p">This is a day off.</p>`+(lastAct&&lastAct.key===k?'<div class="cp-btns"><button class="pri" data-a="undo">Undo day off</button></div>':'<p class="cp-hint">Reset the demo calendar to bring it back.</p>')
-    :inPlan?'<div class="cp-btns"><button class="pri" data-a="routine">See this day’s routine</button></div><p class="cp-p">Busy for part of it? Blocks in that time go to catch-up within 14 days. A live class becomes “watch the recording”.</p><div class="cp-grid bz"><label>From<input type="text" id="bzS" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="14:00"></label><label>To<input type="text" id="bzE" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="18:00"></label></div><div class="cp-err" id="bzErr"></div><div class="cp-btns"><button data-a="busy">I’m busy then</button></div><p class="cp-p">Taking the whole day off sends its classes to catch-up too.</p><div class="cp-btns"><button data-a="off">Take this day off</button><button data-a="add">Add a block</button></div>'
+    :inPlan?'<div class="cp-btns"><button class="pri" data-a="routine">See this day’s routine</button></div><p class="cp-p">Busy for part of it? Blocks in that time go to catch-up within 14 days. A live class becomes “watch the recording”.</p><div class="cp-grid bz"><label>From<input type="text" id="bzS" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="14:00"></label><label>To<input type="text" id="bzE" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="18:00"></label></div><div class="cp-err" id="bzErr"></div><div class="cp-btns"><button data-a="busy">I’m busy then</button></div><p class="cp-p">Taking the whole day off sends its classes to catch-up too.</p><div class="cp-btns"><button data-a="off">Take this day off</button><button data-a="add">Add a block</button></div>'+longSection(k)
     :'<p class="cp-p">This day is outside your plan.</p><div class="cp-btns"><button data-a="add">Add a block</button></div>');
   showPop(r);
 }
@@ -2316,6 +2459,8 @@ pop.addEventListener('click',e=>{
     if(r.some(x=>x==='replan'||x==='recording')||k>planKey())replan();
     saveCS();closePop();renderWeek();renderRoutine();renderCU();undoToast(`Busy ${hm(s)}–${hm(en)}: ${cuSummary(r)}.`);return}
   if(a==='del'){const ev=formEv;if(ev.ser&&serOf(ev.ser)){serPend={a:'del'};return serAsk()}snapAct('delete');const arr=CS.days[ev.date];arr.splice(arr.indexOf(ev),1);saveCS();closePop();renderWeek();undoToast('Block deleted.');return}
+  if(a==='long'){const k=pop.dataset.k;closePop();return longAsk(k)}
+  if(a==='longoff')return longCancel(pop.dataset.k);
   if(a==='off')return takeOff(pop.dataset.k);
   if(a==='undo')return undoAct();
   if(a==='routine'){const k=pop.dataset.k;closePop();return showDaySheet(k)}
@@ -2663,7 +2808,7 @@ function rebuildOrder(keepPast,keepToday,opts){
   const busy={};for(const k in old.days)if(k>=sk)for(const e of old.days[k])if(e.user&&e.busy)(busy[k]||(busy[k]=[])).push(e);
   let days,BP0;
   for(let t=0;t<4;t++){
-    BP0=buildPlan(keepToday?{sk,taken:pastIid,pb,hold:old.hold||{},ncl,mcuX,missed,off:old.off||{}}:null);days=applyBlueprint(BP0.days);
+    BP0=buildPlan(keepToday?{sk,taken:pastIid,pb,hold:old.hold||{},ncl,mcuX,missed,off:old.off||{},long:old.long||{}}:(old.long?{long:old.long}:null));days=applyBlueprint(BP0.days);
     const hit=Object.keys(busy).filter(k=>!ncl[k]&&(days[k]||[]).some(x=>x.kind==='class'&&!x.fixed&&busy[k].some(y=>x.s<y.e&&x.e>y.s)));
     if(!hit.length)break;hit.forEach(k=>{ncl[k]=true;(old.ncl||(old.ncl={}))[k]=true})}
   /* v6 to v7: days before today stay exactly as they were */
@@ -2682,7 +2827,7 @@ function rebuildOrder(keepPast,keepToday,opts){
     else if(keepToday)(days[k]||(days[k]=[])).push(Object.assign({},e,{user:true,sub:(e.sub||'')+' · kept from your old plan'}));
   }
   CS={v:PLAN_V,days,off:{},slid:old.slid||[],series:old.series};/* weekly own-block series ride along (their blocks are user blocks, kept above) */
-  if(old.hold)CS.hold=old.hold;if(old.ncl)CS.ncl=old.ncl;if(BP0&&BP0.spill&&BP0.spill.length)CS.spill=BP0.spill;
+  if(old.hold)CS.hold=old.hold;if(old.ncl)CS.ncl=old.ncl;if(old.long)CS.long=old.long;if(old.longNB)CS.longNB=old.longNB;if(BP0&&BP0.spill&&BP0.spill.length)CS.spill=BP0.spill;
   if(keepToday){const back=[];for(const k of Object.keys(CS.days).sort())if(k>=sk)for(const e of CS.days[k])if(e.kind==='class'&&e.iid&&!e.fixed&&!oldIid.has(base(e.iid))&&!back.some(b=>b.iid===base(e.iid)))back.push({iid:base(e.iid),title:e.title,to:k});CS.repaired=back}
   /* an old catch-up of a class the new plan already holds is not placed twice */
   const nowIid=new Set();for(const k in CS.days)for(const x of CS.days[k])if(x.iid&&!x.cu)nowIid.add(base(x.iid));
