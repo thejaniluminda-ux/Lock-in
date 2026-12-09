@@ -28,7 +28,7 @@ const RANKS=[[1,'Dormant'],[2,'Stirring'],[3,'Watcher'],[4,'Seeker'],[5,'Initiat
 const study=e=>e&&e.kind!=='life'&&e.kind!=='review';
 /* most important block: a paper beats a class beats a unit study block; then the longest; then the earliest */
 function mib(day){const w=e=>e.kind==='paper'?3:e.kind==='class'?2:e.unit?1:0;
-  return (CS.days[day]||[]).filter(e=>study(e)&&w(e)>0).sort((a,b)=>(w(b)-w(a))||((b.e-b.s)-(a.e-a.s))||a.s-b.s)[0]||null}
+  return (CS.days[day]||[]).filter(e=>study(e)&&!e.missed&&w(e)>0).sort((a,b)=>(w(b)-w(a))||((b.e-b.s)-(a.e-a.s))||a.s-b.s)[0]||null}
 /* emoji only. A joiner (U+200D) goes only inside an emoji sequence: Sinhala needs U+200D for yansaya and rakaransaya, so a lone joiner is never touched */
 const SX_EMO=/[\u{1F300}-\u{1FAFF}\u{1F000}-\u{1F2FF}\u{2600}-\u{26FF}\u{2705}\u{2728}\u{274C}\u{274E}\u{2753}-\u{2757}\u{2764}\u{2795}-\u{2797}\u{27B0}\u{27BF}\u{2B50}\u{2B55}\u{231A}\u{231B}\u{23E9}-\u{23FA}]️?(?:‍[\u{1F300}-\u{1FAFF}\u{1F000}-\u{1F2FF}\u{2600}-\u{26FF}\u{2705}\u{2728}\u{274C}\u{274E}\u{2753}-\u{2757}\u{2764}\u{2795}-\u{2797}\u{27B0}\u{27BF}\u{2B50}\u{2B55}\u{231A}\u{231B}\u{23E9}-\u{23FA}]️?)*/gu;
 function sxDeEmoji(root){if(!document.documentElement.classList.contains('shadow'))return;const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(n.parentElement&&n.parentElement.closest('input,textarea,script,style'))continue;const v=n.nodeValue;if(SX_EMO.test(v)){SX_EMO.lastIndex=0;n.nodeValue=v.replace(SX_EMO,'').replace(/^\s+(?=\S)/,m=>m.includes('\n')?m:'')}SX_EMO.lastIndex=0}}
@@ -186,6 +186,7 @@ function homeGraph(maxS=5){const G=graphAll(),X=focusNode();if(!X)return{X:null,
   nodes=nodes.filter(n=>slots.includes(slot(n))).sort((a,b)=>a.i-b.i);const grid={},row={};
   for(const n of nodes){const c=slots.indexOf(slot(n));let r=n.par.map(pi=>row[pi]).find(r=>r!=null&&!grid[c+'_'+r]);if(r==null){r=0;while(grid[c+'_'+r])r++}if(r>3)continue;grid[c+'_'+r]=1;row[n.i]=r;n._c=c;n._r=r}
   nodes=nodes.filter(n=>row[n.i]!=null);
+  {/* each column reads top to bottom in start-time order, whatever row its parent sat on */const byC={};nodes.forEach(n=>(byC[n._c]||(byC[n._c]=[])).push(n));for(const c in byC){byC[c].sort((a,b)=>a.s-b.s||a.i-b.i).forEach((n,r)=>{n._r=r;row[n.i]=r})}}
   const cols=slots.map(s=>s===tk+'~1'?'Today':s===tk+'~2'?'Later today':dLab(s));return{X,cols,dates:slots.map(s=>s.slice(0,10)),nodes,rows:Math.max(1,...nodes.map(n=>n._r+1))}}
 
 /* ---------- box, panels ---------- */
@@ -210,12 +211,12 @@ function rankHtml(T,lv,rank){const [nl,nr]=nextRank(lv.L),S=shadow(),seg=14,f=Ma
       <div class="sx-who"><span>You today <b>${fmH(S.you)} h</b></span><span>${S.Foe} by now <b>${fmH(S.at(nowMin()))} h</b></span></div>${g<0?raceNext():''}`}
   return `<div class="sx-lvl"><b id="sxLvN">${lv.L}</b><div><span>${rank}</span><small>Level ${lv.L} · next rank ${nr} at level ${nl}</small></div></div>
     <div class="sx-segs" id="sxXp">${segHtml(seg,f)}</div><div class="sx-xpr"><span><b>${lv.into}</b> / ${lv.need} XP</span><em>+${T.today} XP today</em></div>
-    <div class="sx-sr"><div class="sx-t"><span>${S.plan?'Race vs the plan':'Shadow race'}</span><small>${S.plan?(dayNo()<=7?'days 1-7 · Focus only':'starts after your first Focus session'):'finished Focus sessions only'}</small></div>${race}
+    <div class="sx-sr"><div class="sx-t"><span>${S.plan?'Race vs the plan':'Race vs your shadow'}</span><small>finished Focus sessions</small></div>${race}
       <div class="sx-sec"><span>Right answers <b>${S.right}</b>${S.shRight!=null?` · ${S.Foe.toLowerCase()} ${S.shRight}`:''}</span><span>Fixed <b>${S.fixed}</b>${S.shFixed!=null?` · ${S.Foe.toLowerCase()} ${S.shFixed}`:''}</span></div></div>`}
 function misHtml(){const M=missions(),tk=todayK(),m=nowMin(),b=mib(tk);if(!M.length)return `<div class="sx-ph"><div><h3>Today's missions</h3><p>The exam is done. Nothing left to prove here.</p></div></div>`;
   const xp=x=>x.mib?XP.mib:x.t==='Practice'?30:x.t==='Body'?XP.workout:XP.sleep;
   return `<div class="sx-ph"><div><h3>Today's missions${(()=>{const l=M.filter(x=>!x.done).length+dueOf().length;return ' · '+(l?l+' of '+(M.length+dueOf().length)+' left':'all done')})()}</h3><p>${(()=>{const L=M.filter(x=>!x.done),n=L.length+dueOf().length;return n?`+${L.reduce((a,x)=>a+xp(x),0)} XP`:''})()}</p></div></div>`+dueHtml()+M.map((x,i)=>{let n=8,f=0,a='0',bb='1',r='';
-    if(x.mib&&b){n=5;const tot=b.e-b.s,el=x.done?tot:Math.max(0,Math.min(tot,m-b.s));f=Math.floor(el/tot*n);a=fmH(el);bb=fmH(tot)+' h block';r=x.done?'Done':m>=b.s&&m<b.e?'Now':hm(b.s)}
+    if(x.mib&&b){n=5;const tot=b.e-b.s,/* only ticked or logged Focus time counts: a block that is not ticked never shows full */el=x.done?tot:b.missed?0:Math.min(tot,(SYS.ses[tk]||[]).reduce((s,q)=>s+Math.max(0,Math.min(b.e,q[0])-Math.max(b.s,q[0]-q[1])),0));f=Math.floor(el/tot*n);a=fmH(el);bb=fmH(tot)+'\u00a0h block';r=x.done?'Done':m>=b.s&&m<b.e?'Now':m>=b.e?(b.missed?'Missed':'Not ticked'):hm(b.s)}
     else if(x.prog){n=10;f=parseInt(x.prog);a=String(f);bb='10';r=x.done?'Done':`${10-f} to go`}
     else{f=x.done?n:0;a=x.done?'1':'0';r=x.done?'Done':x.s.match(/\d\d:\d\d/)?.[0]||''}
     const cur=x.mib&&b&&!x.done&&m>=b.s&&m<b.e;
@@ -242,7 +243,7 @@ function drawGraph(force){const g=box&&box.querySelector('#sxGraph');if(!g||!g.c
   const sig=g.clientWidth+'x'+g.clientHeight+'|'+H0.nodes.map(n=>n.i+':'+nodeState(n,H0.X)).join(',');if(!force&&HG&&HG.sig===sig)return;HG={sig,...H0};
   const unit=H0.X?(H0.X.unit?(String(H0.X.sub||'').split(',')[0]||H0.X.unit):''):'';{const u=box.querySelector('#sxUnit'),t=H0.X?`${SUBJ[H0.X.subj]||''}${H0.X.unit?' · '+unit:''}`:'Nothing scheduled';u.textContent=t;u.title=t}
   const W=g.clientWidth,H=g.clientHeight,nc=Math.max(1,H0.cols.length),cw=W/nc,rows=HG.rows||1,rh=H>700?Math.min(230,(H-150)/Math.max(rows-1,1)):Math.min(135,(H-60)/Math.max(rows,1)),off=Math.max(34,Math.min(H>700?110:80,(H-rh*(rows-1)-80-(H>700?Math.round(rh*.25):0))/2));
-  box.querySelector('#sxCols').style.gridTemplateColumns=`repeat(${nc},1fr)`;box.querySelector('#sxCols').innerHTML=H0.cols.map((c,i)=>{const a=H0.dates&&H0.dates[i-1],b=H0.dates&&H0.dates[i],gd=a&&b&&a!==b?Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5):0;return `<span class="${c==='Today'?'today':''}">${c}${gd>=3?`<em class="sx-gp">· ${gd} days later ·</em>`:''}</span>`}).join('');
+  box.querySelector('#sxCols').style.gridTemplateColumns=`repeat(${nc},1fr)`;box.querySelector('#sxCols').innerHTML=H0.cols.map((c,i)=>{const a=H0.dates&&H0.dates[i-1],b=H0.dates&&H0.dates[i],gd=a&&b&&a!==b?Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5):0;/* a gap of 3 or more days is a small pill on the column line, just left of it */return `<span class="${c==='Today'?'today':''}">${c}</span>${gd>=3?`<em class="sx-gp" style="left:${(i/nc*100).toFixed(2)}%">${gd}\u00a0days later</em>`:''}`}).join('');
   g.querySelectorAll('.sx-nd').forEach(n=>n.remove());const pos={};
   /* tall panel: a column with fewer rows than the busiest one is centred, so the graph uses the height instead of hanging from the top */const cr={};for(const n of H0.nodes){const c=cr[n._c]||(cr[n._c]=[9,-1]);c[0]=Math.min(c[0],n._r);c[1]=Math.max(c[1],n._r)}const rMax=Math.max(0,...H0.nodes.map(n=>n._r));
   for(const n of H0.nodes){const st=nodeState(n,H0.X),el=document.createElement('div');el.className='sx-nd '+st;el.dataset.i=n.i;const cs=cr[n._c],sh=H>700&&cs?Math.max(0,(rMax-(cs[0]+cs[1]))/2):0,x=n._c*cw+8,y=off+(n._r+sh)*rh;pos[n.i]=el;

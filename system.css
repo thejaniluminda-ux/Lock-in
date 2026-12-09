@@ -846,3 +846,29 @@ html.shadow #cBody .ev.life .et{color:#a6ada8}html.shadow #cBody .ev.life .em,ht
 .sx-nd.lock b{padding:0 7px;border-radius:7px}/* clamp: no padding below the last line, or the next line peeks through */
 html.shadow #longQ .lq-cause{margin-top:6px;font:400 12.5px/1.45 var(--font);color:var(--sx-i2)}
 #shx .sx-sr .sx-t{flex-wrap:wrap;column-gap:10px;row-gap:2px}#shx .sx-sr .sx-t span{white-space:nowrap}#shx .sx-sr .sx-t small{flex:1 1 auto;text-align:right;min-width:0}
+
+/* ===== round 8 ===== */
+/* Reset: reason on its own line, calm locked state, one-line empty state, brighter chevrons */
+html.shadow #rstQ .rst-ck .rst-why{flex:1 0 100%;margin-top:1px}
+html.shadow #rstQ .rst-conf .mq-n{margin:12px 0 6px}
+html.shadow #rstQ .rst-wn{color:var(--sx-i2)}
+html.shadow #rstQ .rst-dt .pbtn{color:var(--sx-i2)}html.shadow #rstQ .rst-dt .pbtn:disabled{color:var(--sx-i3)}
+html.shadow #rstQ .rst-none{margin:0;font-size:13px;color:var(--sx-i2)}
+html.shadow #rstQ.rst-lock .rst-o{opacity:.6}
+/* 18-hour day: sheet order frame, what happens, cost above the button; confirm button amber like Reset's */
+html.shadow .lg-nt{color:var(--sx-i2)}
+html.shadow #calPop .cp-cost{margin:10px 0 8px}
+html.shadow #longQ #lqOk{background:#f0b45a;color:#1a1408;box-shadow:none}html.shadow #longQ #lqOk:hover{background:#f6c680}
+html.shadow #longQ #lqOk:focus-visible{outline:2px solid rgba(238,234,228,.85);outline-offset:2px}
+body.page-cal.cal-long #calToast{top:14px;right:auto;left:50%;bottom:auto;max-width:min(640px,calc(100vw - 760px));transform:translate(-50%,-12px)}
+body.page-cal.cal-long #calToast.show{transform:translate(-50%,0)}
+/* Home */
+#shx .sx-cols .sx-gp{position:absolute;top:-2px;transform:translateX(calc(-100% - 8px));margin:0;padding:2px 9px;border-radius:999px;background:var(--sx-p2);box-shadow:inset 0 0 0 1px var(--sx-ln2);font:500 11px var(--font);font-style:normal;color:var(--sx-i2);white-space:nowrap;letter-spacing:.01em}
+#shx .sx-sr .sx-t{flex-wrap:nowrap;align-items:baseline}#shx .sx-sr .sx-t span{flex:none}#shx .sx-sr .sx-t small{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.sx-nd.lock small{display:block;width:fit-content;max-width:100%;padding:0 7px;border-radius:7px;background:var(--sx-p2);color:var(--sx-i2)}
+@media (min-height:950px){html.shadow #shx .sx-col>#sxMast{flex:0 0 auto}html.shadow #shx #sxMast .sx-rad{flex:none;align-content:start;gap:16px}html.shadow #shx .sx-radio{flex:1 1 auto;min-height:0}}
+/* one scrim for every modal */
+html.shadow .sx-pop{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+/* Missed dialog: one note slot of fixed height, quieter secondary button */
+html.shadow #missQ .mq-note{margin:0;min-height:20px;font:400 12.5px/1.4 var(--font);color:#f0b45a}
+html.shadow #missQ #mqLater{font-weight:400;color:var(--sx-i2)}

@@ -872,7 +872,7 @@ body.cal-fs .cmain{height:100%}
 .ds-f{padding:12px 18px;border-top:1px solid var(--edge)}
 /* finish-early prompt */
 #fin{position:fixed;left:50%;bottom:26px;z-index:62;display:flex;gap:12px;align-items:center;padding:10px 12px 10px 18px;border-radius:999px;background:rgba(36,34,32,.96);border:1px solid rgba(185,168,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.55);font-size:13px;transform:translate(-50%,140%);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s ease;pointer-events:none}
-#v13chk,#lightQ,#missQ,#longQ{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px}
+#v13chk,#lightQ,#missQ,#longQ{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:16px}
 .v13c{width:min(760px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;gap:10px;padding:20px 22px;border-radius:20px;background:#1e1d1b;border:1px solid var(--edge);box-shadow:0 30px 80px rgba(0,0,0,.6);color:var(--ink)}
 .v13c h2{margin:0;font-size:20px;font-weight:500}.v13c p{margin:0;color:var(--ink-2);font-size:14px}
 .v13t{overflow:auto;min-height:0;border-radius:12px;border:1px solid var(--edge)}.v13t table{width:100%;border-collapse:collapse;font-size:13px}
@@ -880,8 +880,8 @@ body.cal-fs .cmain{height:100%}
 .v13c .pbtn{align-self:flex-end}
 #missQ .v13t td{vertical-align:middle}#missQ .mq-seg{display:inline-flex;gap:6px;white-space:nowrap}#missQ .mq-seg .pbtn{padding:6px 12px;font-size:12.5px}#missQ .mq-seg .pbtn[aria-pressed="true"]{background:#eceeec;color:#151515;border-color:#eceeec}#missQ .mq-f{display:flex;justify-content:flex-end;gap:8px}#missQ .mq-f .pbtn{align-self:auto}#missQ .pbtn:disabled{opacity:.45;cursor:default}#missQ .mq-n{color:var(--ink-2);font-size:12.5px;margin-right:auto;align-self:center}
 #missQ{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#missQ .v13c:focus{outline:none}#missQ .mq-live{color:var(--ink-2);font-size:11.5px}#missQ .pbtn:focus{outline:none;box-shadow:none}#missQ .pbtn:focus-visible{outline:2px solid rgba(238,234,228,.7);outline-offset:2px}#missQ .mq-seg .pbtn[aria-pressed="true"]::before{content:"\2713\00a0"}#missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="true"]{background:#f0b45a;border-color:#f0b45a;color:#1a1408}#missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="true"]::before{content:"\2715\00a0"}#missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="false"]{color:#f0b45a;border-color:rgba(240,180,90,.6)}#missQ tr.mq-m td:first-child{color:#f0b45a}#missQ #mqOk{background:#eceeec;color:#151515;border-color:#eceeec;box-shadow:none}#missQ #mqOk:disabled{opacity:1;background:transparent;color:var(--ink-3);border-color:var(--edge);cursor:not-allowed}
-#rstQ{position:fixed;inset:0;z-index:96;display:grid;place-items:center;background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:16px}
-#rstQ .v13c{width:min(980px,100%);max-height:calc(100vh - 32px)}#rstQ .v13c:focus{outline:none}#rstQ .rst-lead{font-size:13.5px}
+#rstQ{position:fixed;inset:0;z-index:96;display:grid;place-items:center;background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:40px 16px}
+#rstQ .v13c{width:min(980px,100%);max-height:calc(100vh - 80px)}#rstQ .v13c:focus{outline:none}#rstQ .rst-lead{font-size:13.5px}
 #rstQ .rst-g{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18px;min-height:0;flex:1 1 auto}
 #rstQ .rst-o{display:flex;flex-direction:column;gap:14px;overflow:auto;min-height:0;padding-right:4px}
 #rstQ .rst-r{display:flex;flex-direction:column;gap:6px;align-items:flex-start}#rstQ .rst-l{font-size:12px;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
@@ -904,7 +904,7 @@ body.cal-fs .cmain{height:100%}
 body.page-cal #calToast{top:auto;bottom:18px;left:116px;max-width:min(560px,calc(100vw - 150px));transform:translateY(16px)}body.page-cal #calToast.show{transform:none}
 #rstQ .rst-rc{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}#rstQ .rst-rc>#rstP{flex:1 1 auto;min-height:0}#rstQ .rst-sm .rst-t td,#rstQ .rst-sm .rst-t th{white-space:nowrap}#rstQ .rst-sm .rst-t td:first-child{white-space:normal}#rstQ .rst-sm{padding:12px 16px}#rstQ .rst-sm .rst-t td{padding:4px 8px 4px 0}#rstQ .rst-o>.rst-r small{max-width:34ch}
 #rstQ .rst-conf{flex-wrap:wrap}#rstQ .rst-conf .mq-n{flex:1 0 100%;margin:0 0 6px;font-size:13px;line-height:1.45}#rstQ .rst-conf .mq-n b{font-weight:600}#rstQ #rstOk{background:transparent;color:#f0b45a;border:1px solid #f0b45a;box-shadow:none}#rstQ #rstOk:hover{background:rgba(240,180,90,.1)}#rstQ #rstGo{background:#eceeec;color:#151515;border-color:#eceeec;box-shadow:none}#rstQ #rstGo:disabled{opacity:1;background:transparent;color:var(--ink-2);border:1px dashed var(--edge);cursor:not-allowed}#rstQ .rst-v th{color:var(--ink-3)}
-#rstQ .rst-wn{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:#f0b45a}#rstQ .rst-sm{flex:none}#rstQ.rst-lock .rst-o{opacity:.55}#rstQ .rst-o>.rst-p h3,#rstQ .rst-p .rst-w{margin:0}
+#rstQ .rst-wn{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--ink-2)}#rstQ .rst-sm{flex:none}#rstQ.rst-lock .rst-o{opacity:.6}#rstQ.rst-lock .rst-o .pbtn:disabled{opacity:1}#rstQ .rst-pe{flex:none}#rstQ .rst-o>.rst-p h3,#rstQ .rst-p .rst-w{margin:0}
 #calPop .cp-btns button:disabled:not([aria-disabled="true"]){opacity:.4;cursor:not-allowed}#calPop .cp-btns button:disabled:hover{background:transparent}#longQ{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#longQ .v13c{width:min(680px,100%)}#longQ .v13c:focus{outline:none}#longQ .v13t td{vertical-align:top;line-height:1.45}#longQ .v13t td:first-child{width:150px}#longQ .mq-f{display:flex;justify-content:flex-end;gap:8px}#longQ .mq-f .pbtn{align-self:auto}#longQ .mq-live{color:var(--ink-2);font-size:11.5px}#longQ .pbtn:focus{outline:none;box-shadow:none}#longQ .pbtn:focus-visible{outline:2px solid rgba(238,234,228,.7);outline-offset:2px}#longQ #lqOk{background:#eceeec;color:#151515;border-color:#eceeec;box-shadow:none}
 html.shadow #calToast button{color:#eceeec}html.shadow #calToast button:hover{background:rgba(238,234,228,.1)}
 #partQ{position:fixed;left:50%;bottom:26px;z-index:63;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(720px,calc(100vw - 32px));padding:10px 12px 10px 18px;border-radius:22px;background:rgba(36,34,32,.97);border:1px solid rgba(185,168,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.55);font-size:13px;transform:translate(-50%,140%);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
@@ -946,7 +946,7 @@ body.lockmode .fo-cf-row{background:rgba(0,0,0,.12)}
 body.page-wo .top,body.page-wo .grid,body.page-wo .demo{display:none}
 body.page-wo #woPage{display:block;animation:pageIn .45s cubic-bezier(.2,.8,.2,1)}
 /* active watching dialog (works in both modes) */
-#awQ{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:24px;background:rgba(8,8,8,.62);backdrop-filter:blur(6px)}
+#awQ{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #awQ .aw-c{width:min(720px,100%);border-radius:22px;padding:26px 28px 24px;background:#1c1b1a;box-shadow:inset 0 1px rgba(255,255,255,.06),0 0 0 1px rgba(255,255,255,.09),0 30px 60px -20px rgba(0,0,0,.7);color:#eeeae4}
 #awQ .aw-top{display:flex;align-items:center;gap:18px}#awQ .aw-ring{position:relative;flex:none;width:92px;height:92px}#awQ .aw-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 #awQ circle{fill:none;stroke-width:5}#awQ .bg{stroke:rgba(255,255,255,.08)}#awQ .fg{stroke:var(--aw-acc,#b9a8ff);stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
@@ -1315,7 +1315,7 @@ function go(p){
   document.querySelectorAll('[data-go]').forEach(x=>{if(x.dataset.go===p)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
   document.body.classList.toggle('page-cal',p==='Calendar');document.body.classList.toggle('page-rep',p==='Report');document.body.classList.toggle('page-pap',p==='Papers');document.body.classList.toggle('page-foc',p==='Focus');document.body.classList.toggle('page-lib',p==='Library');document.body.classList.toggle('page-wo',p==='Workout');closePop();
   try{history.replaceState(null,'',p==='Home'?location.pathname+location.search:'#'+p.toLowerCase())}catch(e){}
-  if(p==="Calendar"){calAnimWk=null;renderWeek();renderMini();/* opens with now in view: 1 h of context above the current time when this week is on screen */requestAnimationFrame(()=>{const sc=$('#cScroll'),m=planMin();if(sc&&curKeys.includes(planKey())){/* a long day today or tomorrow: the grid opens at 03:00 */const tk=planKey(),nx=dkey(addDays(dOf(tk),1)),L=CS.long||{};sc.scrollTop=(L[tk]||L[nx])&&D0===LONG_START?0:Math.max(0,(Math.min(m,D1)-D0-60)/60*HH)}})}
+  if(p==="Calendar"){calAnimWk=null;renderWeek();renderMini();/* opens with now in view: 1 h of context above the current time when this week is on screen */requestAnimationFrame(()=>{const sc=$('#cScroll'),m=planMin();if(sc&&curKeys.includes(planKey())){/* a long day today or tomorrow: the grid opens at 03:00 */const tk=planKey(),nx=dkey(addDays(dOf(tk),1)),L=CS.long||{};sc.scrollTop=curKeys.some(x=>L[x])&&D0===LONG_START?0:Math.max(0,(Math.min(m,D1)-D0-60)/60*HH)}})}
   if(p==='Report'){rpAnimNext=true;renderReport()}
   if(p==='Papers')renderLib();
   if(p==='Focus'){fShow();cfRender()}
@@ -2144,7 +2144,8 @@ function renderWeek(){
   cBody.innerHTML=g+curKeys.map(k=>`<div class="col${CS.off[k]?' off':''}${k===tk?' today':''}" data-k="${k}">${evHtml(k)}${CS.off[k]?'<div class="offlbl">Day off</div>':''}${k===tk?nowLine():''}</div>`).join('');
   $('#cPrev').disabled=wk<=WMIN;$('#cNext').disabled=wk>=WMAX;
   /* blocks drop in only when the shown week changes, not on every tick or drag */
-  if(curKeys[0]!==calAnimWk){calAnimWk=curKeys[0];cBody.classList.remove('cal-anim');void cBody.offsetWidth;cBody.classList.add('cal-anim');clearTimeout(calAnimT);calAnimT=setTimeout(()=>cBody.classList.remove('cal-anim'),1200)}
+  document.body.classList.toggle('cal-long',D0===LONG_START);
+  if(curKeys[0]!==calAnimWk){calAnimWk=curKeys[0];if(D0===LONG_START){const sc3=$('#cScroll');if(sc3)requestAnimationFrame(()=>{sc3.scrollTop=0})}cBody.classList.remove('cal-anim');void cBody.offsetWidth;cBody.classList.add('cal-anim');clearTimeout(calAnimT);calAnimT=setTimeout(()=>cBody.classList.remove('cal-anim'),1200)}
 }
 var calAnimWk=null,calAnimT=0;
 function renderMini(){
@@ -2291,7 +2292,7 @@ function takeOff(k){
 }
 
 /* ---- popover: block editor ---- */
-function showPop(r){popRect=r;pop.style.maxHeight='';pop.classList.add('show');const bar=document.querySelector('#calPage .cbar'),bb=bar&&bar.offsetParent?bar.getBoundingClientRect():null,y0=bb&&bb.bottom>0?Math.round(bb.bottom)+8:10;/* v19: never cover the calendar title bar */if(pop.offsetHeight>innerHeight-y0-10)pop.style.maxHeight=(innerHeight-y0-10)+'px';const w=pop.offsetWidth,h=pop.offsetHeight;let x=r.right+10;if(x+w>innerWidth-10)x=r.left-w-10;if(x<10)x=Math.max(10,(innerWidth-w)/2);let y=Math.min(r.top,innerHeight-h-10);y=Math.max(y0,y);pop.style.left=x+'px';pop.style.top=y+'px'}
+function showPop(r){popRect=r;pop.style.maxHeight='';pop.classList.add('show');const bar=document.querySelector('#calPage .cbar'),bb=bar&&bar.offsetParent?bar.getBoundingClientRect():null,y0=bb&&bb.bottom>0?Math.round(bb.bottom)+8:10;/* v19: never cover the calendar title bar */if(pop.offsetHeight>innerHeight-y0-10)pop.style.maxHeight=(innerHeight-y0-10)+'px';const w=pop.offsetWidth,h=pop.offsetHeight;let x=r.right+10;if(x+w>innerWidth-10)x=r.left-w-10;if(x<10)x=Math.max(10,(innerWidth-w)/2);let y=Math.min(r.top,innerHeight-h-10);y=Math.max(y0,y);{/* opened from a day header: sit below the header row so every day name and date stays readable */const hb=cHead&&cHead.offsetParent?cHead.getBoundingClientRect().bottom:0;if(hb&&r.top<hb&&r.bottom<=hb+2){y=Math.max(y,Math.round(hb)+6);if(y+h>innerHeight-10)pop.style.maxHeight=Math.max(200,innerHeight-10-y)+'px'}}pop.style.left=x+'px';pop.style.top=y+'px'}
 function closePop(){if(pop)pop.classList.remove('show','ask');formEv=null;serPend=null}
 function openForm(ev,isNew,r){
   formEv=ev;formNew=isNew;fSubj=ev.subj||'phy';pop.classList.remove('ask');
@@ -2384,19 +2385,19 @@ function longCheck(k){const d=dOf(k),tk=planKey(),L=CS.long||{};
   return {ok:true}}
 /* one plain statement of what an 18-hour day is, used by the day sheet, the confirm dialog and the toasts */
 function longFrame(p){return {wake:'03:00',end:hm(p.end),rev:hm(p.end+15),off:hm(p.end+30),h:Math.round(p.studyH*10)/10}}
-function longLine(p){const f=longFrame(p);return '18-hour day. Wake '+f.wake+' · '+f.h+' h of study · sleep '+f.off}
-function longHtml(p){const f=longFrame(p);return '<b>18-hour day</b><br>Wake '+f.wake+' · '+f.h+' h of study · sleep '+f.off+'<br><small class="lg-nt">18 h = study plus short breaks; meals and workout not counted.</small>'}
+function longLine(p){const f=longFrame(p);return '18-hour day. Wake '+f.wake+' · '+f.h+'\u00a0h of study · sleep '+f.off}
+function longHtml(p){const f=longFrame(p);return '<b>18-hour day</b><br>Wake '+f.wake+' · '+f.h+'\u00a0h of study · sleep '+f.off+'<br><small class="lg-nt">Meals, workout and breaks are not counted.</small>'}
 function longDayP(k){const day=(CS.days[k]||[]).filter(x=>(x.kind==='class'||x.kind==='study'||x.kind==='paper')&&!x.user);if(!day.length)return null;return {studyH:day.reduce((a,x)=>a+x.e-x.s,0)/60,end:Math.max(...day.map(x=>x.e))}}
 function longSection(k){const c=longCheck(k);
   if(c.on){const q=longDayP(k);return '<p class="cp-p">'+(q?longHtml(q):'<b>18-hour day</b><br>Wake 03:00')+'</p><p class="cp-p">The night before ends at 21:00.</p>'+(k>planKey()?'<div class="cp-btns"><button data-a="longoff">Back to a normal day</button></div>':'<p class="cp-hint">It has started, so it cannot be changed back.</p>')}
-  LGL='';const cost=c.ok?longCost(k):'';
-  return '<p class="cp-p">One day a week can be an 18-hour day: up at 03:00, later classes pulled forward, bed at 21:00 the night before.</p>'+(LGL?'<p class="cp-p">If you make it one: '+esc(LGL)+'</p>':'')+(c.ok?'<p class="cp-cost" id="lgCost">'+cost+'</p>':'')+'<div class="cp-btns lg-b'+(c.ok?'':' lg-off')+'"><button data-a="long"'+(c.ok?'':' disabled aria-disabled="true" aria-describedby="lgWhy" title="'+esc(c.why)+'"')+'>Make this an 18-hour day</button>'+(c.ok?'':'<span class="cp-why" id="lgWhy">'+esc(c.why)+'</span>')+'</div>'}
+  const pv=c.ok?longPreview(k):null,cost=c.ok?longCost(k,pv):'';
+  return (pv&&pv.ok?'<p class="cp-p">'+longHtml(pv)+'</p><p class="cp-p">Later classes move up to this day. The night before ends at 21:00.</p>':c.ok?'<p class="cp-p">One day a week can be an 18-hour day: up at 03:00, later classes pulled forward, bed at 21:00 the night before.</p>':'')+(c.ok?'<p class="cp-cost" id="lgCost">'+cost+'</p>':'')+'<div class="cp-btns lg-b'+(c.ok?'':' lg-off')+'"><button data-a="long"'+(c.ok?'':' disabled aria-disabled="true" aria-describedby="lgWhy" title="'+esc(c.why)+'"')+'>Make this an 18-hour day</button>'+(c.ok?'':'<span class="cp-why" id="lgWhy">'+esc(c.why)+'</span>')+'</div>'}
 /* the cost, worked out on a copy of the plan when the day sheet opens (the real plan is put back) */
 let LGL='';
 /* which subject finishes later, and why: the other subject's classes were pulled forward first (turn order) */
-function longCause(p){const dd=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5),dc=p.f0.chem&&p.f1.chem?dd(p.f0.chem,p.f1.chem):0,dp=p.f0.phy&&p.f1.phy?dd(p.f0.phy,p.f1.phy):0,pl=n=>n+' day'+(n>1?'s':'');
+function longCause(p){const dd=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5),dc=p.f0.chem&&p.f1.chem?dd(p.f0.chem,p.f1.chem):0,dp=p.f0.phy&&p.f1.phy?dd(p.f0.phy,p.f1.phy):0,pl=n=>n+'\u00a0day'+(n>1?'s':'');
   if(dc>0&&dp<0)return 'Chemistry finishes '+pl(dc)+' later: the extra hours go to Physics classes first (turn order).';if(dp>0&&dc<0)return 'Physics finishes '+pl(dp)+' later: the extra hours go to Chemistry classes first (turn order).';return ''}
-function longCost(k){try{const p=longPreview(k);if(!p.ok||!p.f1)return 'See the cost before you confirm.';LGL=longLine(p);const dd=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5),w=(sj,nm)=>{const x=p.f0[sj]&&p.f1[sj]?dd(p.f0[sj],p.f1[sj]):0;return nm+(x>0?' finishes '+x+' day'+(x>1?'s':'')+' later':x<0?' finishes '+(-x)+' day'+(x<-1?'s':'')+' earlier':': no change')};const dc=p.f0.chem&&p.f1.chem?dd(p.f0.chem,p.f1.chem):0;const why=longCause(p);return esc(why?why+' '+(dc>0?w('phy','Physics'):w('chem','Chemistry'))+'.':w('chem','Chemistry')+', '+w('phy','Physics')+'.')}catch(e){return 'See the cost before you confirm.'}}
+function longCost(k,p0){try{const p=p0||longPreview(k);if(!p.ok||!p.f1)return 'See the cost before you confirm.';const dd=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5),w=(sj,nm)=>{const x=p.f0[sj]&&p.f1[sj]?dd(p.f0[sj],p.f1[sj]):0;return nm+(x>0?' finishes '+x+'\u00a0day'+(x>1?'s':'')+' later':x<0?' finishes '+(-x)+'\u00a0day'+(x<-1?'s':'')+' earlier':': no change')};const dc=p.f0.chem&&p.f1.chem?dd(p.f0.chem,p.f1.chem):0;const why=longCause(p);return esc(why?why+' '+(dc>0?w('phy','Physics'):w('chem','Chemistry'))+'.':w('chem','Chemistry')+', '+w('phy','Physics')+'.')}catch(e){return 'See the cost before you confirm.'}}
 const finBy=sj=>{let e='';for(const k in CS.days)if(k>e&&CS.days[k].some(x=>x.kind==='class'&&x.subj===sj&&!x.done))e=k;return e};
 /* what would happen: build it on a copy of the plan, read the result, put the plan back */
 function longPreview(k){const snap=JSON.stringify(CS),f0={phy:finBy('phy'),chem:finBy('chem')},loc={},nb=dkey(addDays(dOf(k),-1));
@@ -2447,11 +2448,11 @@ function longAsk(k){if(document.getElementById('longQ'))return;const c=longCheck
   const row=(a,b)=>'<tr><td style="white-space:nowrap;color:var(--ink-3)">'+a+'</td><td>'+b+'</td></tr>',h1=x=>x.toFixed(1).replace(/\.0$/,''),LF=p.ok?longFrame(p):{};
   const dd=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5);
   const fin=(sj,lab)=>{const a=p.f0[sj],b=(p.f1||{})[sj];if(!a||!b)return '';const x=dd(a,b);
-    return '<div>'+lab+' '+esc(fmtD(b))+(x>0?', <b style="color:#f0b45a;font-weight:500">'+x+' day'+(x>1?'s':'')+' later</b>':x<0?', '+(-x)+' day'+(x<-1?'s':'')+' earlier':', no change')+'</div>'};
+    return '<div>'+lab+' '+esc(fmtD(b))+(x>0?', <b style="color:#f0b45a;font-weight:500">'+x+'\u00a0day'+(x>1?'s':'')+' later</b>':x<0?', '+(-x)+'\u00a0day'+(x<-1?'s':'')+' earlier':', no change')+'</div>'};
   const mv=(p.moved||[]).slice(0,8).map(m=>'<div class="si">'+esc(m.t)+(m.from?' <small class="mq-live">from '+esc(fmtD(m.from))+'</small>':'')+'</div>').join('')+((p.moved||[]).length>8?'<div class="mq-live">and '+((p.moved||[]).length-8)+' more</div>':'');
   const nbx=(p.nbN?'<br>'+p.nbN+' catch-up block'+(p.nbN>1?'s':'')+' from that evening go back to the catch-up queue.':'')+(p.nbLostN>p.nbN?'<br>'+(p.nbLostN-p.nbN)+' more found no free slot and '+(p.nbLostN-p.nbN>1?'are':'is')+' dropped.':'')+(p.dropN?'<br>'+p.dropN+' practice block'+(p.dropN>1?'s are':' is')+' dropped (practice is not paid back).':'')+(p.notesN?'<br>That evening’s notes review joins tomorrow’s 03:10 consolidation.':'');
   d.innerHTML='<div class="v13c" tabindex="-1"><h2 id="lqH">Make '+esc(fmtD(k))+' an 18-hour day?</h2>'+(p.ok?'<p class="lq-ln">'+longHtml(p)+'</p>'+
-    '<div class="v13t"><table><tbody>'+row('The day','Wake '+LF.wake+', study ends '+LF.end+': '+LF.h+' h of study (meals, workout and breaks not counted).<br>'+h1(p.classH)+' h of that is classes, the rest is consolidation, recall and practice.'+(p.work?'<br>The 30-minute workout sits outside the study hours.':p.swim?'<br>No swim that Sunday.':'')+'<br>Review ends '+LF.rev+', screens off '+LF.off+'.')+
+    '<div class="v13t"><table><tbody>'+row('The day','Wake '+LF.wake+', study ends '+LF.end+': '+LF.h+'\u00a0h of study.<br>'+h1(p.classH)+'\u00a0h of that is classes, the rest is consolidation, recall and practice.'+(p.work?'<br>The 30-minute workout sits outside the study hours.':p.swim?'<br>No swim that Sunday.':'')+'<br>Review ends '+LF.rev+', screens off '+LF.off+'.')+
     row('Night before',esc(fmtD(p.nb))+': review at 20:30, in bed by 21:00. <span class="lq-am">Evening study after 20:30 is removed</span>; anything you ticked stays.'+nbx)+
     row('Classes moved to '+esc(fmtD(k)),mv||'None: nothing else fits.')+
     row('Class finish dates',fin('chem','Chemistry')+fin('phy','Physics')+(longCause(p)?'<div class="lq-cause">'+esc(longCause(p))+'</div>':''))+'</tbody></table></div>':'<p>This day could not be built as an 18-hour day.</p>')+
@@ -3086,11 +3087,11 @@ function missAsk(){if(document.getElementById('missQ'))return true;const {rows,y
   d.innerHTML=`<div class="v13c" tabindex="-1"><button type="button" class="mq-x" id="mqX" aria-label="Close. Ask me next time" title="Close (ask me next time)">&times;</button><h2 id="mqH">${rows.length===1?'One class is not ticked':rows.length+' classes are not ticked'}</h2>
     <p><b>Did it</b> ticks the class. <b>Missed it</b> plans the class again from tomorrow. Its review, recall and every class that needs it move after it.</p>${rows.some(e=>e.fixed)?'<p>A missed live class stays on its day; its recording joins your Maths catch-up.</p>':''}
     <div class="v13t"><table><thead><tr><th>Day</th><th>Time</th><th>Class</th><th>What happened</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>
-    <div class="mq-f"><span class="mq-n" id="mqN">Answer ${rows.length} more to save</span><button class="pbtn" id="mqLater" title="Asked again the next time you open the app">Ask me next time</button><button class="pbtn pri" id="mqOk" disabled>Save</button></div>
-    <p class="mq-sub">Ask me next time: nothing changes now.</p></div>`;
+    <p class="mq-note" id="mqNote" aria-live="polite"></p>
+    <div class="mq-f"><span class="mq-n" id="mqN">Answer ${rows.length} more to save</span><button class="pbtn" id="mqLater" title="Asked again the next time you open the app">Ask me next time</button><button class="pbtn pri" id="mqOk" disabled>Save</button></div></div>`;
   document.body.appendChild(d);const ok=d.querySelector('#mqOk');
   d.addEventListener('click',ev=>{const b=ev.target.closest('.mq-seg .pbtn');if(!b)return;const i=+b.dataset.i;ans[i]=b.dataset.v;
-    b.parentNode.querySelectorAll('.pbtn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));b.closest('tr').className=b.dataset.v==='miss'?'mq-m':'mq-d';{const tr=b.closest('tr'),nx=tr.nextElementSibling;if(nx&&nx.classList.contains('mq-nt'))nx.remove();if(b.dataset.v==='miss'){const e=rows[i],t=document.createElement('tr');t.className='mq-nt';t.innerHTML='<td></td><td colspan="3">'+(e.fixed?'Stays on its day. Its recording joins your Maths catch-up.':'Planned again from tomorrow. Every class that needs it moves after it.')+'</td>';tr.after(t)}}const n=Object.keys(ans).length;d.querySelector('#mqN').textContent=n<rows.length?'Answer '+(rows.length-n)+' more to save':'All '+rows.length+' answered';ok.disabled=n<rows.length});
+    b.parentNode.querySelectorAll('.pbtn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));b.closest('tr').className=b.dataset.v==='miss'?'mq-m':'mq-d';{/* one note slot under the table, always the same height, so the dialog never shifts when a class is marked missed */const ms=rows.filter((e,j)=>ans[j]==='miss');d.querySelector('#mqNote').textContent=!ms.length?'':(ms.some(e=>!e.fixed)?ms.filter(e=>!e.fixed).length+' missed: planned again from tomorrow, every class that needs it moves after it.':'')+(ms.some(e=>e.fixed)?(ms.some(e=>!e.fixed)?' ':'')+'Missed live class: stays on its day, its recording joins your Maths catch-up.':'')}const n=Object.keys(ans).length;d.querySelector('#mqN').textContent=n<rows.length?'Answer '+(rows.length-n)+' more to save':'All '+rows.length+' answered';ok.disabled=n<rows.length});
   d.querySelector('#mqLater').addEventListener('click',()=>d.remove());d.querySelector('#mqX').addEventListener('click',()=>d.remove());
   d.addEventListener('keydown',ev=>{if(ev.key==='Escape')d.remove()});
   ok.addEventListener('click',()=>{snapAct('missed classes');lastAct.miss=localStorage.getItem('lockin-miss-v1');/* Undo asks again */let did=0,mis=0;const f0=(classesFinish()||{}).k,m1=rows.find((e,i)=>ans[i]==='miss');
@@ -3151,7 +3152,7 @@ function rsSnap(sc){if(!sc)return;sc.style.flex='';sc.style.height='';sc.style.m
     if(n<1)n=1,tot=hh+rows[0].offsetHeight;if(n>=rows.length)return;
     sc.style.flex='none';sc.style.height=(tot+2)+'px';sc.style.scrollPaddingTop=hh+'px';if(sc._f)sc._f()})}
 function resetPlanAsk(){if(document.getElementById('rstQ'))return;
-  const tk=planKey(),tom=kOf(addDays(dOf(tk),1)),maxK=kOf(EXAM),st={from:tom,fresh:false,day1:false,own:'keep',state:'keep'};let pt=0,res=null,locked=false,showAll=false;
+  const tk=planKey(),tom=kOf(addDays(dOf(tk),1)),maxK=kOf(EXAM),st={from:tom,fresh:false,day1:false,own:'keep',state:'keep'};let pt=0,res=null,locked=false,showAll=false,late='';
   const d=document.createElement('div');d.id='rstQ';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','rstH');
   const seg=(n,a,b)=>`<span class="mq-seg" role="group" data-n="${n}"><button type="button" class="pbtn" data-v="${a[0]}" aria-pressed="true">${a[1]}</button><button type="button" class="pbtn" data-v="${b[0]}" aria-pressed="false">${b[1]}</button></span>`;
   d.innerHTML=`<div class="v13c rst-c" tabindex="-1"><h2 id="rstH">Reset plan</h2>
@@ -3176,7 +3177,7 @@ function resetPlanAsk(){if(document.getElementById('rstQ'))return;
   const calc=()=>{const my=++pt;$r('#rstP').innerHTML='<p class="rst-w">Calculating the new plan...</p>';$r('#rstS').innerHTML='';$r('#rstCq').innerHTML='';const g0=$r('#rstGo');if(g0)g0.disabled=true;res=null;
     setTimeout(()=>{if(my!==pt||!d.isConnected)return;let A=CS,B;try{B=rsBuild({from:st.from,fresh:st.fresh,own:st.own,state:st.state})}catch(e){console.warn('reset preview',e);$r('#rstP').innerHTML='<p class="rst-w">The preview could not be built.</p>';return}
       res=B;const F0=fin(A),F1=fin(B),T0=v13Ticks(A).length,T1=v13Ticks(B).length,D=rsDiff(A,B,st.from);
-      const LATE=[],fr=(lab,g)=>{const a=F0[g],b=F1[g],x=dd(a,b);if(a&&b&&x>14)LATE.push(lab+' finishes '+x+' days later.');return `<tr class="${a&&b&&x>14?'rst-lr':''}"><td>${lab}</td><td class="num">${a?esc(fmtD(a)):'none'}</td><td class="num">${b?esc(fmtD(b)):'none'}</td><td class="num ${x>0?'rst-late':''}">${!a||!b||!x?'same':(x>0?x+' d later':(-x)+' d earlier')}</td></tr>`};
+      const LATE=[],fr=(lab,g)=>{const a=F0[g],b=F1[g],x=dd(a,b);if(a&&b&&x>14)LATE.push(lab+' finishes '+x+'\u00a0days later.');return `<tr class="${a&&b&&x>14?'rst-lr':''}"><td>${lab}</td><td class="num">${a?esc(fmtD(a)):'none'}</td><td class="num">${b?esc(fmtD(b)):'none'}</td><td class="num ${x>0?'rst-late':''}">${!a||!b||!x?'same':(x>0?x+'\u00a0d later':(-x)+'\u00a0d earlier')}</td></tr>`};
       const rows=[...D.mv.map(m=>`<tr><td class="si">${esc(m.t)}</td><td class="num">${esc(fmtD(m.k))} ${hm(m.s)}</td><td class="num">${esc(fmtD(m.k2))} ${hm(m.s2)}</td></tr>`),
         ...D.add.map(m=>`<tr class="rst-ad"><td class="si">${esc(m.t)}</td><td>added</td><td class="num">${esc(fmtD(m.k2))} ${hm(m.s2)}</td></tr>`),
         ...D.gone.map(m=>`<tr class="rst-gn"><td class="si">${esc(m.t)}</td><td class="num">${esc(fmtD(m.k))} ${hm(m.s)}</td><td>removed</td></tr>`)];
@@ -3184,10 +3185,10 @@ function resetPlanAsk(){if(document.getElementById('rstQ'))return;
       const tick=st.fresh?(T1?`<b class="num">${T1}</b> tick${T1===1?'':'s'} before ${esc(fmtD(st.from))} stay visible as history. None count as learned.`:`No ticks before ${esc(fmtD(st.from))} to keep as history. Nothing counts as learned.`)+(T0>T1?` <span class="num">${T0-T1}</span> on or after it are cleared.`:''):(!T0?'No ticks to keep.':T1===T0?`All <b class="num">${T0}</b> tick${T0===1?'':'s'} kept.`:`<b class="num">${T1}</b> of <b class="num">${T0}</b> ticked blocks kept.`);
       $r('#rstS').innerHTML=`<table class="rst-t"><thead><tr><th>Finish date</th><th>Before</th><th>After</th><th></th></tr></thead><tbody>${fr('Chemistry classes','chem')}${fr('Physics classes','phy')}${fr('Maths catch-up','mcu')}</tbody></table>
         `;
-      $r('#rstCq').innerHTML=(LATE.length?`<p class="rst-cn">${LATE.map(esc).join(' ')}</p>`:'')+`<p class="rst-s">${tick}${st.day1?' '+esc(fmtD(st.from))+' becomes Day 1.':''}</p>`;
-      $r('#rstP').innerHTML=`<h3>Where classes moved <small class="num">${D.mv.length} moved · ${D.add.length} added · ${D.gone.length} removed</small></h3>
-        <p class="rst-w">Moved: on a different day or time. Added: only in the new plan. Removed: in the old plan from this date on, not in the new one.</p>
-        <div class="rst-lw${showAll?' rst-open':' rst-fold'}" id="rstLw"><div class="v13t rst-l2" tabindex="0" role="region" aria-label="Classes that moved"><table><thead><tr><th>Class</th><th>Before</th><th>After</th></tr></thead><tbody>${body}${rows.length?'':'<tr><td colspan="3" class="rst-w">No class changes day or time.</td></tr>'}</tbody></table></div></div>${rows.length>FOLD?`<button type="button" class="pbtn rst-all" id="rstAll" aria-expanded="${showAll}">${showAll?'Show fewer':'Show all '+rows.length}</button>`:''}`;
+      late=LATE.join(' ');$r('#rstCq').innerHTML=`<p class="rst-s">${tick}${st.day1?' '+esc(fmtD(st.from))+' becomes Day 1.':''}</p>`;
+      $r('#rstP').classList.toggle('rst-pe',!rows.length);$r('#rstP').innerHTML=`<h3>Where classes moved <small class="num">${D.mv.length} moved · ${D.add.length} added · ${D.gone.length} removed</small></h3>
+        ${rows.length?'<p class="rst-w">Moved: on a different day or time. Added: only in the new plan. Removed: in the old plan from this date on, not in the new one.</p>':''}
+        ${rows.length?`<div class="rst-lw${showAll?' rst-open':' rst-fold'}" id="rstLw"><div class="v13t rst-l2" tabindex="0" role="region" aria-label="Classes that moved"><table><thead><tr><th>Class</th><th>Before</th><th>After</th></tr></thead><tbody>${body}</tbody></table></div></div>`:'<p class="rst-w rst-none">No class changes day or time.</p>'}${rows.length>FOLD?`<button type="button" class="pbtn rst-all" id="rstAll" aria-expanded="${showAll}">${showAll?'Show fewer':'Show all '+rows.length}</button>`:''}`;
       {const lw=$r('#rstLw'),sc=lw&&lw.firstElementChild;if(sc){const f=()=>{lw.classList.toggle('sh-t',sc.scrollTop>4);lw.classList.toggle('sh-b',sc.scrollTop+sc.clientHeight<sc.scrollHeight-4)};sc.addEventListener('scroll',f,{passive:true});sc._f=f;rsSnap(sc);requestAnimationFrame(f)}}
       const g=$r('#rstGo');if(g)g.disabled=false;requestAnimationFrame(fo)},40)};
   const fo=()=>{const o=$r('#rstO');if(o)o.classList.toggle('sh-b',o.scrollTop+o.clientHeight<o.scrollHeight-4)};$r('#rstO').addEventListener('scroll',fo,{passive:true});addEventListener('resize',fo);
@@ -3206,7 +3207,7 @@ function resetPlanAsk(){if(document.getElementById('rstQ'))return;
   const lock=on=>{locked=on;d.classList.toggle('rst-lock',on);O.inert=on;O.setAttribute('aria-disabled',String(on));if(on)O.querySelectorAll('input,button').forEach(b=>{b.dataset.wasDis=b.disabled?'1':'';b.disabled=true});else O.querySelectorAll('input,button').forEach(b=>{b.disabled=b.dataset.wasDis==='1';delete b.dataset.wasDis})};
   function confirmStep(){/* second step, same dialog: the options are locked, nothing changes until Confirm */
     if(!res)return;lock(true);F.classList.add('rst-conf');
-    F.innerHTML=`<span class="mq-n" id="rstN" role="alert"><b>Warning.</b> This rewrites the plan from ${esc(fmtD(st.from))}${st.day1?' and makes it Day 1':''}${st.fresh?', and none of your ticks count as learned':''}. Your old plan is saved as a copy.</span><button type="button" class="pbtn" id="rstBack">Back</button><button type="button" class="pbtn" id="rstOk">Confirm reset</button>`;
+    F.innerHTML=`<span class="mq-n" id="rstN" role="alert"><b>Warning.</b> This rewrites the plan from ${esc(fmtD(st.from))}${st.day1?' and makes it Day 1':''}${st.fresh?', and none of your ticks count as learned':''}. ${late?esc(late)+' ':''}Your old plan is saved as a copy.</span><button type="button" class="pbtn" id="rstBack">Back</button><button type="button" class="pbtn" id="rstOk">Confirm reset</button>`;
     $r('.v13c').focus();requestAnimationFrame(fo);
     $r('#rstBack').addEventListener('click',()=>{lock(false);draw();F.classList.remove('rst-conf');F.innerHTML=foot0;wire();$r('#rstGo').disabled=!res;$r('#rstGo').focus()});
     $r('#rstOk').addEventListener('click',apply)}
@@ -3224,7 +3225,7 @@ function resetPlanAsk(){if(document.getElementById('rstQ'))return;
     if(d1)sysCleanBefore(st.from);
     pt++;d.remove();
     try{renderWeek();renderMini();renderRoutine();renderCU()}catch(e){console.warn(e)}try{window.ShadowProtocol&&ShadowProtocol.render()}catch(e){}
-    const f1=fin(CS),x=dd(f0.chem,f1.chem),y=dd(f0.phy,f1.phy),w=(a,n)=>n?` (${Math.abs(n)} d ${n>0?'later':'earlier'})`:'';
+    const f1=fin(CS),x=dd(f0.chem,f1.chem),y=dd(f0.phy,f1.phy),w=(a,n)=>n?` (${Math.abs(n)} d ${n>0?'later':'earlier'})`:'';
     undoToast(`Plan rebuilt from ${fmtD(st.from)}.${st.day1?' It is Day 1.':''} Chemistry classes now finish ${f1.chem?fmtD(f1.chem):'-'}${w(0,x)}, Physics ${f1.phy?fmtD(f1.phy):'-'}${w(0,y)}.`)}
   wire();draw();calc();setTimeout(()=>$r('.v13c').focus(),30)}
 /* Escape closes the Reset and 18-hour-day dialogs wherever focus is, and never also leaves Calendar full screen */
