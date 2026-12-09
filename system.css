@@ -653,3 +653,97 @@ html.sx-fs{overflow:hidden}
 #shx .sx-mcue[hidden]{display:none}
 html.shadow #shx .sx-du .sx-go,html.shadow #shx .sx-du.now .sx-go{background:#eceeec;color:#151515;box-shadow:none}
 html.shadow #shx .sx-unit{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow:hidden;text-overflow:ellipsis;border-radius:16px;line-height:1.3;padding:6px 14px;max-width:46%;text-align:left}
+
+/* ================= DIALOG THEME (r4, 9 Dec 2026): Reset, 18-hour day, missed classes, plan check, lighter-day =================
+   One place for the look. Same recipe as #shx .sx-pl (panel), .sx-ph h3 (headings), .sx2-btn (buttons), cool --sx-p2 table heads. */
+html.shadow #v13chk,html.shadow #lightQ,html.shadow #missQ,html.shadow #longQ,html.shadow #rstQ{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:var(--font)}
+html.shadow .v13c{font-family:var(--font);gap:12px;padding:22px 24px;border-radius:18px;border:0;color:var(--sx-ink);
+  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.008)),var(--sx-p1);
+  box-shadow:inset 0 1px rgba(255,255,255,.06),0 0 0 1px var(--sx-ln2),0 30px 80px rgba(0,0,0,.65)}
+html.shadow .v13c h2{font:600 20px/1.25 var(--font);letter-spacing:-.01em;color:var(--sx-ink)}
+html.shadow .v13c p{font:400 14px/1.5 var(--font);color:var(--sx-i2)}
+html.shadow .v13c b{color:var(--sx-ink);font-weight:600}
+html.shadow .v13c .num,html.shadow .v13c .mq-t{font-family:var(--sx-mono);font-variant-numeric:tabular-nums}
+html.shadow .v13c .mq-live,html.shadow .v13c small{color:var(--sx-i3);font-size:12.5px}
+html.shadow .v13c .si{font-family:var(--si)}
+html.shadow .v13t{border:0;border-radius:12px;background:var(--sx-p1);box-shadow:inset 0 0 0 1px var(--sx-ln)}
+html.shadow .v13t th{background:var(--sx-p2);color:var(--sx-i3);font:500 11.5px var(--font);letter-spacing:.06em;text-transform:uppercase}
+html.shadow .v13t th,html.shadow .v13t td{border-bottom:1px solid var(--sx-ln)}
+html.shadow .v13t tbody tr:last-child td{border-bottom:0}
+html.shadow .v13c tr.lq-r td:first-child{font:500 11.5px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--sx-i3)}
+/* buttons = .sx2-btn: secondary p2 with ring, primary white */
+html.shadow .v13c .pbtn,html.shadow #v13chk .pbtn,html.shadow #lightQ .pbtn{border:0;cursor:pointer;font:500 14px var(--font);padding:9px 16px;border-radius:12px;background:var(--sx-p2);color:var(--sx-ink);box-shadow:inset 0 1px rgba(255,255,255,.08),0 0 0 1px var(--sx-ln2);transition:background .15s,transform .1s}
+html.shadow .v13c .pbtn:hover{background:var(--sx-p3)}html.shadow .v13c .pbtn:active{transform:translateY(1px)}
+html.shadow .v13c .pbtn.pri,html.shadow #missQ #mqOk,html.shadow #longQ #lqOk,html.shadow #rstQ #rstGo{background:#eceeec;color:#0b0c0c;box-shadow:none}
+html.shadow .v13c .pbtn.pri:hover{background:#fff}
+html.shadow .v13c .pbtn:disabled{opacity:.4;cursor:not-allowed}
+html.shadow .v13c .pbtn:focus{outline:none;box-shadow:inset 0 1px rgba(255,255,255,.08),0 0 0 1px var(--sx-ln2)}
+html.shadow .v13c .pbtn.pri:focus{box-shadow:none}
+html.shadow .v13c .pbtn:focus-visible,html.shadow #rstQ input:focus-visible{outline:2px solid rgba(238,234,228,.85);outline-offset:2px}
+html.shadow .v13c:focus{outline:none}html.shadow .v13c:focus-visible{outline:2px solid rgba(238,234,228,.5);outline-offset:2px}
+/* segmented choices (Did it / Missed it, Keep / Remove ...): small pills like .sx2-btn.sm */
+html.shadow .mq-seg .pbtn{padding:6px 12px;font-size:12.5px;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1px var(--sx-ln2);color:var(--sx-i2)}
+html.shadow .mq-seg .pbtn:hover{background:var(--sx-p2);color:var(--sx-ink)}
+html.shadow #missQ .mq-seg .pbtn[aria-pressed="true"],html.shadow #rstQ .mq-seg .pbtn[aria-pressed="true"]{background:#eceeec;color:#0b0c0c;box-shadow:none}
+html.shadow #missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="false"]{color:var(--sx-i2);border:0;box-shadow:inset 0 0 0 1px var(--sx-ln2)}
+html.shadow #missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="true"]{background:#f0b45a;color:#1a1408;box-shadow:none}
+html.shadow #missQ #mqOk:disabled{background:var(--sx-p2);color:var(--sx-i3);box-shadow:inset 0 0 0 1px var(--sx-ln2);opacity:1}
+html.shadow #missQ tr.mq-m td:first-child{color:#f0b45a}html.shadow #missQ tr.mq-d td:first-child{color:var(--sx-i3)}
+html.shadow .mq-n{color:var(--sx-i2);font:400 13px var(--font)}
+/* Reset dialog */
+html.shadow #rstQ .rst-l{font:500 11.5px var(--font);letter-spacing:.06em;color:var(--sx-i3)}
+html.shadow #rstQ .rst-p{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.008)),var(--sx-p1);border:0;box-shadow:inset 0 1px rgba(255,255,255,.05),0 0 0 1px var(--sx-ln);border-radius:14px}
+html.shadow #rstQ .rst-p h3{font:600 14px var(--font);color:var(--sx-ink)}
+html.shadow #rstQ .rst-t th{color:var(--sx-i3);font:500 11.5px var(--font);letter-spacing:.06em;text-transform:uppercase}
+html.shadow #rstQ .rst-t td{border-top:1px solid var(--sx-ln)}
+html.shadow #rstQ .rst-dt b{font:500 14px var(--sx-mono)}
+html.shadow #rstQ .rst-ck{font:400 14px var(--font)}html.shadow #rstQ .rst-ck input{accent-color:#eceeec}
+html.shadow #rstQ .rst-late,html.shadow #rstQ .rst-wn,html.shadow #rstQ .mq-n.rst-bad,html.shadow #rstQ .rst-conf .mq-n{color:#f0b45a}
+html.shadow #rstQ #rstGo:disabled{background:var(--sx-p2);color:var(--sx-i3);border:0;box-shadow:inset 0 0 0 1px var(--sx-ln2);opacity:1}
+html.shadow #rstQ #rstOk{background:#f0b45a;color:#1a1408;border:0;box-shadow:none}html.shadow #rstQ #rstOk:hover{background:#f6c680}
+html.shadow #rstQ #rstOk:focus-visible{outline:2px solid rgba(238,234,228,.85);outline-offset:2px}
+/* 18-hour day */
+html.shadow #longQ .lq-am{color:#f0b45a}
+html.shadow #longQ .v13t td:first-child{width:150px}
+/* Calendar pop-up buttons and toasts use the same tokens */
+html.shadow #calPop .cp-btns button[aria-disabled="true"]{background:var(--sx-p2)!important;border:0!important;color:var(--sx-i2)!important;box-shadow:inset 0 0 0 1px var(--sx-ln2)!important}
+html.shadow #toast,html.shadow #calToast{font-family:var(--font);border-radius:14px;box-shadow:0 0 0 1px var(--sx-ln2),0 18px 50px rgba(0,0,0,.6)!important;border:0!important}
+/* Reset: the moved-classes list has a fixed height, scroll shadows and a Show all toggle */
+html.shadow #rstQ .rst-lw{position:relative;display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+html.shadow #rstQ .rst-lw>.rst-l2{flex:1 1 auto;min-height:120px;border-radius:12px}
+html.shadow #rstQ .rst-fold>.rst-l2{max-height:300px}
+html.shadow #rstQ .rst-fold tr[data-x]{display:none}
+html.shadow #rstQ .rst-lw::before,html.shadow #rstQ .rst-lw::after{content:'';position:absolute;left:1px;right:1px;height:26px;pointer-events:none;z-index:3;opacity:0;transition:opacity .15s}
+html.shadow #rstQ .rst-lw::before{top:31px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+html.shadow #rstQ .rst-lw::after{bottom:1px;border-radius:0 0 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+html.shadow #rstQ .rst-lw.sh-t::before,html.shadow #rstQ .rst-lw.sh-b::after{opacity:1}
+html.shadow #rstQ .rst-all{align-self:flex-start;padding:6px 12px;font-size:12.5px;border-radius:999px}
+html.shadow #rstQ .rst-why{color:#f0b45a;font-weight:500}
+/* missed-classes dialog: the line under the buttons */
+html.shadow #missQ .mq-sub{margin:-2px 0 0;text-align:right;font-size:12.5px;color:var(--sx-i3)}
+/* active-watching prompt: outcome line, cool inputs */
+html.shadow #awQ .aw-o{color:var(--sx-i2)}html.shadow #awQ .aw-pt input{background:var(--sx-p2);border-color:var(--sx-ln2)}html.shadow #awQ .aw-h{color:var(--sx-i3)}
+/* ---- Home / Focus items (round 4) ---- */
+html.shadow #shx .sx-m .sx-go,html.shadow #shx .sx-m.mib .sx-go{background:#eceeec;color:#151515;box-shadow:none}
+#shx .sx-mcue{position:static;transform:none;align-self:center;flex:none;margin:-6px 0 0;bottom:auto;left:auto}
+#shx .sx-rn{margin-top:8px;color:var(--sx-i2)}#shx .sx-rn b{font:500 12.5px var(--sx-mono);color:var(--sx-ink)}
+/* hatched "waiting" blocks: the text sits on a solid chip */
+.sx-nd.lock>*{opacity:1}.sx-nd.lock small{color:var(--sx-i3)}
+.sx-nd.lock b{background:var(--sx-p2);color:var(--sx-i2);padding:2px 7px;border-radius:7px;width:fit-content;max-width:100%;box-sizing:border-box}
+#sxFoc .sxf-ch .sxf-mt{border:0;background:none;padding:0;font:inherit;color:#f0b45a;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#sxFoc .sxf-ch .sxf-mt:focus-visible{outline:2px solid rgba(238,234,228,.85);outline-offset:2px;border-radius:3px}
+/* full-screen Focus: Pause is the big primary, Quit is a quiet text button, Exit is secondary */
+#sxFs .fs-ctl{align-items:center;gap:14px}
+#sxFs .fs-ctl .fs-p{min-width:200px;padding:16px 36px;font-size:18px;border-radius:14px}
+#sxFs .fs-ctl #fsQuit{min-width:0;background:none;box-shadow:none;color:var(--sx-i2);padding:10px 14px;order:3;text-decoration:underline;text-underline-offset:4px}
+#sxFs .fs-ctl #fsQuit:hover{background:none;color:var(--sx-ink)}#sxFs .fs-ctl #fsQuit.warn{color:#f0b45a}
+#sxFs .fs-ctl #fsExit{order:2}
+#sxFoc .sxf-sl{margin-top:14px;padding-top:12px;border-top:1px solid var(--sx-ln)}
+#sxFoc .sxf-sl h4{margin:0 0 6px;font:500 11.5px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--sx-i3)}
+#sxFoc .sxf-sl>div:not(.sxf-lt){display:flex;gap:12px;padding:5px 0;font-size:13.5px;color:var(--sx-i2);border-top:1px solid var(--sx-ln)}#sxFoc .sxf-sl>div:not(.sxf-lt):first-of-type{border-top:0}
+#sxFoc .sxf-sl .num{font-size:12px;color:var(--sx-i3)}#sxFoc .sxf-sl b.num{color:var(--sx-ink);font-size:13px}
+#sxFoc .sxf-lt{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--sx-ln);font-size:13.5px;color:var(--sx-i2)}#sxFoc .sxf-lt b{font:500 14px var(--sx-mono);color:var(--sx-ink)}
+@media (min-height:950px) and (min-width:1500px){#sxFoc #sxfRing{width:min(620px,60vh);height:min(620px,60vh)}#sxFoc .sxf-in b{font-size:clamp(110px,13vh,150px)}}
+html.shadow #longQ .lq-ln{font:500 14px/1.4 var(--font);color:var(--sx-ink)}
+#calPop .lg-off button{flex:none}#calPop .lg-off .cp-why{font-weight:400;color:var(--sx-i2);font-size:12.5px;line-height:1.4}
+html.shadow .mq-seg{display:inline-flex;gap:6px;flex-wrap:wrap}

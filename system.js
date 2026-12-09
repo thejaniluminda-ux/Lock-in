@@ -198,6 +198,8 @@ function shell(){box.innerHTML=`<div class="sx-bar"><div class="sx-crumb">Shadow
       <div class="sx-graph" id="sxGraph"><div class="sx-cols" id="sxCols"></div><svg id="sxG"></svg></div>
       <div class="sx-leg"><span class="lg-n"><i class="n"></i>now</span><span><i></i>done</span><span><i class="d"></i>ahead</span><span class="lg-h">Hatched = waiting on a missed block</span></div></section>
     <div class="sx-col"><section class="sx-pl" id="sxMast"></section><section class="sx-pl sx-rec" id="sxRec"></section><section class="sx-pl sx-radio" id="sxRadio"></section></div></div>`;for(const k in PSIG)delete PSIG[k]}
+/* when behind the race: the one thing to do next */
+function raceNext(){try{const m=nowMin(),L=(CS.days[todayK()]||[]).filter(e=>isStudy(e)&&e.e>m).sort((a,b)=>a.s-b.s),b=L[0];if(!b)return '';return `<p class="sx-cap sx-rn">${b.s<=m?'Now':'Next'}: Focus on the <b class="num">${hm(b.s)}</b> block</p>`}catch(e){return ''}}
 function rankHtml(T,lv,rank){const [nl,nr]=nextRank(lv.L),S=shadow(),seg=14,f=Math.floor(lv.into/lv.need*seg);
   let race;if(!S.days.length)race=`<div class="sx-g"><b class="num">${fmH(S.youTot)}</b><span>verified today</span></div><p class="sx-cap">Your shadow is built from your own timed Focus sessions. It appears after your first full day of them.</p>`;
   else{const T0=(CS.long&&CS.long[todayK()])?LONG_START:390,g=S.you-S.at(nowMin()),W=260,x=t=>((t-T0)/(1500-T0)*W).toFixed(1),mx=Math.max(60,S.at(1500),S.you)*1.1,y=v=>(38-(v/mx)*36).toFixed(1);
@@ -205,7 +207,7 @@ function rankHtml(T,lv,rank){const [nl,nr]=nextRank(lv.L),S=shadow(),seg=14,f=Ma
     const yl=pts(Math.min(nowMin(),1500)).map((t,i)=>(i?'L':'M')+x(t)+' '+y(cumAt(todayK(),t))).join(' '),sl=pts(1500).map((t,i)=>(i?'L':'M')+x(t)+' '+y(S.at(t))).join(' ');
     race=`<div class="sx-g"><b class="num">${g===0?'0:00':(g>0?'+':'−')+fmH(Math.abs(g))}</b><span>${g>0?'ahead of':g<0?'behind':'level with'} ${S.foe}</span></div>
       <svg viewBox="0 0 ${W} 40" preserveAspectRatio="none"><path class="sl" d="${sl}"/><path class="yl" d="${yl}"/></svg>
-      <div class="sx-who"><span>You today <b>${fmH(S.you)} h</b></span><span>${S.Foe} by now <b>${fmH(S.at(nowMin()))} h</b></span></div>`}
+      <div class="sx-who"><span>You today <b>${fmH(S.you)} h</b></span><span>${S.Foe} by now <b>${fmH(S.at(nowMin()))} h</b></span></div>${g<0?raceNext():''}`}
   return `<div class="sx-lvl"><b id="sxLvN">${lv.L}</b><div><span>${rank}</span><small>Level ${lv.L} · next rank ${nr} at level ${nl}</small></div></div>
     <div class="sx-segs" id="sxXp">${segHtml(seg,f)}</div><div class="sx-xpr"><span><b>${lv.into}</b> / ${lv.need} XP</span><em>+${T.today} XP today</em></div>
     <div class="sx-sr"><div class="sx-t"><span>${S.plan?'Race vs the plan':'Shadow race'}</span><small>${S.plan?(dayNo()<=7?'days 1-7 · Focus only':'no sessions yet · Focus only'):'finished Focus sessions only'}</small></div>${race}
@@ -221,7 +223,7 @@ function misHtml(){const M=missions(),tk=todayK(),m=nowMin(),b=mib(tk);if(!M.len
       <div class="cnt"><span><b>${a}</b> of ${bb}</span><span>${cur?'<button class="sx-go" data-begin>Focus</button>':r}</span></div><div class="sx-segs sm">${segHtml(n,f)}</div></div>`}).join('')+((()=>{/* round 3: on short screens Rest of today gives way so every mission card fits */const L=innerHeight<=820?[]:(CS.days[tk]||[]).filter(e=>isStudy(e)&&e.s>=m).sort((x,y)=>x.s-y.s).slice(0,5);return L.length?`<div class="sx-rest"><h4>Rest of today</h4>${L.map(e=>`<div><span class="num">${hm(e.s)}</span><i class="sx2-dot" style="--sj:${SJC[e.subj]||'#8b928d'}"></i><span class="si">${esc2(e.title)}</span></div>`).join('')}</div>`:''})())}
 function mastHtml(){let G=[];try{const last=mqLast();for(const sj of ['chem','phy'])for(const g of mqGroups(sj)){const m=mqMast(sj,g,last);G.push({k:g.k,n:m.n,m:m.m,gain:g.per*(1-m.m)})}}catch(e){}
   if(!G.length)return `<div class="sx-ph"><div><h3>Mastery</h3><p>Weights file not loaded yet</p></div></div>`;
-  const tried=G.filter(g=>g.n>=5).sort((a,b)=>a.m-b.m),weak=tried.slice(0,3);for(const g of G.filter(g=>g.n<5).sort((a,b)=>b.gain-a.gain))if(weak.length<3)weak.push(g);
+  const tried=G.filter(g=>g.n>=5).sort((a,b)=>a.m-b.m);const NW=innerHeight>950?7:3,weak=tried.slice(0,NW);for(const g of G.filter(g=>g.n<5).sort((a,b)=>b.gain-a.gain))if(weak.length<NW)weak.push(g);
   const C=52,rnd=s=>{let x=Math.sin(s)*1e4;return x-Math.floor(x)};let dots='';
   G.forEach((g,i)=>{const a=rnd(i+3)*Math.PI*2,r=g.n?8+(1-g.m)*40:46,X=C+r*Math.cos(a),Y=C+r*Math.sin(a),w=weak.includes(g);dots+=w?`<circle cx="${X}" cy="${Y}" r="4.5" fill="none" stroke="#eceeec" stroke-width="1.2"/><circle cx="${X}" cy="${Y}" r="1.8" fill="#eceeec"/>`:`<circle cx="${X}" cy="${Y}" r="1.8" fill="rgba(236,238,236,${g.n?.6:.25})"/>`});
   return `<div class="sx-ph"><div><h3>Mastery</h3><p>Paper I units · closer to the centre = stronger</p></div></div>
@@ -329,7 +331,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#earlyBtn'))earlyOpen
 /* missions column: a fade and "more below" cue while there is more to scroll (26 Nov 2026) */
 function misMore(){const m=box&&box.querySelector('#sxMis');if(!m)return;
   const f=()=>{const more=m.scrollHeight>m.clientHeight+4&&m.scrollTop+m.clientHeight<m.scrollHeight-4;m.classList.toggle('sx-more',more);
-    let c=m.parentElement.querySelector('.sx-mcue');if(!c){c=document.createElement('div');c.className='sx-mcue';c.setAttribute('aria-hidden','true');m.parentElement.appendChild(c)}
+    let c=m.parentElement.querySelector('.sx-mcue');if(!c){c=document.createElement('div');c.className='sx-mcue';c.setAttribute('aria-hidden','true');m.after(c)}/* its own row under the list, never over the text */
     if(!more){c.hidden=true;return}const lim=m.getBoundingClientRect().bottom-6;let n=0;m.querySelectorAll('.sx-m,.sx-du').forEach(x=>{if(x.getBoundingClientRect().bottom>lim)n++});
     c.textContent=(n||1)+' more below';c.hidden=false};
   requestAnimationFrame(f);if(!m.__mm){m.__mm=1;m.addEventListener('scroll',f,{passive:true});addEventListener('resize',f)}}
@@ -552,7 +554,7 @@ function focBlk(){const{b,cur}=blockNow(),el=q1('#sxfBlk');if(!el)return;
   const ch=chainOf(nodeOf(b)),tk=todayK();
   el.innerHTML=`<div class="lbl">${cur?'Current block':'Next block · starts '+hm(b.s)}</div><h2 class="sxf-t si">${esc2(b.title)}</h2><div class="sxf-tm num${cur?' on':''}">${hm(b.s)} – ${hm(b.e)}</div><div class="sx2-cap"><i class="sx2-dot" style="--sj:${SJC[b.subj]||'#8b928d'}"></i>${SUBJ[b.subj]||'Paper'} · ${kind}</div>
     ${ch.length>1?`<div class="lbl" style="margin-top:14px">Blueprint chain</div><div class="sxf-ch">${ch.map(([n,r])=>{const dn=liveDone(n),miss=!dn&&(n.date<tk||(n.date===tk&&n.e<=nowMin()))&&r!=='now';
-      return `<div class="c ${r==='now'?'now':dn?'ok':miss?'miss':r==='unl'?'lock':''}"><span class="si">${esc2(n.title).replace(/ (\d+)$/,' $1')}</span><small>${r==='now'?(cur?'now':hm(n.s)):r==='pre'?(dn?'done':miss?'missed':dShort(n.date)):r==='unl'?dShort(n.date)+' · unlocks':dShort(n.date)}</small></div>`}).join('')}</div>`:''}
+      return `<div class="c ${r==='now'?'now':dn?'ok':miss?'miss':r==='unl'?'lock':''}"><span class="si">${esc2(n.title).replace(/ (\d+)$/,' $1')}</span><small>${r==='now'?(cur?'now':hm(n.s)):r==='pre'?(dn?'done':miss?`<button type="button" class="sxf-mt" data-missgo data-d="${n.date}" data-s="${n.s}" title="Open the missed-classes question or that day in the Calendar">missed</button>`:dShort(n.date)):r==='unl'?dShort(n.date)+' · unlocks':dShort(n.date)}</small></div>`}).join('')}</div>`:''}
     ${(()=>{const L=(CS.days[tk]||[]).filter(e=>isStudy(e)&&e.s>=b.e&&e!==b).sort((x,y)=>x.s-y.s).slice(0,innerHeight>1000?8:innerHeight>900?6:3);return L.length?`<div class="lbl" style="margin-top:14px">Later today</div><div class="sxf-later">${L.map(e=>`<div><span class="num">${hm(e.s)}</span><i class="sx2-dot" style="--sj:${SJC[e.subj]||'#8b928d'}"></i><span class="si">${esc2(e.title)}</span></div>`).join('')}</div>`:''})()}`}
 function cfListF(){const el=q1('#sxfCfL');if(!el)return;const tk=todayK(),L=(typeof CF!=='undefined'?CF:[]).filter(x=>x.d===tk).slice(-3).reverse();
   el.innerHTML=L.map(x=>`<div class="q"><span class="num">${x.ok?'✓':'?'}</span><span>${esc2(x.q)}</span></div>`).join('');
@@ -566,9 +568,9 @@ function raceSvg(S,tk){const t0=(CS.long&&CS.long[tk])?LONG_START:390,t1=1500,/*
 function focRace(){const el=q1('#sxfRace');if(!el)return;const tk=todayK(),S=shadow(),m=nowMin(),sh=S.days.length?S.at(m):null,you=S.you;
   if(sh==null){el.innerHTML=`<div class="sx2-cap">Today vs your shadow · finished sessions only</div><div class="sxf-big num">${fmH(you)}</div><div class="sx2-cap">focused today</div>${you?raceSvg(S,tk):""}<p class="sxf-note">Your shadow forms from your best 3 of the last 7 days. Finish sessions today and tomorrow you race them.</p>`;return}
   const df=you-sh,f=FMODES[fMode].f;
-  el.innerHTML=`<div class="sx2-cap">Today vs ${S.foe}${S.plan?' (days 1 to 7)':''} · finished sessions only</div><div class="sxf-big num">${df>=0?'+':'−'}${fmH(Math.abs(df))}</div><div class="sx2-cap">${df>0?'ahead of '+S.foe:df<0?'behind '+S.foe:'even with '+S.foe}</div>${raceSvg(S,tk)}
+  el.innerHTML=`<div class="sx2-cap">Focus time today vs ${S.foe}${S.plan?' (days 1 to 7)':''} · finished sessions only</div><div class="sxf-big num">${df>=0?'+':'−'}${fmH(Math.abs(df))}</div><div class="sx2-cap">${df>0?'ahead of '+S.foe+' at '+hm(m):df<0?'behind '+S.foe+' at '+hm(m):'even with '+S.foe+' at '+hm(m)}</div>${raceSvg(S,tk)}
     <div class="sx2-row"><span>You</span><b class="num">${fmH(you)} h</b></div><div class="sx2-row"><span>${S.Foe} at ${hm(m)}</span><b class="num">${fmH(sh)} h</b></div>
-    ${fRun&&fPhase==='focus'?`<p class="sxf-note">Finish this session and you are <b class="num">${df+f>=0?'+':'−'}${fmH(Math.abs(df+f))}</b>.</p>`:''}`}
+    ${fRun&&fPhase==='focus'?`<p class="sxf-note">If this ${f}-minute session finishes, the gap to ${S.foe} (as now) becomes <b class="num">${df+f>=0?'+':'−'}${fmH(Math.abs(df+f))}</b> ${df+f>=0?'ahead':'behind'}.</p>`:''}`}
 function recallItem(){try{const due=mbDueNow();const L=due.length?due:MB.filter(m=>!m.ok);if(!L.length)return null;return L[Math.floor(Date.now()/36e5)%L.length]}catch(e){return null}}
 function focSide(){const el=q1('#sxfSide');if(!el)return;const tk=todayK(),m=nowMin();
   if(fPhase==='break'){const{b,cur}=blockNow(),end=m+Math.ceil((fRun?(fEnd-Date.now())/1000:fLeft)/60),cont=b&&cur&&b.e>end+10,nb=cont?b:(CS.days[tk]||[]).filter(isStudy).sort((a,c)=>a.s-c.s).find(e=>e.s>=end-10&&e!==b),R=recallItem();
@@ -578,7 +580,8 @@ function focSide(){const el=q1('#sxfSide');if(!el)return;const tk=todayK(),m=now
   el.innerHTML=`<div class="sx2-ph"><h3>This session</h3><p>What the system is watching</p></div>
     <div class="sx2-row"><span>Left the tab</span><b class="num${A.n?' warn':''}">${A.n?`${A.n} time${A.n>1?'s':''} · ${ssm(A.sec)}`:'0 times'}</b></div>
     ${fRun?`<div class="sx2-row"><span>Break at</span><b class="num">${hm(m+Math.ceil(left/60))}</b></div>`:''}
-    ${(()=>{/* round 3: a Focus line of its own (Home already shows today's radio line); focused time is in the race card */const I=sesInfo(),{b}=blockNow();const t=b?(I.tot?`Session ${I.n} of ${I.tot} in this block. One thing at a time; questions go in the box on the left.`:'One session at a time. Questions go in the box on the left.'):'No block now. If you study anyway, pick a subject under the timer and it still counts.';return `<div class="sxf-radio"><span class="num">${hm(nowMin())}</span>${esc2(t)}</div>`})()}`}
+    ${(()=>{/* round 3: a Focus line of its own (Home already shows today's radio line); focused time is in the race card */const I=sesInfo(),{b}=blockNow();const t=b?(I.tot?`Session ${I.n} of ${I.tot} in this block. One thing at a time; questions go in the box on the left.`:'One session at a time. Questions go in the box on the left.'):'No block now. If you study anyway, pick a subject under the timer and it still counts.';return `<div class="sxf-radio"><span class="num">${hm(nowMin())}</span>${esc2(t)}</div>`})()}
+    ${innerHeight>900?(()=>{/* tall screens: the card shows the day instead of sitting half empty */const ses=(SYS.ses[tk]||[]).slice().sort((a,b)=>b[0]-a[0]).slice(0,8),rest=(CS.days[tk]||[]).filter(e=>isStudy(e)&&e.e>m).reduce((a,e)=>a+Math.max(0,e.e-Math.max(e.s,m)),0);return `<div class="sxf-sl"><h4>Sessions finished today</h4>${ses.length?ses.map(([t,v])=>`<div><span class="num">${hm(t)}</span><span><b class="num">${v}</b> min focused</span></div>`).join(''):'<p class="sx2-cap">None finished yet. The first one starts the count.</p>'}<div class="sxf-lt"><span>Study time left in today's plan</span><b class="num">${fmH(rest)} h</b></div></div>`})():''}`}
 function sesInfo(){const tk=todayK(),{b,cur}=blockNow(),done=(FO.log[tk]||{n:0}).n,per=FMODES[fMode].f+FMODES[fMode].b;
   if(b&&cur){const inB=(SYS.ses[tk]||[]).filter(x=>x[0]>b.s&&x[0]<=b.e).length,tot=Math.max(inB+1,Math.round((b.e-b.s)/per));return{n:inB+1,tot,done}}return{n:done+1,tot:0,done}}
 function focFull(){const D=q1('#sxFoc');if(!D)return;const brk=fPhase==='break',I=sesInfo(),full=!fRun&&fLeft>=fTotal-.5;
@@ -798,6 +801,9 @@ document.addEventListener('fullscreenchange',()=>{if(FS.on&&FS.real&&!document.f
 document.addEventListener('click',e=>{const g=e.target.closest('#sxfGo,#fGo');if(!g)return;
   const fresh=typeof fRun!=='undefined'&&!fRun&&fPhase==='focus'&&fLeft>=fTotal-1;if(!fresh)return;setTimeout(()=>{if(fRun&&fPhase==='focus'&&!FS.on)fsOpen()},0)},true);
 document.addEventListener('click',e=>{if(e.target.closest('#sxfFs'))fsOpen()});
+/* a "missed" tag opens the missed-classes question when that class is in it, otherwise that day in the Calendar */
+document.addEventListener('click',e=>{const m=e.target.closest('[data-missgo]');if(!m)return;e.preventDefault();const d=m.dataset.d,st=+m.dataset.s;let inRows=false;try{inRows=missRows().rows.some(r=>r.date===d&&r.s===st)}catch(_){}
+  if(FS.on)fsClose(false);if(inRows&&typeof missAsk==='function'){missAsk();return}try{viewD=dOf(d)}catch(_){}go('Calendar')});
 /* ===/P2=== */
 
 /* ---------- boot ---------- */
