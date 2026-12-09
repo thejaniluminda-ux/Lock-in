@@ -2383,7 +2383,8 @@ function longCheck(k){const d=dOf(k),tk=planKey(),L=CS.long||{};
   for(const o of [-1,1]){const x=dkey(addD(d,o));if(L[x])return no('The day next to it ('+fmtD(x)+') is already an 18-hour day.')}
   return {ok:true}}
 /* one plain statement of what an 18-hour day is, used by the day sheet, the confirm dialog and the toasts */
-function longLine(p){return '18-hour study day · awake 03:00 to '+hm(p.end+30)+' · '+(Math.round(p.studyH*10)/10)+' h of study'}
+function longFrame(p){return {wake:'03:00',end:hm(p.end),rev:hm(p.end+15),off:hm(p.end+30),h:Math.round(p.studyH*10)/10}}
+function longLine(p){const f=longFrame(p);return '18-hour study day · awake '+f.wake+' to '+f.off+' · '+f.h+' h of study'}
 function longDayP(k){const day=(CS.days[k]||[]).filter(x=>(x.kind==='class'||x.kind==='study'||x.kind==='paper')&&!x.user);if(!day.length)return null;return {studyH:day.reduce((a,x)=>a+x.e-x.s,0)/60,end:Math.max(...day.map(x=>x.e))}}
 function longSection(k){const c=longCheck(k);
   if(c.on){const q=longDayP(k);return '<p class="cp-p">'+(q?longLine(q):'18-hour study day · awake from 03:00')+'</p><p class="cp-p">The night before ends at 21:00.</p>'+(k>planKey()?'<div class="cp-btns"><button data-a="longoff">Back to a normal day</button></div>':'<p class="cp-hint">It has started, so it cannot be changed back.</p>')}
@@ -2432,21 +2433,21 @@ function longApply(k){const nb=dkey(addDays(dOf(k),-1)),f0=classesFinish();let q
   snapAct('18-hour day',k);CS.long=Object.assign({},CS.long,{[k]:true});replan();if(nb===planKey()){const r=nbTrimToday(nb);q=r.q;lost=r.lost}
   if(!(CS.days[k]||[]).some(x=>x.long)){undoAct();toast('That day could not be built as an 18-hour day.');return false}
   saveCS();closePop();lgRender();const f1=classesFinish();
-  undoToast(fmtD(k)+' is an 18-hour day: up at 03:00. '+fmtD(nb)+' ends at 21:00.'+(q?' '+q+' catch-up block'+(q>1?'s':'')+' from tonight moved to the next free slot.':'')+(lost>q?' '+(lost-q)+' found no slot and '+(lost-q>1?'are':'is')+' dropped.':'')+(f0&&f1&&f1.k!==f0.k?' Classes now finish '+fmtD(f1.k)+' (was '+fmtD(f0.k)+').':''));return true}
+  {const q2=longDayP(k);undoToast(fmtD(k)+': '+(q2?longLine(q2):'18-hour study day, awake from 03:00')+'. '+fmtD(nb)+' ends at 21:00.'+(q?' '+q+' catch-up block'+(q>1?'s':'')+' from tonight moved to the next free slot.':'')+(lost>q?' '+(lost-q)+' found no slot and '+(lost-q>1?'are':'is')+' dropped.':'')+(f0&&f1&&f1.k!==f0.k?' Classes now finish '+fmtD(f1.k)+' (was '+fmtD(f0.k)+').':''))}return true}
 function longCancel(k){if(k<=planKey()){toast('That day has started, so it cannot be changed back.');return}const nb=dkey(addDays(dOf(k),-1));snapAct('18-hour day off',k);
   const L=Object.assign({},CS.long);delete L[k];if(Object.keys(L).length)CS.long=L;else delete CS.long;
   replan();if(nb===planKey())nbRestore(nb);else if(CS.longNB){delete CS.longNB[nb];if(!Object.keys(CS.longNB).length)delete CS.longNB}
   saveCS();closePop();lgRender();undoToast(fmtD(k)+' is a normal day again.')}
 function longAsk(k){if(document.getElementById('longQ'))return;const c=longCheck(k);if(!c.ok){toast(c.why||'Not possible.');return}
   const p=longPreview(k),d=document.createElement('div');d.id='longQ';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','lqH');
-  const row=(a,b)=>'<tr><td style="white-space:nowrap;color:var(--ink-3)">'+a+'</td><td>'+b+'</td></tr>',h1=x=>x.toFixed(1).replace(/\.0$/,'');
+  const row=(a,b)=>'<tr><td style="white-space:nowrap;color:var(--ink-3)">'+a+'</td><td>'+b+'</td></tr>',h1=x=>x.toFixed(1).replace(/\.0$/,''),LF=p.ok?longFrame(p):{};
   const dd=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5);
   const fin=(sj,lab)=>{const a=p.f0[sj],b=(p.f1||{})[sj];if(!a||!b)return '';const x=dd(a,b);
     return '<div>'+lab+' '+esc(fmtD(b))+(x>0?', <b style="color:#f0b45a;font-weight:500">'+x+' day'+(x>1?'s':'')+' later</b>':x<0?', '+(-x)+' day'+(x<-1?'s':'')+' earlier':', no change')+'</div>'};
   const mv=(p.moved||[]).slice(0,8).map(m=>'<div class="si">'+esc(m.t)+(m.from?' <small class="mq-live">from '+esc(fmtD(m.from))+'</small>':'')+'</div>').join('')+((p.moved||[]).length>8?'<div class="mq-live">and '+((p.moved||[]).length-8)+' more</div>':'');
   const nbx=(p.nbN?'<br>'+p.nbN+' catch-up block'+(p.nbN>1?'s':'')+' from that evening go back to the catch-up queue.':'')+(p.nbLostN>p.nbN?'<br>'+(p.nbLostN-p.nbN)+' more found no free slot and '+(p.nbLostN-p.nbN>1?'are':'is')+' dropped.':'')+(p.dropN?'<br>'+p.dropN+' practice block'+(p.dropN>1?'s are':' is')+' dropped (practice is not paid back).':'')+(p.notesN?'<br>That evening’s notes review joins tomorrow’s 03:10 consolidation.':'');
   d.innerHTML='<div class="v13c" tabindex="-1"><h2 id="lqH">Make '+esc(fmtD(k))+' an 18-hour day?</h2>'+(p.ok?'<p class="lq-ln">'+longLine(p)+'</p>'+
-    '<div class="v13t"><table><tbody>'+row('The day','Wake 03:00 · study ends '+hm(p.end)+' · '+h1(p.studyH)+' h of study (meals, workout and breaks not counted)<br>'+h1(p.classH)+' h of that is classes, the rest is consolidation, recall and practice.'+(p.work?'<br>The 30-minute workout sits outside the study hours.':p.swim?'<br>No swim that Sunday.':'')+'<br>Review ends '+hm(p.end+15)+', screens off by '+hm(p.end+30)+'.')+
+    '<div class="v13t"><table><tbody>'+row('The day','Awake '+LF.wake+', study ends '+LF.end+': '+LF.h+' h of study (meals, workout and breaks not counted).<br>'+h1(p.classH)+' h of that is classes, the rest is consolidation, recall and practice.'+(p.work?'<br>The 30-minute workout sits outside the study hours.':p.swim?'<br>No swim that Sunday.':'')+'<br>Review ends '+LF.rev+', screens off '+LF.off+'.')+
     row('Night before',esc(fmtD(p.nb))+': review at 20:30, in bed by 21:00. <span class="lq-am">Evening study after 20:30 is removed</span>; anything you ticked stays.'+nbx)+
     row('Classes moved to '+esc(fmtD(k)),mv||'None: nothing else fits.')+
     row('Class finish dates',fin('chem','Chemistry')+fin('phy','Physics'))+'</tbody></table></div>':'<p>This day could not be built as an 18-hour day.</p>')+
@@ -3139,6 +3140,12 @@ function rsDiff(A,B,from){const a=rsPos(A,from),b=rsPos(B,from),mv=[],gone=[],ad
   mv.sort((x,y)=>x.k<y.k?-1:x.k>y.k?1:x.s-y.s);return {mv,gone,add}}
 /* the Focus/Shadow records before a new Day 1 are cleaned the way the plan restarts do it */
 function sysCleanBefore(sk){/* in memory + saved through system.js when it is loaded; boot-time upgrades run before it, so they edit the stored copy */try{if(window.ShadowProtocol&&ShadowProtocol.cleanBefore){ShadowProtocol.cleanBefore(sk);return}const S=JSON.parse(localStorage.getItem('lockin-system-v1')||'null');if(S){for(const f of ['ses','radio','msg','misSeen','mbSnap','mbFix','sleep','phone','away'])if(S[f])for(const d in S[f])if(d<sk)delete S[f][d];S.started=null;S.seenL=null;S.seenRank=null;S.guard=null;localStorage.setItem('lockin-system-v1',JSON.stringify(S))}}catch(e){}}
+/* the moved-classes list always ends on a whole row: its height is the header plus as many full rows as fit, and scrolling snaps to rows */
+function rsSnap(sc){if(!sc)return;sc.style.flex='';sc.style.height='';sc.style.maxHeight='';
+  requestAnimationFrame(()=>{const th=sc.querySelector('thead'),rows=[...sc.querySelectorAll('tbody tr')].filter(r=>r.offsetParent);if(!th||!rows.length||!sc.clientHeight)return;
+    const avail=sc.clientHeight,hh=th.offsetHeight;let tot=hh,n=0;for(const r of rows){const h=r.offsetHeight;if(tot+h>avail+1)break;tot+=h;n++}
+    if(n<1)n=1,tot=hh+rows[0].offsetHeight;if(n>=rows.length)return;
+    sc.style.flex='none';sc.style.height=(tot+2)+'px';sc.style.scrollPaddingTop=hh+'px';if(sc._f)sc._f()})}
 function resetPlanAsk(){if(document.getElementById('rstQ'))return;
   const tk=planKey(),tom=kOf(addDays(dOf(tk),1)),maxK=kOf(EXAM),st={from:tom,fresh:false,day1:false,own:'keep',state:'keep'};let pt=0,res=null,locked=false,showAll=false;
   const d=document.createElement('div');d.id='rstQ';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','rstH');
@@ -3148,37 +3155,39 @@ function resetPlanAsk(){if(document.getElementById('rstQ'))return;
     <div class="rst-g"><div class="rst-o" id="rstO">
       <div class="rst-r"><span class="rst-l" id="rstDl">Rebuild from</span><span class="rst-dt" role="group" aria-labelledby="rstDl"><button type="button" class="pbtn" data-d="-7" aria-label="1 week back" title="1 week back">&laquo;</button><button type="button" class="pbtn" data-d="-1" aria-label="1 day back" title="1 day back">&lsaquo;</button><b id="rstD" class="num" aria-live="polite"></b><button type="button" class="pbtn" data-d="1" aria-label="1 day on" title="1 day on">&rsaquo;</button><button type="button" class="pbtn" data-d="7" aria-label="1 week on" title="1 week on">&raquo;</button></span><span class="rst-q"><button type="button" class="pbtn" data-set="today">Today</button><button type="button" class="pbtn" data-set="tom">Tomorrow</button></span></div>
       <div class="rst-r"><span class="rst-l">Ticks</span>${seg('fresh',['keep','Keep everything I ticked'],['fresh','Start fresh (no ticks count)'])}<small id="rstTn"></small><p class="rst-wn" id="rstWn" hidden>Start fresh: nothing you ticked on or after this date counts as learned. Every class is planned again from this date.</p></div>
-      <label class="rst-ck"><input type="checkbox" id="rstDay1" disabled><span>Make this date Day 1</span><small id="rstD1n">Only with Start fresh. Day counters, XP and the shadow race count from it.</small></label>
+      <label class="rst-ck" id="rstCk"><input type="checkbox" id="rstDay1" disabled><span class="rst-cl"><span>Make this date Day 1</span><em class="rst-why" id="rstWhy"></em></span><small id="rstD1n">Day counters, XP and the shadow race count from it.</small></label>
       <div class="rst-r"><span class="rst-l">My own blocks from that date</span>${seg('own',['keep','Keep'],['remove','Remove'])}<small>Remove deletes your unticked own blocks from that date.</small></div>
-      <div class="rst-r"><span class="rst-l">Days off, busy times, skipped-class holds, 18-hour days</span>${seg('state',['keep','Keep'],['clear','Clear'])}</div>
+      <div class="rst-r"><span class="rst-l">Days off, busy times, holds, 18-hour days</span>${seg('state',['keep','Keep'],['clear','Clear'])}<small>Holds are skipped-class holds. Clear removes all four from that date on.</small></div>
+      <div class="rst-cq" id="rstCq" aria-live="polite"></div>
     </div>
     <div class="rst-rc"><div class="rst-p rst-sm" id="rstS" aria-live="polite"></div><div class="rst-p" id="rstP" aria-live="polite"></div></div></div>
     <div class="mq-f" id="rstF"><span class="mq-n" id="rstN"></span><button type="button" class="pbtn" id="rstX">Cancel</button><button type="button" class="pbtn pri" id="rstGo">Reset plan</button></div></div>`;
   document.body.appendChild(d);
   const $r=q=>d.querySelector(q),fin=(P)=>rsFin(P),dd=(a,b)=>a&&b?Math.round((dOf(b)-dOf(a))/864e5):0;
   const draw=()=>{$r('#rstD').textContent=fmtD(st.from)+(st.from===tk?' (today)':st.from===tom?' (tomorrow)':'');
-    $r('#rstDay1').disabled=!st.fresh;if(!st.fresh){st.day1=false;$r('#rstDay1').checked=false}$r('#rstD1n').innerHTML=st.fresh?'Day counters, XP and the shadow race count from it.':'<span class="rst-why">Needs Start fresh.</span> Day counters, XP and the shadow race would count from it.';
+    $r('#rstDay1').disabled=!st.fresh;if(!st.fresh){st.day1=false;$r('#rstDay1').checked=false}$r('#rstWhy').textContent=st.fresh?'':'Needs Start fresh';$r('#rstCk').classList.toggle('rst-off',!st.fresh);
     $r('#rstTn').textContent=st.fresh?'':'';$r('#rstWn').hidden=!st.fresh;
     d.querySelectorAll('[data-d]').forEach(b=>{const n=kOf(addDays(dOf(st.from),+b.dataset.d));b.disabled=n<tk||n>maxK});
     d.querySelectorAll('.mq-seg').forEach(g=>g.querySelectorAll('.pbtn').forEach(b=>b.setAttribute('aria-pressed',String((g.dataset.n==='fresh'?(st.fresh?'fresh':'keep'):st[g.dataset.n])===b.dataset.v))))};
-  const calc=()=>{const my=++pt;$r('#rstP').innerHTML='<p class="rst-w">Calculating the new plan...</p>';$r('#rstS').innerHTML='';const g0=$r('#rstGo');if(g0)g0.disabled=true;res=null;
+  const calc=()=>{const my=++pt;$r('#rstP').innerHTML='<p class="rst-w">Calculating the new plan...</p>';$r('#rstS').innerHTML='';$r('#rstCq').innerHTML='';const g0=$r('#rstGo');if(g0)g0.disabled=true;res=null;
     setTimeout(()=>{if(my!==pt||!d.isConnected)return;let A=CS,B;try{B=rsBuild({from:st.from,fresh:st.fresh,own:st.own,state:st.state})}catch(e){console.warn('reset preview',e);$r('#rstP').innerHTML='<p class="rst-w">The preview could not be built.</p>';return}
       res=B;const F0=fin(A),F1=fin(B),T0=v13Ticks(A).length,T1=v13Ticks(B).length,D=rsDiff(A,B,st.from);
-      const fr=(lab,g)=>{const a=F0[g],b=F1[g],x=dd(a,b);return `<tr><td>${lab}</td><td class="num">${a?esc(fmtD(a)):'none'}</td><td class="num">${b?esc(fmtD(b)):'none'}</td><td class="num ${x>0?'rst-late':''}">${!a||!b||!x?'same':(x>0?x+' d later':(-x)+' d earlier')}</td></tr>`};
+      const LATE=[],fr=(lab,g)=>{const a=F0[g],b=F1[g],x=dd(a,b);if(a&&b&&x>14)LATE.push(lab+' finishes '+x+' days later.');return `<tr class="${a&&b&&x>14?'rst-lr':''}"><td>${lab}</td><td class="num">${a?esc(fmtD(a)):'none'}</td><td class="num">${b?esc(fmtD(b)):'none'}</td><td class="num ${x>0?'rst-late':''}">${!a||!b||!x?'same':(x>0?x+' d later':(-x)+' d earlier')}</td></tr>`};
       const rows=[...D.mv.map(m=>`<tr><td class="si">${esc(m.t)}</td><td class="num">${esc(fmtD(m.k))} ${hm(m.s)}</td><td class="num">${esc(fmtD(m.k2))} ${hm(m.s2)}</td></tr>`),
         ...D.add.map(m=>`<tr class="rst-ad"><td class="si">${esc(m.t)}</td><td>added</td><td class="num">${esc(fmtD(m.k2))} ${hm(m.s2)}</td></tr>`),
         ...D.gone.map(m=>`<tr class="rst-gn"><td class="si">${esc(m.t)}</td><td class="num">${esc(fmtD(m.k))} ${hm(m.s)}</td><td>removed</td></tr>`)];
       const FOLD=10,body=rows.map((r,i)=>i>=FOLD?r.replace('<tr','<tr data-x="1"'):r).join('');
       const tick=st.fresh?(T1?`<b class="num">${T1}</b> tick${T1===1?'':'s'} before ${esc(fmtD(st.from))} stay visible as history. None count as learned.`:`No ticks before ${esc(fmtD(st.from))} to keep as history. Nothing counts as learned.`)+(T0>T1?` <span class="num">${T0-T1}</span> on or after it are cleared.`:''):(!T0?'No ticks to keep.':T1===T0?`All <b class="num">${T0}</b> tick${T0===1?'':'s'} kept.`:`<b class="num">${T1}</b> of <b class="num">${T0}</b> ticked blocks kept.`);
       $r('#rstS').innerHTML=`<table class="rst-t"><thead><tr><th>Finish date</th><th>Before</th><th>After</th><th></th></tr></thead><tbody>${fr('Chemistry classes','chem')}${fr('Physics classes','phy')}${fr('Maths catch-up','mcu')}</tbody></table>
-        <p class="rst-s">${tick}${st.day1?' '+esc(fmtD(st.from))+' becomes Day 1.':''}</p>`;
+        `;
+      $r('#rstCq').innerHTML=(LATE.length?`<p class="rst-cn">${LATE.map(esc).join(' ')}</p>`:'')+`<p class="rst-s">${tick}${st.day1?' '+esc(fmtD(st.from))+' becomes Day 1.':''}</p>`;
       $r('#rstP').innerHTML=`<h3>Where classes moved <small class="num">${D.mv.length} moved · ${D.add.length} added · ${D.gone.length} removed</small></h3>
         <p class="rst-w">Moved: on a different day or time. Added: only in the new plan. Removed: in the old plan from this date on, not in the new one.</p>
         <div class="rst-lw${showAll?' rst-open':' rst-fold'}" id="rstLw"><div class="v13t rst-l2" tabindex="0" role="region" aria-label="Classes that moved"><table><thead><tr><th>Class</th><th>Was</th><th>Now</th></tr></thead><tbody>${body}${rows.length?'':'<tr><td colspan="3" class="rst-w">No class changes day or time.</td></tr>'}</tbody></table></div></div>${rows.length>FOLD?`<button type="button" class="pbtn rst-all" id="rstAll" aria-expanded="${showAll}">${showAll?'Show fewer':'Show all '+rows.length}</button>`:''}`;
-      {const lw=$r('#rstLw'),sc=lw&&lw.firstElementChild;if(sc){const f=()=>{lw.classList.toggle('sh-t',sc.scrollTop>4);lw.classList.toggle('sh-b',sc.scrollTop+sc.clientHeight<sc.scrollHeight-4)};sc.addEventListener('scroll',f,{passive:true});requestAnimationFrame(f)}}
+      {const lw=$r('#rstLw'),sc=lw&&lw.firstElementChild;if(sc){const f=()=>{lw.classList.toggle('sh-t',sc.scrollTop>4);lw.classList.toggle('sh-b',sc.scrollTop+sc.clientHeight<sc.scrollHeight-4)};sc.addEventListener('scroll',f,{passive:true});sc._f=f;rsSnap(sc);requestAnimationFrame(f)}}
       const g=$r('#rstGo');if(g)g.disabled=false},40)};
   const upd=()=>{if(locked)return;draw();calc()};
-  d.addEventListener('click',ev=>{const al=ev.target.closest('#rstAll');if(al){showAll=!showAll;const lw=$r('#rstLw');if(lw){lw.classList.toggle('rst-open',showAll);lw.classList.toggle('rst-fold',!showAll);al.setAttribute('aria-expanded',String(showAll));const n=lw.querySelectorAll('tbody tr').length;al.textContent=showAll?'Show fewer':'Show all '+n;lw.firstElementChild.scrollTop=0;lw.firstElementChild.dispatchEvent(new Event('scroll'))}return}
+  d.addEventListener('click',ev=>{const al=ev.target.closest('#rstAll');if(al){showAll=!showAll;const lw=$r('#rstLw');if(lw){lw.classList.toggle('rst-open',showAll);lw.classList.toggle('rst-fold',!showAll);al.setAttribute('aria-expanded',String(showAll));const n=lw.querySelectorAll('tbody tr').length;al.textContent=showAll?'Show fewer':'Show all '+n;lw.firstElementChild.scrollTop=0;rsSnap(lw.firstElementChild);lw.firstElementChild.dispatchEvent(new Event('scroll'))}return}
     if(locked)return;const b=ev.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.d){st.from=kOf(addDays(dOf(st.from),+b.dataset.d));upd()}
     else if(b.dataset.set){st.from=b.dataset.set==='today'?tk:tom;upd()}

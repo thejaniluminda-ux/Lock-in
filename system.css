@@ -656,7 +656,7 @@ html.shadow #shx .sx-unit{display:-webkit-box;-webkit-box-orient:vertical;-webki
 
 /* ================= DIALOG THEME (r4, 9 Dec 2026): Reset, 18-hour day, missed classes, plan check, lighter-day =================
    One place for the look. Same recipe as #shx .sx-pl (panel), .sx-ph h3 (headings), .sx2-btn (buttons), cool --sx-p2 table heads. */
-html.shadow #v13chk,html.shadow #lightQ,html.shadow #missQ,html.shadow #longQ,html.shadow #rstQ{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:var(--font)}
+html.shadow #v13chk,html.shadow #lightQ,html.shadow #missQ,html.shadow #longQ,html.shadow #rstQ,html.shadow #awQ{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:var(--font)}
 html.shadow .v13c{font-family:var(--font);gap:12px;padding:22px 24px;border-radius:18px;border:0;color:var(--sx-ink);
   background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.008)),var(--sx-p1);
   box-shadow:inset 0 1px rgba(255,255,255,.06),0 0 0 1px var(--sx-ln2),0 30px 80px rgba(0,0,0,.65)}
@@ -747,3 +747,47 @@ html.shadow #shx .sx-m .sx-go,html.shadow #shx .sx-m.mib .sx-go{background:#ecee
 html.shadow #longQ .lq-ln{font:500 14px/1.4 var(--font);color:var(--sx-ink)}
 #calPop .lg-off button{flex:none}#calPop .lg-off .cp-why{font-weight:400;color:var(--sx-i2);font-size:12.5px;line-height:1.4}
 html.shadow .mq-seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+
+/* ================= round 5 (10 Dec 2026) ================= */
+/* one scrim for every modal dialog: same colour and blur (#awQ is set above with the others) */
+html.shadow #awQ{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+/* Reset: list ends on a whole row, snaps to rows, strong fade while more rows are below */
+html.shadow #rstQ .rst-l2{scroll-snap-type:y proximity}html.shadow #rstQ .rst-l2 tbody tr{scroll-snap-align:start}
+html.shadow #rstQ .rst-lw::after{height:40px;background:linear-gradient(transparent,rgba(10,11,10,.92))}
+html.shadow #rstQ .rst-lw::before{height:32px;background:linear-gradient(rgba(10,11,10,.92),transparent)}
+html.shadow #rstQ .rst-ck .rst-cl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+html.shadow #rstQ .rst-ck .rst-why{font:500 13px var(--font);font-style:normal;color:var(--sx-i2)}
+html.shadow #rstQ .rst-ck.rst-off{cursor:not-allowed}html.shadow #rstQ .rst-ck.rst-off input{opacity:.35;cursor:not-allowed}
+html.shadow #rstQ .rst-ck.rst-off .rst-cl>span:first-child,html.shadow #rstQ .rst-ck.rst-off small{color:var(--sx-i3)}
+html.shadow #rstQ .rst-t tr.rst-lr td{color:#f0b45a;background:rgba(240,180,90,.07)}
+html.shadow #rstQ .rst-cq{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+html.shadow #rstQ .rst-cq:empty{display:none}
+html.shadow #rstQ .rst-cq .rst-cn{margin:0;padding:10px 12px;border-radius:12px;font:500 13px/1.45 var(--font);color:#f0b45a;background:rgba(240,180,90,.08);box-shadow:inset 0 0 0 1px rgba(240,180,90,.25)}
+html.shadow #rstQ .rst-cq .rst-s{margin:0;font:400 13px/1.5 var(--font);color:var(--sx-i2)}html.shadow #rstQ .rst-cq .rst-s b{color:var(--sx-ink)}
+html.shadow #rstQ .rst-l{white-space:nowrap}
+/* 18-hour day: reason under the disabled button at full width; prose is sans, only times and numbers are mono */
+html.shadow #calPop,html.shadow #calPop p,html.shadow #calPop .cp-p{font-family:var(--font)}
+html.shadow #calPop .num,html.shadow #calPop .cp-p b{font-family:var(--sx-mono)}
+html.shadow #calPop .lg-off{flex-direction:column;align-items:stretch}html.shadow #calPop .lg-off button{align-self:flex-start}
+html.shadow #calPop .lg-off .cp-why{flex:1 1 100%;width:100%;margin:0;color:var(--sx-i2);font-size:13px}
+html.shadow #longQ .lq-ln,html.shadow #longQ td,html.shadow #longQ p{font-family:var(--font)}
+html.shadow #longQ .lq-ln{font-weight:500}
+/* missed-classes dialog */
+html.shadow #missQ .mq-n,html.shadow #missQ .mq-sub{color:var(--sx-i2)}
+html.shadow #missQ .mq-seg .pbtn{min-height:36px;padding:8px 14px}
+/* Focus: race axis, subject select as a pill control */
+#sxFoc .sxf-ax{position:relative;height:16px;margin:-4px 0 10px;font:500 11.5px var(--sx-mono);color:var(--sx-i3)}
+#sxFoc .sxf-ax span{position:absolute;top:0;white-space:nowrap}#sxFoc .sxf-ax .nw{transform:translateX(-50%);color:var(--sx-i2)}
+#sxFoc .sxf-cf select{-webkit-appearance:none;appearance:none;height:36px;padding:0 34px 0 14px;border-radius:999px;font:500 13px var(--font);color:var(--sx-ink);background:var(--sx-p2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a6adb8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;border:0;box-shadow:inset 0 0 0 1px var(--sx-ln2);cursor:pointer;text-overflow:ellipsis}
+#sxFoc .sxf-cf select:hover{background-color:var(--sx-p3)}
+#sxFoc .sxf-cf select:focus{border:0}#sxFoc .sxf-cf select:focus-visible{outline:2px solid rgba(238,234,228,.85);outline-offset:2px}
+#sxFoc .sxf-cf select option{background:#181b19;color:#eceeec}
+/* Home */
+html.shadow #shx .sx-unit{padding:8px 14px;line-height:1.35}
+#shx .sx-mcue{margin:6px 0 4px}
+html.shadow #shx .sx-weak .sx-none{margin:6px 0 0;font:400 13px/1.45 var(--font);color:var(--sx-i2)}
+@media (max-height:820px){html.shadow #shx .sx-m .tt{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}}
+
+#sxFoc .sxf-side{flex:none;max-height:100%}
+@media (min-height:1000px){#sxFoc .sxf-race svg{height:190px}}
+#sxFoc .sxf-ax .nw.lo{transform:none}
