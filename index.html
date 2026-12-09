@@ -2197,7 +2197,10 @@ function cuSlots(k,pay){
 }
 /* put one item into the earliest slot that fits; returns the new block or null.
    First pass: normal slots, 1 a day. Pay-back pass: also notes/practice blocks, and a Sunday can take 2. Only then does it slide. */
-function cuPlace(it){return cuTry(it,false)||cuTry(it,true)}
+/* 9 Dec 2026: one source block never has two catch-up copies. A replan rebuilds the original block (papers have no iid) and the old copy
+   is re-placed too, so a copy with the same source day, title and length counts as the placement (it.self = the copy being moved) */
+function cuDup(it){if(!it.from)return null;for(const k in CS.days)for(const x of CS.days[k])if(x.cu&&!x.done&&x!==it.self&&x.cu.from===it.from&&x.title===it.title&&(x.iid||'')===(it.iid||'')&&x.e-x.s===it.dur)return x;return null}
+function cuPlace(it){return cuDup(it)||cuTry(it,false)||cuTry(it,true)}
 function cuTry(it,pay){
   const tom=kOf(addD(today0,1)),st=[kOf(addD(dOf(it.from),1)),tom,kOf(START)].sort().pop();
   for(let d=dOf(st);kOf(d)<=it.due&&d<=EXAM;d=addD(d,1)){
@@ -2210,7 +2213,7 @@ function cuTry(it,pay){
       if(cuSlotCap(a,x)<it.dur)continue;
       const s=x.s,e=s+it.dur;
       const ne={id:k+'-cu'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),date:k,s,e,subj:it.subj,kind:it.kind,title:it.title,
-        sub:`${it.sub||''}${it.sub?' · ':''}catch-up from ${fmtD(it.from)}, due ${fmtD(it.due)}`,tag:'Catch-up',rec:it.rec||'',unit:it.unit||'',cu:{from:it.from,due:it.due,type}};
+        sub:`${it.sub||''}${it.sub?' · ':''}catch-up from ${fmtD(it.from)}, due ${fmtD(it.due)}`,tag:'Catch-up',rec:it.rec||'',unit:it.unit||'',cu:{from:it.from,due:it.due,type}};if(it.by)ne.cu.by=it.by;
       if(it.cuFrom)ne.cuFrom=it.cuFrom;if(it.bp)ne.bp=it.bp;if(it.iid){ne.iid=it.iid;ne.deps=it.deps}
       const rest=x.e-e;
       if(type==='sunday'){a.splice(a.indexOf(x),1);if(rest>=30)a.push({id:k+'-cf'+Date.now().toString(36),date:k,s:e,e:x.e,title:'Free time',sub:'Catch-up Sunday. What is left of your evening.',tag:'',subj:'life',kind:'life'})}
@@ -2225,7 +2228,7 @@ function cuItem(ev){
   const sub=ev.fixed?'Live class missed. Watch the recording':String(ev.sub||'').replace(/ · catch-up from .*$/,'');
   /* the first later block that needs this item: catch-up must land before it */
   let before=null;if(ev.iid)for(const k in CS.days)for(const x of CS.days[k])if(x!==ev&&!x.done&&x.deps&&x.deps.includes(ev.iid)&&(!before||k<before))before=k;
-  return {title:ev.title,sub,cuFrom:ev.cuFrom,subj:ev.subj,kind:ev.kind==='paper'?'paper':ev.kind==='class'?'class':'study',unit:ev.unit||'',rec:ev.rec||'',bp:ev.bp,dur:ev.e-ev.s,from,due,iid:ev.iid,deps:ev.deps,before};
+  return {self:ev,by:ev.cu&&ev.cu.by,title:ev.title,sub,cuFrom:ev.cuFrom,subj:ev.subj,kind:ev.kind==='paper'?'paper':ev.kind==='class'?'class':'study',unit:ev.unit||'',rec:ev.rec||'',bp:ev.bp,dur:ev.e-ev.s,from,due,iid:ev.iid,deps:ev.deps,before};
 }
 /* v19b (7 Dec 2026, his "fix the skip/miss order"): a skipped or missed class is not learned. It comes off its day, waits at least until
    the next day (CS.hold), and the plan is rebuilt from tomorrow (replan), so the class comes back in prerequisite order with its
@@ -2238,16 +2241,18 @@ function skipCls(ev){
   const H=CS.hold||(CS.hold={});if(!H[b]||H[b]<nx)H[b]=nx;
   /* Part 1 skipped: its Part 2 goes too. The whole class comes back */
   const ids=new Set([b,b+'a',b+'b']);
-  for(const k of [ev.date,planKey()]){const A=CS.days[k];if(!A)continue;
-    for(let i=A.length-1;i>=0;i--){const x=A[i];if(x.iid&&ids.has(x.iid)&&!x.done&&!x.fixed)A[i]=skFree(x,k)}}
+  /* every day from the class's day to today (a later Part 2, even ticked, does not make a missed Part 1 learned) */
+  const span=[];for(let d=dOf(ev.date);dkey(d)<=planKey();d=addDays(d,1))span.push(dkey(d));if(!span.includes(ev.date))span.push(ev.date);
+  for(const k of span){const A=CS.days[k];if(!A)continue;
+    for(let i=A.length-1;i>=0;i--){const x=A[i];if(x.iid&&ids.has(x.iid)&&!x.fixed&&(!x.done||(x!==ev&&k>=ev.date&&/b$/.test(x.iid))))A[i]=skFree(x,k)}}
   if(a.includes(ev))a[a.indexOf(ev)]=skFree(ev,ev.date);
   /* blocks that use it, on its day and today, unticked: Free time (and a class that needs it is skipped with it) */
   let more=true;while(more){more=false;
-    for(const k of [...new Set([ev.date,planKey()])]){const A=CS.days[k];if(!A||k>planKey())continue;
+    for(const k of span){const A=CS.days[k];if(!A||k>planKey())continue;
       for(const x of A.slice()){if(x.done||x.user||x.fixed||x.kind==='life'||x.kind==='review')continue;
         const use=[...(x.deps||[]),...(Array.isArray(x.refs)?x.refs:[])].some(r=>ids.has(String(r))||ids.has(String(r).replace(/[ab]$/,'')));if(!use)continue;
         if(x.kind==='class'&&x.iid){const bb=String(x.iid).replace(/[ab]$/,'');[bb,bb+'a',bb+'b'].forEach(i=>ids.add(i));const nb=dkey(addDays(dOf(k),1));if(!H[bb]||H[bb]<nb)H[bb]=nb}
-        A[A.indexOf(x)]={id:x.id+'-f',date:k,s:x.s,e:x.e,title:'Free time',sub:'This block used a class you skipped. That class is planned again.',tag:'',subj:'life',kind:'life'};more=true}}}
+        A[A.indexOf(x)]={id:x.id+'-f',date:k,s:x.s,e:x.e,title:'Free time',sub:'This block used a class you skipped. That class is planned again.',tag:'',subj:'life',kind:'life',skUse:true};more=true}}}
 }
 function replan(){const before=new Set();for(const k in CS.days)if(k>planKey())for(const x of CS.days[k])if(x.kind==='class'&&x.iid)before.add(x.iid+'@'+k);
   rebuildOrder(true,true);delete CS.repaired;
@@ -2361,7 +2366,7 @@ function saveForm(){
   snapAct(formNew?'add':'edit');let n=0;
   if(formNew){if(rep)n=serMake(v);else(CS.days[k]||(CS.days[k]=[])).push({id:'u'+Date.now(),date:k,s,e:en,title:t,sub:'',tag,subj:fSubj,kind,user:true})}
   else if(rep){const ev=formEv,a=CS.days[ev.date];a.splice(a.indexOf(ev),1);n=serMake(v,ev.done?k:null)}
-  else{const ev=formEv;Object.assign(ev,{title:t,s,e:en,tag,subj:fSubj,kind});if(k!==ev.date)moveTo(ev,k)}
+  else{const ev=formEv,k0=ev.date;Object.assign(ev,{title:t,s,e:en,tag,subj:fSubj,kind});if(k!==ev.date)moveTo(ev,k);if(ev.busy&&Math.max(k0,k)>planKey())replan()}
   saveCS();closePop();if(n)undoToast(`Added ${n} weekly block${n>1?'s':''}: every ${DOWL[dOf(k).getDay()]} until ${fmtDY(until)}.`);
   if(!curKeys.includes(k)){viewD=dOf(k);miniM=new Date(viewD.getFullYear(),viewD.getMonth(),1);renderMini()}
   renderWeek();
@@ -2496,7 +2501,7 @@ pop.addEventListener('click',e=>{
     const r=k<=planKey()?hit.map(x=>skipToCU(x,true)):hit.map(x=>x.fixed?skipToCU(x,true):x.kind==='class'?'replan':cuQueueable(x)?'placed':'dropped');
     if(r.some(x=>x==='replan'||x==='recording')||k>planKey())replan();
     saveCS();closePop();renderWeek();renderRoutine();renderCU();undoToast(`Busy ${hm(s)}–${hm(en)}: ${cuSummary(r)}.`);return}
-  if(a==='del'){const ev=formEv;if(ev.ser&&serOf(ev.ser)){serPend={a:'del'};return serAsk()}snapAct('delete');const arr=CS.days[ev.date];arr.splice(arr.indexOf(ev),1);saveCS();closePop();renderWeek();undoToast('Block deleted.');return}
+  if(a==='del'){const ev=formEv;if(ev.ser&&serOf(ev.ser)){serPend={a:'del'};return serAsk()}snapAct('delete');const arr=CS.days[ev.date];arr.splice(arr.indexOf(ev),1);if(ev.busy&&ev.date>planKey())replan();/* its day gets its class back */saveCS();closePop();renderWeek();try{renderRoutine()}catch(e){}undoToast('Block deleted.');return}
   if(a==='long'){const k=pop.dataset.k;closePop();return longAsk(k)}
   if(a==='longoff')return longCancel(pop.dataset.k);
   if(a==='off')return takeOff(pop.dataset.k);
@@ -2841,9 +2846,11 @@ function rebuildOrder(keepPast,keepToday,opts){
   for(const k in old.days)for(const e of old.days[k])if(e.iid){oldIid.add(base(e.iid));if(k<sk){pastIid.add(base(e.iid));if(/b$/.test(e.iid))pb.add(base(e.iid))}}
   if(opts&&opts.fresh){pastIid.clear();pb.clear()}/* Reset plan, Start fresh: nothing before the date counts as learned */
   const mcuX=[],missed=new Set();for(const k of Object.keys(old.days).sort())if(k>=kOf(START))for(const e of old.days[k])if(e.fixed&&e.subj==='maths'&&e.missed){mcuX.push(k);missed.add('live:'+k)}
-  const ncl=Object.assign({},old.ncl||{});for(const k in (old.off||{}))if(old.off[k])ncl[k]=true;
   /* Busy ranges on later days: a day where a class would land under one gets no class (checked after each build, at most 4 tries) */
   const busy={};for(const k in old.days)if(k>=sk)for(const e of old.days[k])if(e.user&&e.busy)(busy[k]||(busy[k]=[])).push(e);
+  /* 9 Dec 2026: ncl only comes from Busy (days off are added below). A day whose Busy block is gone gets its class back */
+  if(old.ncl){for(const k in old.ncl)if(k>=sk&&!busy[k])delete old.ncl[k];if(!Object.keys(old.ncl).length)delete old.ncl}
+  const ncl=Object.assign({},old.ncl||{});for(const k in (old.off||{}))if(old.off[k])ncl[k]=true;
   let days,BP0;
   for(let t=0;t<4;t++){
     BP0=buildPlan(keepToday?{sk,taken:pastIid,pb,hold:old.hold||{},ncl,mcuX,missed,off:old.off||{},long:old.long||{}}:(old.long?{long:old.long}:null));days=applyBlueprint(BP0.days);
@@ -2858,7 +2865,8 @@ function rebuildOrder(keepPast,keepToday,opts){
   for(const k in old.days)for(const e of old.days[k]){
     if(keepPast&&k<sk)continue;
     if(e.user||(e.cu&&e.done)||(k<sk&&e.done)){(days[k]||(days[k]=[])).push(e);continue}
-    if(e.cu){redo.push(e);continue}
+    /* a copy made because of Busy / a day off goes away when that Busy block or day off is gone (the rebuilt original is back on its day) */
+    if(e.cu){if(e.cu.by&&e.cu.from>=sk&&!(e.cu.by==='busy'?busy[e.cu.from]:(old.off||{})[e.cu.from]))continue;redo.push(e);continue}
     if(!e.done)continue;
     const m=e.unit?byKey[e.unit+'|'+e.title+'|'+(e.sub||'').includes('(part 2)')]:(days[k]||[]).find(x=>x.title===e.title&&!x.done);
     if(m)m.done=true;
@@ -2881,7 +2889,7 @@ function rebuildOrder(keepPast,keepToday,opts){
   for(const k in (old.off||{}))if(old.off[k]){CS.off[k]=true;if(k<sk)continue;
     const gone=(CS.days[k]||[]).filter(x=>x.kind!=='life'&&x.kind!=='review'&&!x.fixed&&!x.done&&!x.user);
     CS.days[k]=(CS.days[k]||[]).filter(x=>x.fixed||x.user);
-    for(const x of gone)if(x.kind!=='class'&&cuQueueable(x))cuPlace(cuItem(x))}
+    for(const x of gone)if(x.kind!=='class'&&cuQueueable(x))cuPlace(Object.assign(cuItem(x),{by:'off'}))}
   /* Busy ranges: plan blocks under them are taken out (papers to catch-up); a class never lands there (ncl above) */
   for(const k in busy){const A=CS.days[k]||[];if(CS.off[k])continue;
     const gone=A.filter(x=>!x.user&&!x.fixed&&!x.done&&x.kind!=='life'&&x.kind!=='review'&&busy[k].some(y=>x.s<y.e&&x.e>y.s));
@@ -2890,7 +2898,7 @@ function rebuildOrder(keepPast,keepToday,opts){
     for(const x of gone){let P=[[x.s,x.e]];for(const y of busy[k])P=P.flatMap(([a,b])=>y.e<=a||y.s>=b?[[a,b]]:[[a,Math.min(b,y.s)],[Math.max(a,y.e),b]].filter(([p,q])=>q>p));
       const keep=x.kind==='study'?P.filter(([a,b])=>b-a>=60).sort((p,q)=>(q[1]-q[0])-(p[1]-p[0]))[0]:null;
       for(const p of P)CS.days[k].push(p===keep?Object.assign({},x,{id:x.id+'-k',s:p[0],e:p[1]}):{id:x.id+'-f'+p[0],date:k,s:p[0],e:p[1],title:'Free time',sub:'',tag:'',subj:'life',kind:'life'});
-      if(x.kind!=='class'&&x.kind!=='study'&&cuQueueable(x))cuPlace(cuItem(x));else if(x.kind==='study'&&cuQueueable(x)&&!keep)cuPlace(cuItem(x))}
+      if(x.kind!=='class'&&x.kind!=='study'&&cuQueueable(x))cuPlace(Object.assign(cuItem(x),{by:'busy'}));else if(x.kind==='study'&&cuQueueable(x)&&!keep)cuPlace(Object.assign(cuItem(x),{by:'busy'}))}
     CS.days[k].sort((p,q)=>p.s-q.s)}
 }
 /* plan v13 migration proof: every ticked block as date | time | unit | title */
@@ -3071,7 +3079,8 @@ function fiftyCheck(){const S0=lsGet('lockin-fstart-v1',{}),ks=Object.keys(S0).f
   const seen=lsGet('lockin-5010-seen','');if(seen&&(new Date(today0)-new Date(seen+'T00:00'))/864e5<7)return;lsSet('lockin-5010-seen',dkey(new Date(today0)));
   toast(`Last 7 days: ${Math.round(dn/st*100)}% of your Focus sessions finished (${dn} of ${st}). You can move to 50/10 now (Focus page, top).`)}
 /* the lighter-day question only opens on Home with nothing else on screen, never over another page's first render */
-function lightTry(){if(/\bpage-/.test(document.body.className)||document.querySelector('#sxFs.on,.sh-ov,.sx-pop,#v13chk,#awQ,#lightQ,#missQ,#partQ.show,#calToast.show'))return false;try{if(missRows().rows.length)return false}catch(e){}/* unticked classes first: they change the completion numbers */try{lightCheck()}catch(e){}return true}
+let missLater=false;/* he chose Ask me next time: that must not hold back the lighter-day question for the rest of the session */
+function lightTry(){if(/\bpage-/.test(document.body.className)||document.querySelector('#sxFs.on,.sh-ov,.sx-pop,#v13chk,#awQ,#lightQ,#missQ,#partQ.show,#calToast.show'))return false;try{if(!missLater&&missRows().rows.length)return false}catch(e){}/* unticked classes first: they change the completion numbers */try{lightCheck()}catch(e){}return true}
 setTimeout(()=>{if(!lightTry()){let n=0;const iv=setInterval(()=>{if(lightTry()||++n>200)clearInterval(iv)},3000)}try{fiftyCheck()}catch(e){}},5200);/* shown once, after the intro */
 /* v19b (7 Dec 2026): classes left unticked on earlier days (no tick, no skip). The plan can't tell "did it, forgot to tick" from
    "missed it", so it asks once: Did it ticks the class; Missed it re-plans it from tomorrow, in order (skipToCU + one replan).
@@ -3080,22 +3089,32 @@ function missRows(){const tk=planKey(),y=dkey(addDays(dOf(tk),-1)),M=lsGet('lock
   let from=M&&M.through?dkey(addDays(dOf(M.through),1)):dkey(addDays(dOf(tk),-3));const lim=dkey(addDays(dOf(tk),-7));if(from<lim)from=lim;if(from<kOf(START))from=kOf(START);
   const rows=[];for(let k=from;k<=y;k=dkey(addDays(dOf(k),1)))for(const e of (CS.days[k]||[]).slice().sort((a,b)=>a.s-b.s))if(e.kind==='class'&&!e.done&&!e.user&&!e.missed&&!e.skipped&&!CS.off[k])rows.push(e);
   return {rows,y}}
-function missAsk(){if(document.getElementById('missQ'))return true;const {rows,y}=missRows();if(!rows.length){if(y>=kOf(START))lsSet('lockin-miss-v1',{through:y});return true}
+function missAsk(){if(document.getElementById('missQ'))return true;const {rows,y}=missRows();if(rows.length)missLater=false;if(!rows.length){if(y>=kOf(START))lsSet('lockin-miss-v1',{through:y});return true}
   const ans={},d=document.createElement('div');d.id='missQ';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','mqH');
-  const row=(e,i)=>`<tr><td class="num" style="white-space:nowrap">${esc(fmtD(e.date))}</td><td class="num" style="white-space:nowrap">${hm(e.s)}–${hm(e.e)}</td><td class="si">${esc(e.title)}${e.fixed?' <small class="mq-live">· live class</small>':''}</td><td><span class="mq-seg" role="group" aria-label="${esc(e.title)}"><button class="pbtn" data-i="${i}" data-v="did" aria-pressed="false">Did it</button><button class="pbtn" data-i="${i}" data-v="miss" aria-pressed="false">Missed it</button></span></td></tr>`;
+  const row=(e,i)=>`<tr data-r="${i}"><td class="num" style="white-space:nowrap">${esc(fmtD(e.date))}</td><td class="num" style="white-space:nowrap">${hm(e.s)}–${hm(e.e)}</td><td class="si">${esc(e.title)}${e.fixed?' <small class="mq-live">· live class</small>':''}</td><td><span class="mq-seg" role="group" aria-label="${esc(e.title)}"><button class="pbtn" data-i="${i}" data-v="did" aria-pressed="false">Did it</button><button class="pbtn" data-i="${i}" data-v="miss" aria-pressed="false">Missed it</button></span></td></tr>`;
   d.innerHTML=`<div class="v13c" tabindex="-1"><button type="button" class="mq-x" id="mqX" aria-label="Close. Ask me next time" title="Close (ask me next time)">&times;</button><h2 id="mqH">${rows.length===1?'One class is not ticked':rows.length+' classes are not ticked'}</h2>
     <p><b>Did it</b> ticks the class. <b>Missed it</b> plans the class again from tomorrow. Its review, recall and every class that needs it move after it.</p>${rows.some(e=>e.fixed)?'<p>A missed live class stays on its day; its recording joins your Maths catch-up.</p>':''}
     <div class="v13t"><table><thead><tr><th>Day</th><th>Time</th><th>Class</th><th>What happened</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>
     <div class="mq-f"><span class="mq-n" id="mqN">Answer ${rows.length} more to save</span><button class="pbtn" id="mqLater" title="Asked again the next time you open the app">Ask me next time</button><button class="pbtn pri" id="mqOk" disabled>Save</button></div>
     <p class="mq-sub">Ask me next time: nothing changes now.</p></div>`;
   document.body.appendChild(d);const ok=d.querySelector('#mqOk');
-  d.addEventListener('click',ev=>{const b=ev.target.closest('.mq-seg .pbtn');if(!b)return;const i=+b.dataset.i;ans[i]=b.dataset.v;
-    b.parentNode.querySelectorAll('.pbtn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));b.closest('tr').className=b.dataset.v==='miss'?'mq-m':'mq-d';{const tr=b.closest('tr'),nx=tr.nextElementSibling;if(nx&&nx.classList.contains('mq-nt'))nx.remove();if(b.dataset.v==='miss'){const e=rows[i],t=document.createElement('tr');t.className='mq-nt';t.innerHTML='<td></td><td colspan="3">'+(e.fixed?'Stays on its day. Its recording joins your Maths catch-up.':'Planned again from tomorrow. Every class that needs it moves after it.')+'</td>';tr.after(t)}}const n=Object.keys(ans).length;d.querySelector('#mqN').textContent=n<rows.length?'Answer '+(rows.length-n)+' more to save':'All '+rows.length+' answered';ok.disabled=n<rows.length});
-  d.querySelector('#mqLater').addEventListener('click',()=>d.remove());d.querySelector('#mqX').addEventListener('click',()=>d.remove());
-  d.addEventListener('keydown',ev=>{if(ev.key==='Escape')d.remove()});
-  ok.addEventListener('click',()=>{snapAct('missed classes');lastAct.miss=localStorage.getItem('lockin-miss-v1');/* Undo asks again */let did=0,mis=0;const f0=(classesFinish()||{}).k,m1=rows.find((e,i)=>ans[i]==='miss');
-    rows.forEach((e,i)=>{if(ans[i]==='did'){e.done=true;did++}});
-    rows.forEach((e,i)=>{if(ans[i]==='miss'){skipToCU(e,true);mis++}});
+  /* 9 Dec 2026: a class that needs a class answered Missed (or is the other part of it) is planned again too, whatever its own answer: aut[i] = the class it follows */
+  const base=x=>String(x||'').replace(/[ab]$/,''),aut={},effA=i=>aut[i]?'miss':ans[i];
+  const recompute=()=>{for(const k in aut)delete aut[k];const src={};rows.forEach((e,i)=>{if(ans[i]==='miss'&&e.iid)src[base(e.iid)]=src[base(e.iid)]||e.title});
+    let ch=true;while(ch){ch=false;rows.forEach((e,i)=>{if(ans[i]==='miss'||aut[i])return;
+      const need=[base(e.iid),...(e.deps||[]),...(Array.isArray(e.refs)?e.refs:[])].map(r=>base(r)).find(r=>r&&src[r]);
+      if(need){aut[i]=src[need];if(e.iid&&!src[base(e.iid)])src[base(e.iid)]=src[need];ch=true}})}};
+  const paint=()=>{rows.forEach((e,i)=>{const tr=d.querySelector('tr[data-r="'+i+'"]');if(!tr)return;const v=effA(i),nx=tr.nextElementSibling;if(nx&&nx.classList.contains('mq-nt'))nx.remove();
+    tr.className=v==='miss'?'mq-m':v==='did'?'mq-d':'';
+    tr.querySelectorAll('.mq-seg .pbtn').forEach(x=>{x.setAttribute('aria-pressed',String(x.dataset.v===v));x.disabled=!!aut[i]});
+    if(v==='miss'){const t=document.createElement('tr');t.className='mq-nt';t.innerHTML='<td></td><td colspan="3">'+(aut[i]?'Needs '+esc(String(aut[i]).replace(/ · Part [12]$/,''))+', which you missed. Planned again too, after it.':e.fixed?'Stays on its day. Its recording joins your Maths catch-up.':'Planned again from tomorrow. Every class that needs it moves after it.')+'</td>';tr.after(t)}});
+    const n=rows.filter((e,i)=>effA(i)).length;d.querySelector('#mqN').textContent=n<rows.length?'Answer '+(rows.length-n)+' more to save':'All '+rows.length+' answered';ok.disabled=n<rows.length};
+  d.addEventListener('click',ev=>{const b=ev.target.closest('.mq-seg .pbtn');if(!b||b.disabled)return;ans[+b.dataset.i]=b.dataset.v;recompute();paint()});
+  const later=()=>{missLater=true;d.remove()};d.querySelector('#mqLater').addEventListener('click',later);d.querySelector('#mqX').addEventListener('click',later);
+  d.addEventListener('keydown',ev=>{if(ev.key==='Escape')later()});
+  ok.addEventListener('click',()=>{snapAct('missed classes');lastAct.miss=localStorage.getItem('lockin-miss-v1');/* Undo asks again */let did=0,mis=0;const f0=(classesFinish()||{}).k,m1=rows.find((e,i)=>effA(i)==='miss');
+    rows.forEach((e,i)=>{if(effA(i)==='did'){e.done=true;did++}});
+    rows.forEach((e,i)=>{if(effA(i)==='miss'){skipToCU(e,true);mis++}});
     if(mis)replan();lsSet('lockin-miss-v1',{through:y});saveCS();d.remove();
     try{renderWeek();renderMini();renderRoutine();renderCU()}catch(e){}try{window.ShadowProtocol&&ShadowProtocol.render()}catch(e){}/* Shadow Home only redraws on page change */
     let where='';if(m1&&!m1.fixed&&m1.iid){const b=String(m1.iid).replace(/[ab]$/,''),tk=planKey();let best=null;for(const k in CS.days)if(k>tk)for(const x of CS.days[k])if(x.kind==='class'&&x.iid&&String(x.iid).replace(/[ab]$/,'')===b&&(!best||k<best.date||(k===best.date&&x.s<best.s)))best=x;
