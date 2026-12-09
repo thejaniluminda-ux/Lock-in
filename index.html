@@ -880,6 +880,26 @@ body.cal-fs .cmain{height:100%}
 .v13c .pbtn{align-self:flex-end}
 #missQ .v13t td{vertical-align:middle}#missQ .mq-seg{display:inline-flex;gap:6px;white-space:nowrap}#missQ .mq-seg .pbtn{padding:6px 12px;font-size:12.5px}#missQ .mq-seg .pbtn[aria-pressed="true"]{background:#eceeec;color:#151515;border-color:#eceeec}#missQ .mq-f{display:flex;justify-content:flex-end;gap:8px}#missQ .mq-f .pbtn{align-self:auto}#missQ .pbtn:disabled{opacity:.45;cursor:default}#missQ .mq-n{color:var(--ink-2);font-size:12.5px;margin-right:auto;align-self:center}
 #missQ{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#missQ .v13c:focus{outline:none}#missQ .mq-live{color:var(--ink-2);font-size:11.5px}#missQ .pbtn:focus{outline:none;box-shadow:none}#missQ .pbtn:focus-visible{outline:2px solid rgba(238,234,228,.7);outline-offset:2px}#missQ .mq-seg .pbtn[aria-pressed="true"]::before{content:"\2713\00a0"}#missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="true"]{background:#f0b45a;border-color:#f0b45a;color:#1a1408}#missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="true"]::before{content:"\2715\00a0"}#missQ tr.mq-m td:first-child{color:#f0b45a}#missQ tr.mq-d td:first-child{color:var(--ink-3)}#missQ #mqOk{background:#eceeec;color:#151515;border-color:#eceeec;box-shadow:none}#missQ #mqOk:disabled{opacity:1;background:transparent;color:var(--ink-3);border-color:var(--edge);cursor:not-allowed}
+#rstQ{position:fixed;inset:0;z-index:96;display:grid;place-items:center;background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:16px}
+#rstQ .v13c{width:min(980px,100%);max-height:calc(100vh - 32px)}#rstQ .v13c:focus{outline:none}#rstQ .rst-lead{font-size:13.5px}
+#rstQ .rst-g{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18px;min-height:0;flex:1 1 auto}
+#rstQ .rst-o{display:flex;flex-direction:column;gap:14px;overflow:auto;min-height:0;padding-right:4px}
+#rstQ .rst-r{display:flex;flex-direction:column;gap:6px;align-items:flex-start}#rstQ .rst-l{font-size:12px;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
+#rstQ .rst-r small,#rstQ .rst-ck small{color:var(--ink-3);font-size:12px;line-height:1.4}
+#rstQ .rst-dt{display:inline-flex;align-items:center;gap:6px}#rstQ .rst-dt b{min-width:150px;text-align:center;font-weight:500;font-size:14px}#rstQ .rst-dt .pbtn,#rstQ .rst-q .pbtn{padding:6px 12px;font-size:12.5px}#rstQ .rst-q{display:inline-flex;gap:6px}
+#rstQ .mq-seg{flex-wrap:wrap}
+#rstQ .rst-ck{display:grid;grid-template-columns:18px 1fr;gap:2px 10px;align-items:start;font-size:14px;color:var(--ink)}#rstQ .rst-ck input{margin:2px 0 0;accent-color:#eceeec;width:16px;height:16px}#rstQ .rst-ck small{grid-column:2}#rstQ .rst-ck input:disabled+span{color:var(--ink-3)}
+#rstQ .rst-p{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--edge)}
+#rstQ .rst-p h3{margin:2px 0 0;font-size:13px;font-weight:500;color:var(--ink)}#rstQ .rst-p h3 small{color:var(--ink-3);font-weight:400;margin-left:6px}
+#rstQ .rst-t{width:100%;border-collapse:collapse;font-size:13px}#rstQ .rst-t th{text-align:left;color:var(--ink-3);font-weight:500;font-size:12px;padding:0 8px 6px 0}#rstQ .rst-t td{padding:5px 8px 5px 0;border-top:1px solid rgba(255,255,255,.06)}
+#rstQ .rst-late{color:#f0b45a}#rstQ .rst-s{margin:0;font-size:13px;color:var(--ink-2)}#rstQ .rst-w{color:var(--ink-3);font-size:13px;margin:0}
+#rstQ .rst-l2{flex:1 1 auto;min-height:120px;max-height:none}#rstQ .rst-l2:focus-visible{outline:2px solid rgba(238,234,228,.7);outline-offset:2px}#rstQ .rst-l2 td.num{white-space:nowrap;width:1%}#rstQ .rst-l2 th:nth-child(n+2){white-space:nowrap}
+#rstQ .rst-ad td:nth-child(2),#rstQ .rst-gn td:nth-child(3){color:var(--ink-3)}
+#rstQ .mq-f{display:flex;justify-content:flex-end;gap:8px}#rstQ .mq-f .pbtn{align-self:auto}#rstQ .mq-n{color:var(--ink-2);font-size:12.5px;margin-right:auto;align-self:center}#rstQ .mq-n.rst-bad,#rstQ .rst-conf .mq-n{color:#f0b45a}
+#rstQ .pbtn:focus{outline:none;box-shadow:none}#rstQ .pbtn:focus-visible,#rstQ input:focus-visible{outline:2px solid rgba(238,234,228,.7);outline-offset:2px}#rstQ .pbtn:disabled{opacity:.45;cursor:default}
+#rstQ .mq-seg .pbtn[aria-pressed="true"]{background:#eceeec;color:#151515;border-color:#eceeec}#rstQ .mq-seg .pbtn[aria-pressed="true"]::before{content:"\2713\00a0"}
+#rstQ #rstGo,#rstQ #rstOk{background:#eceeec;color:#151515;border-color:#eceeec;box-shadow:none}#rstQ #rstGo:disabled{opacity:.45}
+@media (max-width:900px){#rstQ .rst-g{grid-template-columns:1fr;overflow:auto}}
 html.shadow #calToast button{color:#eceeec}html.shadow #calToast button:hover{background:rgba(238,234,228,.1)}
 #partQ{position:fixed;left:50%;bottom:26px;z-index:63;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(720px,calc(100vw - 32px));padding:10px 12px 10px 18px;border-radius:22px;background:rgba(36,34,32,.97);border:1px solid rgba(185,168,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.55);font-size:13px;transform:translate(-50%,140%);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
 #partQ.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}#partQ span{flex:1 1 260px}
@@ -1039,7 +1059,7 @@ html.shadow #awQ{--aw-acc:#7dffa8}html.shadow #awQ .aw-c{background:#121413;colo
           <label><input type="checkbox" data-f="paper" checked><i style="background:var(--lav)"></i>Paper days</label>
           <label><input type="checkbox" data-f="life" checked><i style="background:#6b665f"></i>Meals, workout, review</label>
         </div>
-        <button class="tbtn" id="cReset">Rebuild plan from scratch</button>
+        <button class="tbtn" id="cReset" type="button" aria-haspopup="dialog">Reset plan</button>
       </aside>
       <div class="card cmain">
         <div class="cbar">
@@ -1314,7 +1334,7 @@ const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const DAY_CUT=60,planDate=t=>{const s=new Date((t!=null?+t:Date.now())-DAY_CUT*6e4);return new Date(s.getFullYear(),s.getMonth(),s.getDate())},
   planKey=t=>dkey(planDate(t)),planMin=t=>{const n=t!=null?new Date(+t):new Date(),m=n.getHours()*60+n.getMinutes();return m<DAY_CUT?m+1440:m};
 /* ================= Lock In data + scheduler ================= */
-const START=new Date(2026,11,4)/* plan v16: the real run starts Fri 4 Dec 2026 (his call, 3 Dec): day 1 from zero again. Nothing before it counts as missed */,EXAM=new Date(2027,7,3),CLASSES_BY=new Date(2027,4,31),JULY=new Date(2027,6,1);
+const DEF_START=new Date(2026,11,4),START_KEY='lockin-start-v1';let START=(()=>{try{const v=localStorage.getItem(START_KEY);if(/^\d{4}-\d{2}-\d{2}$/.test(v||'')){const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d)}}catch(e){}return DEF_START})()/* Reset plan (9 Dec 2026): 'Make this date Day 1' saves lockin-start-v1, read here once at boot; without it Day 1 is Fri 4 Dec 2026 */;/* plan v16: the real run starts Fri 4 Dec 2026 (his call, 3 Dec): day 1 from zero again. Nothing before it counts as missed */const EXAM=new Date(2027,7,3),CLASSES_BY=new Date(2027,4,31),JULY=new Date(2027,6,1);
 /* Sunday swim (his call, 4 Dec 2026): one place to change the time. Minutes from midnight: 1080 = 18:00, 1200 = 20:00.
    Every Sunday from Day 1 to 31 July, free days too; not on a Sunday that holds a paper, not in August (exams). */
 const SWIM={s:1080,e:1200,title:'Swimming',sub:'Two hours at the pool: easy warm-up laps, drills, steady laps, then a slow cool-down.',tag:'Exercise'};
@@ -2166,8 +2186,8 @@ function renderCU(){}
 function cuSummary(r){const c=k=>r.filter(x=>x===k).length,p=[];
   if(c('replan'))p.push(`${c('replan')} class${c('replan')===1?'':'es'} planned again in order`);if(c('recording'))p.push(`${c('recording')} live-class recording${c('recording')===1?'':'s'} added to Maths catch-up`);if(c('placed'))p.push(`${c('placed')} to catch-up`);if(c('slid'))p.push(`${c('slid')} slid forward (no room in 14 days)`);if(c('dropped'))p.push(`${c('dropped')} practice block${c('dropped')===1?'':'s'} dropped`);if(c('norec'))p.push(`no room for ${c('norec')} live-class recording${c('norec')===1?'':'s'}, watch it when you can`);
   return p.join(', ')||'nothing to move'}
-function snapAct(label,key){lastAct={label,key,snap:JSON.stringify({days:CS.days,off:CS.off,series:CS.series||null,hold:CS.hold||null,ncl:CS.ncl||null})}}
-function undoAct(){if(!lastAct)return;const o=JSON.parse(lastAct.snap);if('miss' in lastAct){if(lastAct.miss==null)localStorage.removeItem('lockin-miss-v1');else localStorage.setItem('lockin-miss-v1',lastAct.miss);setTimeout(()=>{try{missTry()}catch(e){}},400)}CS.days=o.days;CS.off=o.off;if(o.series)CS.series=o.series;else delete CS.series;for(const f of ['hold','ncl'])if(o[f])CS[f]=o[f];else delete CS[f];lastAct=null;saveCS();closePop();hideUT();renderWeek();renderMini();try{renderRoutine();renderCU()}catch(e){}try{window.ShadowProtocol&&ShadowProtocol.render()}catch(e){}}
+function snapAct(label,key){lastAct={label,key,snap:JSON.stringify({days:CS.days,off:CS.off,series:CS.series||null,hold:CS.hold||null,ncl:CS.ncl||null,slid:CS.slid||null,spill:CS.spill||null,repaired:CS.repaired||null,start:localStorage.getItem(START_KEY)})}}
+function undoAct(){if(!lastAct)return;const o=JSON.parse(lastAct.snap);if('miss' in lastAct){if(lastAct.miss==null)localStorage.removeItem('lockin-miss-v1');else localStorage.setItem('lockin-miss-v1',lastAct.miss);setTimeout(()=>{try{missTry()}catch(e){}},400)}CS.days=o.days;CS.off=o.off;if(o.series)CS.series=o.series;else delete CS.series;for(const f of ['hold','ncl','spill','repaired'])if(o[f])CS[f]=o[f];else delete CS[f];if(o.slid)CS.slid=o.slid;else delete CS.slid;if((o.start||null)!==(localStorage.getItem(START_KEY)||null)){/* Reset plan with a new Day 1: put the old Day 1 back */if(o.start)localStorage.setItem(START_KEY,o.start);else localStorage.removeItem(START_KEY);const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(o.start||'');START=m?new Date(+m[1],+m[2]-1,+m[3]):DEF_START}lastAct=null;saveCS();closePop();hideUT();renderWeek();renderMini();try{renderRoutine();renderCU()}catch(e){}try{window.ShadowProtocol&&ShadowProtocol.render()}catch(e){}}
 let utT;function undoToast(t){ut.querySelector('span').textContent=t;ut.classList.add('show');clearTimeout(utT);utT=setTimeout(hideUT,7000)}
 function hideUT(){ut.classList.remove('show')}
 ut.querySelector('button').addEventListener('click',undoAct);
@@ -2349,7 +2369,7 @@ $('#mNext').addEventListener('click',()=>{miniM=new Date(miniM.getFullYear(),min
 $('#mGrid').addEventListener('click',e=>{const b=e.target.closest('.md');if(!b)return;viewD=dOf(b.dataset.k);renderWeek();renderMini()});
 document.querySelectorAll('[data-f]').forEach(c=>c.addEventListener('change',()=>{filt[c.dataset.f]=c.checked;renderWeek()}));
 $('#cCreate').addEventListener('click',e=>{const tk=kOf(today0),k=curKeys.includes(tk)?tk:curKeys[0];openForm({date:k,s:1200,e:1260,title:'',sub:'',subj:'phy',tag:''},true,e.currentTarget.getBoundingClientRect())});
-$('#cReset').addEventListener('click',()=>{snapAct('reset');const ser=CS.series,keepS=Object.values(CS.days).flat().filter(x=>x.user&&x.ser);CS={v:PLAN_V,days:applyBlueprint(buildPlan().days),off:{}};if(ser){CS.series=ser;for(const x of keepS)(CS.days[x.date]||(CS.days[x.date]=[])).push(x)}saveCS();renderWeek();renderMini();renderRoutine();renderRings();renderBars();renderStreak();undoToast('Plan rebuilt from scratch.')});
+$('#cReset').addEventListener('click',()=>resetPlanAsk());/* 9 Dec 2026: opens the Reset plan dialog (options, preview, second confirm); the old one-click rebuild is gone */
 /* ================= Report: weak-spot radar ================= */
 const UNITS={
   phy:[['Mechanics','Mechanics',16],['Waves','Waves',15],['Current electricity','Current el.',15],['Thermal physics','Thermal',14],['Light','Light',8],['Magnetic fields','Magnetism',8],['Electronics','Electronics',6],['Electrostatics','Electrostatics',5],['Matter and radiation','Matter & rad.',5],['Measurement','Measurement',5],['Mechanical properties','Mech. properties',4],['Gravitation','Gravitation',3]],
@@ -2627,15 +2647,16 @@ function restartPlan(){
 /* v5 to v6: rebuild in blueprint order (prerequisites first, big units early, consolidation, spaced recaps).
    Ticks follow their class (matched by unit and title), your own blocks and finished catch-ups stay,
    unfinished catch-ups are placed again, and days off stay off. */
-function rebuildOrder(keepPast,keepToday){
+function rebuildOrder(keepPast,keepToday,opts){
   /* keepToday (v13): today stays exactly as it is, so nothing ticked today can be lost; the rebuild starts tomorrow */
-  const tk=dkey(keepToday?addDays(planDate(),1):planDate()),sk=keepPast&&tk>kOf(START)?tk:kOf(START),old=CS;
+  const tk=opts&&opts.from?opts.from:dkey(keepToday?addDays(planDate(),1):planDate()),sk=keepPast&&tk>kOf(START)?tk:kOf(START),old=CS;
   /* v19b (7 Dec 2026): the past is replayed only with what is really there. A class counts as done when its block (or its Part 1)
      is still on a past day; a skipped class was taken off its day first, so it is planned again from tomorrow with its consolidation,
      recall and everything that needs it, in order. pb = classes whose Part 2 is on a past day. hold / ncl / missed live classes ride
      along in CS so the next rebuild replays the same history. */
   const base=x=>String(x||'').replace(/[ab]$/,''),pastIid=new Set(),oldIid=new Set(),pb=new Set();
   for(const k in old.days)for(const e of old.days[k])if(e.iid){oldIid.add(base(e.iid));if(k<sk){pastIid.add(base(e.iid));if(/b$/.test(e.iid))pb.add(base(e.iid))}}
+  if(opts&&opts.fresh){pastIid.clear();pb.clear()}/* Reset plan, Start fresh: nothing before the date counts as learned */
   const mcuX=[],missed=new Set();for(const k of Object.keys(old.days).sort())if(k>=kOf(START))for(const e of old.days[k])if(e.fixed&&e.subj==='maths'&&e.missed){mcuX.push(k);missed.add('live:'+k)}
   const ncl=Object.assign({},old.ncl||{});for(const k in (old.off||{}))if(old.off[k])ncl[k]=true;
   /* Busy ranges on later days: a day where a class would land under one gets no class (checked after each build, at most 4 tries) */
@@ -2894,6 +2915,95 @@ function missAsk(){if(document.getElementById('missQ'))return true;const {rows,y
 function missTry(){if(/\bpage-/.test(document.body.className)||document.querySelector('.sh-ov,.sx-pop,#v13chk,#awQ,#lightQ,#partQ.show'))return false;try{missAsk()}catch(e){}return true}
 {let mk='';setTimeout(()=>{mk=planKey();if(!missTry()){let n=0;const iv=setInterval(()=>{if(missTry()||++n>200)clearInterval(iv)},3000)}},4800);
   setInterval(()=>{if(mk&&planKey()!==mk){mk=planKey();missTry()}},60000)}/* asked again when the day changes with the app open */
+/* ---------- Reset plan (9 Dec 2026): rebuild the whole plan from a chosen date, with options and a live preview ----------
+   Same scheduler as every other rebuild (rebuildOrder with {from,fresh}); the preview runs on a deep copy and never touches CS.
+   Start fresh = nothing counts as learned: the build runs with START = the chosen date (restored afterwards unless "Make this date Day 1"
+   is ticked, which saves lockin-start-v1). Days before the chosen date stay exactly as they are. */
+const RS_KEY='lockin-plan-v2-prereset';
+function rsBuild(o){/* returns a new plan object; CS and START are put back whatever happens */
+  const real=CS,s0=START;let res;
+  try{CS=JSON.parse(JSON.stringify(real));const f=o.from,keepOwn=o.own!=='remove',clr=o.state==='clear';
+    if(o.fresh)START=dOf(f);
+    for(const k of Object.keys(CS.days)){if(k<f)continue;
+      CS.days[k]=CS.days[k].filter(e=>{
+        if(e.user&&!keepOwn&&!e.done)return false;
+        if(clr&&e.user&&e.busy)return false;
+        if(o.fresh&&e.cu&&!e.user)return false;/* catch-up copies are re-made by the rebuild */
+        return true});
+      for(const e of CS.days[k]){if(o.fresh&&!e.user)e.done=false;if(clr&&(e.missed||e.skipped)){delete e.missed;delete e.skipped}}}
+    if(!keepOwn&&CS.series){CS.series=CS.series.filter(S=>{if(S.until==null||S.until>=f)S.until=kOf(addDays(dOf(f),-1));return S.until>=S.from});if(!CS.series.length)delete CS.series}
+    if(clr){for(const k of Object.keys(CS.off||{}))if(k>=f)delete CS.off[k];delete CS.hold;delete CS.long;if(CS.ncl)for(const k of Object.keys(CS.ncl))if(k>=f)delete CS.ncl[k];if(CS.ncl&&!Object.keys(CS.ncl).length)delete CS.ncl}
+    rebuildOrder(true,true,{from:f,fresh:!!o.fresh});delete CS.repaired;res=CS
+  }finally{CS=real;START=s0}
+  return res}
+function rsFin(P){const o={};for(const k in P.days)for(const e of P.days[k]){const b=String(e.iid||'').replace(/[ab]$/,'');
+  const g=e.kind==='class'&&!e.fixed&&e.subj==='chem'?'chem':e.kind==='class'&&!e.fixed&&e.subj==='phy'?'phy':/^mcu:/.test(e.iid||'')?'mcu':'';if(g&&k>(o[g]||''))o[g]=k}return o}
+function rsPos(P,from){const m={};for(const k of Object.keys(P.days).sort()){if(k<from)continue;for(const e of P.days[k].slice().sort((a,b)=>a.s-b.s))if(e.kind==='class'&&!e.fixed&&e.iid&&!m[e.iid])m[e.iid]={k,s:e.s,t:e.title}}return m}
+function rsDiff(A,B,from){const a=rsPos(A,from),b=rsPos(B,from),mv=[],gone=[],add=[];
+  for(const i in a){if(!b[i])gone.push({t:a[i].t,k:a[i].k,s:a[i].s});else if(a[i].k!==b[i].k||a[i].s!==b[i].s)mv.push({t:b[i].t,k:a[i].k,s:a[i].s,k2:b[i].k,s2:b[i].s})}
+  for(const i in b)if(!a[i])add.push({t:b[i].t,k2:b[i].k,s2:b[i].s});
+  mv.sort((x,y)=>x.k<y.k?-1:x.k>y.k?1:x.s-y.s);return {mv,gone,add}}
+function resetPlanAsk(){if(document.getElementById('rstQ'))return;
+  const tk=planKey(),tom=kOf(addDays(dOf(tk),1)),maxK=kOf(EXAM),st={from:tom,fresh:false,day1:false,own:'keep',state:'keep'};let pt=0,res=null;
+  const d=document.createElement('div');d.id='rstQ';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','rstH');
+  const seg=(n,a,b)=>`<span class="mq-seg" role="group" data-n="${n}"><button type="button" class="pbtn" data-v="${a[0]}" aria-pressed="true">${a[1]}</button><button type="button" class="pbtn" data-v="${b[0]}" aria-pressed="false">${b[1]}</button></span>`;
+  d.innerHTML=`<div class="v13c rst-c" tabindex="-1"><h2 id="rstH">Reset plan</h2>
+    <p class="rst-lead">Rebuilds the whole plan from a date you choose, in prerequisite order. Days before it stay exactly as they are.</p>
+    <div class="rst-g"><div class="rst-o">
+      <div class="rst-r"><span class="rst-l" id="rstDl">Rebuild from</span><span class="rst-dt" role="group" aria-labelledby="rstDl"><button type="button" class="pbtn" data-d="-7" aria-label="A week earlier">&laquo;</button><button type="button" class="pbtn" data-d="-1" aria-label="A day earlier">&lsaquo;</button><b id="rstD" class="num" aria-live="polite"></b><button type="button" class="pbtn" data-d="1" aria-label="A day later">&rsaquo;</button><button type="button" class="pbtn" data-d="7" aria-label="A week later">&raquo;</button></span><span class="rst-q"><button type="button" class="pbtn" data-set="today">Today</button><button type="button" class="pbtn" data-set="tom">Tomorrow</button></span></div>
+      <div class="rst-r"><span class="rst-l">Ticks</span>${seg('fresh',['keep','Keep everything I ticked'],['fresh','Start fresh (no ticks count)'])}<small id="rstTn"></small></div>
+      <label class="rst-ck"><input type="checkbox" id="rstDay1" disabled><span>Make this date Day 1</span><small id="rstD1n">Only with Start fresh. Day counters, XP and the shadow race count from it.</small></label>
+      <div class="rst-r"><span class="rst-l">My own blocks from that date</span>${seg('own',['keep','Keep'],['remove','Remove'])}</div>
+      <div class="rst-r"><span class="rst-l">Days off, busy times, skipped-class holds</span>${seg('state',['keep','Keep'],['clear','Clear'])}</div>
+    </div>
+    <div class="rst-p" id="rstP" aria-live="polite"></div></div>
+    <div class="mq-f" id="rstF"><span class="mq-n" id="rstN"></span><button type="button" class="pbtn" id="rstX">Cancel</button><button type="button" class="pbtn pri" id="rstGo">Reset plan</button></div></div>`;
+  document.body.appendChild(d);
+  const $r=q=>d.querySelector(q),fin=(P)=>rsFin(P),dd=(a,b)=>a&&b?Math.round((dOf(b)-dOf(a))/864e5):0;
+  const draw=()=>{$r('#rstD').textContent=fmtD(st.from)+(st.from===tk?' (today)':st.from===tom?' (tomorrow)':'');
+    $r('#rstDay1').disabled=!st.fresh;if(!st.fresh){st.day1=false;$r('#rstDay1').checked=false}
+    $r('#rstTn').textContent=st.fresh?'Classes you ticked are planned again from the chosen date.':'';
+    d.querySelectorAll('[data-d]').forEach(b=>{const n=kOf(addDays(dOf(st.from),+b.dataset.d));b.disabled=n<tk||n>maxK});
+    d.querySelectorAll('.mq-seg').forEach(g=>g.querySelectorAll('.pbtn').forEach(b=>b.setAttribute('aria-pressed',String((g.dataset.n==='fresh'?(st.fresh?'fresh':'keep'):st[g.dataset.n])===b.dataset.v))))};
+  const calc=()=>{const my=++pt;$r('#rstP').innerHTML='<p class="rst-w">Calculating the new plan...</p>';$r('#rstGo').disabled=true;res=null;
+    setTimeout(()=>{if(my!==pt||!d.isConnected)return;let A=CS,B;try{B=rsBuild({from:st.from,fresh:st.fresh,own:st.own,state:st.state})}catch(e){console.warn('reset preview',e);$r('#rstP').innerHTML='<p class="rst-w">The preview could not be built.</p>';return}
+      res=B;const F0=fin(A),F1=fin(B),T0=v13Ticks(A).length,T1=v13Ticks(B).length,D=rsDiff(A,B,st.from);
+      const fr=(lab,g)=>{const a=F0[g],b=F1[g],x=dd(a,b);return `<tr><td>${lab}</td><td class="num">${a?esc(fmtD(a)):'none'}</td><td class="num">${b?esc(fmtD(b)):'none'}</td><td class="num ${x>0?'rst-late':''}">${!a||!b||!x?'same':(x>0?x+' d later':(-x)+' d earlier')}</td></tr>`};
+      const lines=D.mv.slice(0,40).map(m=>`<tr><td class="si">${esc(m.t)}</td><td class="num">${esc(fmtD(m.k))} ${hm(m.s)}</td><td class="num">${esc(fmtD(m.k2))} ${hm(m.s2)}</td></tr>`).join('');
+      const ex=D.mv.length>40?`<tr><td colspan="3" class="rst-w">and ${D.mv.length-40} more moved classes</td></tr>`:'';
+      const ap=D.add.slice(0,8).map(m=>`<tr class="rst-ad"><td class="si">${esc(m.t)}</td><td>planned now</td><td class="num">${esc(fmtD(m.k2))} ${hm(m.s2)}</td></tr>`).join(''),gn=D.gone.slice(0,8).map(m=>`<tr class="rst-gn"><td class="si">${esc(m.t)}</td><td class="num">${esc(fmtD(m.k))} ${hm(m.s)}</td><td>removed</td></tr>`).join('');
+      $r('#rstP').innerHTML=`<table class="rst-t"><thead><tr><th>Finish date</th><th>Before</th><th>After</th><th></th></tr></thead><tbody>${fr('Chemistry classes','chem')}${fr('Physics classes','phy')}${fr('Maths catch-up','mcu')}</tbody></table>
+        <p class="rst-s"><b class="num">${T1}</b> of <b class="num">${T0}</b> ticked blocks kept${st.fresh?' (ticks before '+esc(fmtD(st.from))+' stay as history, none count as learned)':''}.${st.day1?' '+esc(fmtD(st.from))+' becomes Day 1.':''}</p>
+        <h3>Where classes moved <small class="num">${D.mv.length} moved${D.add.length?', '+D.add.length+' new':''}${D.gone.length?', '+D.gone.length+' gone':''}</small></h3>
+        <div class="v13t rst-l2" tabindex="0" role="region" aria-label="Classes that moved"><table><thead><tr><th>Class</th><th>Was</th><th>Now</th></tr></thead><tbody>${lines}${ex}${ap}${gn}${D.mv.length+D.add.length+D.gone.length?'':'<tr><td colspan="3" class="rst-w">No class changes day or time.</td></tr>'}</tbody></table></div>`;
+      $r('#rstGo').disabled=false},40)};
+  const upd=()=>{draw();calc()};
+  d.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.d){st.from=kOf(addDays(dOf(st.from),+b.dataset.d));upd()}
+    else if(b.dataset.set){st.from=b.dataset.set==='today'?tk:tom;upd()}
+    else if(b.closest('.mq-seg')){const n=b.closest('.mq-seg').dataset.n;if(n==='fresh')st.fresh=b.dataset.v==='fresh';else st[n]=b.dataset.v;upd()}});
+  $r('#rstDay1').addEventListener('change',e=>{st.day1=e.target.checked;calc();draw()});
+  const close=()=>{pt++;d.remove()};
+  d.addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
+  d.addEventListener('mousedown',ev=>{if(ev.target===d)close()});
+  const F=$r('#rstF'),foot0=F.innerHTML;
+  const wire=()=>{const x=$r('#rstX'),g=$r('#rstGo');if(x)x.addEventListener('click',close);if(g)g.addEventListener('click',confirmStep)};
+  function confirmStep(){/* second step, same dialog: nothing changes until Confirm */
+    F.classList.add('rst-conf');
+    F.innerHTML=`<span class="mq-n" id="rstN" role="alert">This rewrites the plan from ${esc(fmtD(st.from))}${st.day1?' and makes it Day 1':''}. Your old plan is saved as a copy.</span><button type="button" class="pbtn" id="rstBack">Back</button><button type="button" class="pbtn pri" id="rstOk">Confirm reset</button>`;
+    $r('#rstOk').focus();
+    $r('#rstBack').addEventListener('click',()=>{F.classList.remove('rst-conf');F.innerHTML=foot0;wire();$r('#rstGo').disabled=!res;$r('#rstGo').focus()});
+    $r('#rstOk').addEventListener('click',apply)}
+  function apply(){
+    try{localStorage.setItem(RS_KEY,JSON.stringify(CS))}catch(e){const n=$r('#rstN');n.textContent='Could not save a copy of your old plan (storage is full). Nothing was changed. Make a backup first.';n.classList.add('rst-bad');return}
+    const f0=fin(CS);snapAct('reset plan');
+    const next=res||rsBuild({from:st.from,fresh:st.fresh,own:st.own,state:st.state});CS=next;
+    if(st.day1&&st.fresh){START=dOf(st.from);try{localStorage.setItem(START_KEY,st.from)}catch(e){}}
+    saveCS();pt++;d.remove();
+    try{renderWeek();renderMini();renderRoutine();renderCU()}catch(e){console.warn(e)}try{window.ShadowProtocol&&ShadowProtocol.render()}catch(e){}
+    const f1=fin(CS),x=dd(f0.chem,f1.chem),y=dd(f0.phy,f1.phy),w=(a,n)=>n?` (${Math.abs(n)} d ${n>0?'later':'earlier'})`:'';
+    undoToast(`Plan rebuilt from ${fmtD(st.from)}.${st.day1?' It is Day 1.':''} Chemistry classes now finish ${f1.chem?fmtD(f1.chem):'-'}${w(0,x)}, Physics ${f1.phy?fmtD(f1.phy):'-'}${w(0,y)}.`)}
+  wire();draw();calc();setTimeout(()=>$r('.v13c').focus(),30)}
 /* ---------- Past-paper question bank (qbank.js): which Paper I questions test each unit ---------- */
 function qbFor(u){const Q=window.QBANK||{},out=[];for(const sj of ['chem','phy','maths'])for(const y of Object.keys(Q[sj]||{}).sort().reverse()){const qs=Object.entries(Q[sj][y]).filter(([,k])=>k===u).map(([n])=>+n).sort((a,b)=>a-b);if(qs.length)out.push({sj,y,qs})}return out}
 function qbLink(sj,y){const P=(((typeof LIB!=='undefined'&&LIB[sj])||{})[y]||{}).p||[];const f=P.find(x=>/Paper I\b|MCQ|Full/.test(x[0]))||P[0];return f?(/^https?:/.test(f[1])?f[1]:'https://drive.google.com/file/d/'+f[1]+'/view'):''}
