@@ -834,3 +834,5 @@ html.shadow #shx .sx-unit{display:block;white-space:nowrap;-webkit-line-clamp:un
 #shx .sx-dn{position:absolute;transform:translate(6px,-15px);font:500 11px var(--sx-mono);color:var(--sx-i2);pointer-events:none}
 #shx .sx-wn{display:inline-block;width:14px;margin-right:6px;font-style:normal;font-size:11px;color:var(--sx-i2)}
 @media (min-height:950px){html.shadow #shx #sxMast .sx-rw{width:min(270px,90%);height:auto;aspect-ratio:1}}
+/* the undo toast steps aside while a day sheet is open, so it never sits on top of it */
+body.page-cal:has(#calPop.show) #calToast{opacity:0;visibility:hidden;pointer-events:none}
