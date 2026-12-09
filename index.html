@@ -1477,8 +1477,9 @@ function buildPlan(hist){
   }
   /* v19b replan (7 Dec 2026): hist.hold {iid: day} = a class he skipped on a future day waits until that day; hist.ncl {day} = no class
      that day (day off, or Busy over a class); NCL() also stops a Part 2 and a Maths recording from landing there */
+  const held=i=>!!(HOLD[i]&&HOLD[i]>CURK&&!(hist&&hist.taken&&CURK<hist.sk));/* skipped class waiting for its hold day (never on a replayed past day) */
   const NCL=()=>!!(hist&&hist.ncl&&hist.ncl[CURK]),HOLD=(hist&&hist.hold)||{},LONG=(hist&&hist.long)||{},LB=new Set();/* LB = the 18-hour days this build really made */
-  const ok=it=>it.deps.every(d=>taken.has(d))&&(!hist||!hist.taken||CURK>=hist.sk||hist.taken.has(it.iid))&&!(HOLD[it.iid]&&HOLD[it.iid]>CURK)&&!NCL();
+  const ok=it=>it.deps.every(d=>taken.has(d))&&(!hist||!hist.taken||CURK>=hist.sk||hist.taken.has(it.iid))&&!held(it.iid)&&!NCL();
   const papers=[];/* unit past-paper question tasks waiting for a study slot */
   const last={phy:null,chem:null};
   const done={phy:[],chem:[]},fin={phy:[],chem:[]},mDone=[],pc={phy:0,chem:0,maths:0};
@@ -1592,22 +1593,31 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
     if(hist&&hist.mcuX)for(const ds of hist.mcuX){const t=liveTopic(new Date(ds+'T00:00'))||['ගණිත සජීවී පන්තිය','Live class'];L.push({si:t[0],en:t[1],tag:'Live '+ds.slice(8)+' '+new Date(ds+'T00:00').toLocaleString('en',{month:'short'}),rec:'',from:fmtD(ds),mlc:ds})}
     L.forEach((m,i)=>mcu.push({iid:m.mlc?'mlc:'+m.mlc:'mcu:'+(i+1),unit:'',deps:[],subj:'maths',h:5,title:`ගණිත පසු පන්තිය: ${m.si}`,sub:`Combined Maths catch-up recording: ${m.en} (${m.from} live class you missed)`,tag:'Maths catch-up',rec:m.rec,topic:{si:m.si,en:m.en,rec:m.rec}}))}
   let ADD=null;
-  let MPEND=null;/* a Maths catch-up recording whose Part 2 is still to come */
+  let MPEND=null,MPL=[],PL=[];/* MPL/PL (9 Dec 2026): Part 2 of a class whose Part 2 a skip took off a replayed past day, waiting for the first real slot */
+  /* a Maths catch-up recording whose Part 2 is still to come */
   const mcuDone=m=>{taken.add(m.iid);compl[m.iid]={k:CK,e:0};SEQ.push(m);mAdd({si:m.topic.si,en:m.topic.en,rec:m.rec,iid:m.iid});consPend.push(m);[3,7,21].forEach(n=>recallQ.push({it:m,n,due:kOf(addD(new Date(CK+'T00:00'),n))}))};
   /* put a Maths catch-up recording: whole (5 h) or Part 1 (3 h, Part 2 the next day) */
   /* v19b: before the rebuild day only recordings he really did are replayed; a missed-live recording never comes before its own live class */
-  const mcuOK=m=>(!hist||!hist.taken||CURK>=hist.sk||hist.taken.has(m.iid))&&!(/^mlc:/.test(m.iid)&&m.iid.slice(4)>=CURK),mcuHas=()=>!NCL()&&mcu.some(mcuOK);
-  const mcuPut=(s,len)=>{if(!mcuHas())return false;const m=mcu.splice(mcu.findIndex(mcuOK),1)[0];
+  const mcuOK=m=>(!hist||!hist.taken||CURK>=hist.sk||hist.taken.has(m.iid))&&!(/^mlc:/.test(m.iid)&&m.iid.slice(4)>=CURK),
+    /* a held (skipped) recording waits until its hold day and, to keep the catch-up order, holds the queue behind it; the held test applies only from the rebuild day on (the replayed past is the past) */
+    mcuIdx=()=>{for(let i=0;i<mcu.length;i++){if(held(mcu[i].iid))return -1;if(mcuOK(mcu[i]))return i}return -1},mcuHas=()=>!NCL()&&!MPEND&&mcuIdx()>=0;
+  const mcuPut=(s,len)=>{if(!mcuHas())return false;const m=mcu.splice(mcuIdx(),1)[0];
     if(len>=5){ADD(s,s+300,'maths','class',m,{iid:m.iid});mcuDone(m);return true}
     ADD(s,s+180,'maths','class',Object.assign({},m,{title:m.title+' · Part 1',sub:m.sub+' (part 1)'}),{iid:m.iid+'a',part:1,full:5});MPEND=m;return true};
-  const mcuP2=s=>{if(!MPEND||NCL()||(hist&&hist.taken&&CURK<hist.sk&&!hist.pb.has(MPEND.iid)))return false;const m=MPEND;MPEND=null;ADD(s,s+120,'maths','class',Object.assign({},m,{title:m.title+' · Part 2',sub:m.sub+' (part 2)'}),{iid:m.iid+'b',part:2,full:5,deps:[m.iid+'a']});mcuDone(m);return true};
+  const mcuP2=s=>{if(!MPEND||NCL())return false;
+    /* replayed past day, but its Part 2 is no longer there (skipped): the slot stays used, the Part 2 waits for the first real slot */
+    if(hist&&hist.taken&&CURK<hist.sk&&!hist.pb.has(MPEND.iid)){MPL.push(MPEND);MPEND=null;return true}
+    if(held(MPEND.iid))return false;const m=MPEND;MPEND=null;ADD(s,s+120,'maths','class',Object.assign({},m,{title:m.title+' · Part 2',sub:m.sub+' (part 2)'}),{iid:m.iid+'b',part:2,full:5,deps:[m.iid+'a']});mcuDone(m);return true};
   /* spaced recall (3, 7 and 21 days after each class): a short blank-page recall list, never re-watching */
   const recall=(s,len,max)=>{const late=r=>(new Date(CK)-new Date(r.due))/864e5/r.n;const due=recallQ.filter(r=>!r.done&&r.due<=CK).sort((a,b)=>late(b)-late(a)||(a.due<b.due?-1:1)).slice(0,max||Math.max(1,Math.floor(len/7.5)));if(!due.length)return 0;due.forEach(r=>r.done=CK);
     const nm=r=>r.it.title.replace(/^ගණිත පසු පන්තිය: /,'');
     ADD(s,s+len,due[0].it.subj,'study',{title:`ස්මරණ පුනරාවර්තනය: ${due.map(nm).join(' · ')}`,sub:`Spaced recall (${due.map(r=>r.n+'-day').join(', ')}): for each class, about ${Math.floor(len/due.length)} minutes on a blank page from memory, then check and mark gaps. No re-watching.`,tag:'Recall',unit:due[0].it.unit||''},{recall:true,refs:due.map(r=>r.it.iid)});return len};
   const days={};let pr=0,measDone=false,rot=0,tsR=0;
-  const allEmpty=()=>!PEND&&Object.values(Q).every(q=>!q.length);/* 9 Dec 2026: not while a Part 2 is still to come (a split last class used to end the classes one day too early) */
+  const allEmpty=()=>!PEND&&!PL.length&&!MPEND&&!MPL.length&&Object.values(Q).every(q=>!q.length);/* 9 Dec 2026: not while a Part 2 is still to come (a split last class used to end the classes one day too early) */
   let classesEnd=null,PEND=null;const SPILL={on:0,n:[]};
+  /* Part 2 of a split class: on a replayed past day whose Part 2 was taken off (skipped) it keeps its slot but waits (PL) for the first real slot, so the next class never fits whole into it; not before its hold day */
+  const replayGhost=()=>{if(hist&&hist.taken&&CURK<hist.sk&&!hist.pb.has(PEND.it.iid)){PL.push(PEND);PEND=null;return true}return false};
+  const pHold=()=>held(PEND.it.iid);
   const isBufD=x=>{const w=x.getDay(),wi=Math.floor((addD(x,-((w+6)%7))-new Date(2026,10,9))/6048e5);return x<JULY&&wi>0&&wi%4===0&&wi<=24};
   const next2ok=d=>[1,2].some(i=>{const x=addD(d,i),w=x.getDay();if(x>=JULY||isBufD(x))return false;return (w>=1&&w<=5)||(w===6&&x<new Date(2027,0,1))});
   /* 18-hour day on date x? Not in a buffer week, on a day off, from July, on a Saturday paper day, or once classes are done (nothing to pull forward) */
@@ -1620,6 +1630,7 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
     if(hist&&hist.taken&&k>=hist.sk&&!SPILL.on){SPILL.on=1;CK=kOf(addD(d,-1));
       for(const n in Q)for(let i=0;i<Q[n].length;){const it=Q[n][i];if(hist.taken.has(it.iid)&&it.deps.every(x=>taken.has(x))){Q[n].splice(i,1);done[it.subj].push(it);complete(it,0);SPILL.n.push(it.iid);i=0}else i++}
       for(let i=mcu.length-1;i>=0;i--)if(hist.taken.has(mcu[i].iid)){const m=mcu.splice(i,1)[0];mcuDone(m);SPILL.n.push(m.iid)}}
+    if(!(hist&&hist.taken&&CURK<hist.sk)){if(!PEND&&PL.length)PEND=PL.shift();if(!MPEND&&MPL.length)MPEND=MPL.shift()}
     /* v19b: a day off uses up nothing: its consolidation, recall and paper tasks wait for the next day */
     const OFFS=hist&&hist.off&&hist.off[k]?{cp:consPend.slice(),rq:recallQ.filter(r=>!r.done),pp:papers.slice()}:null;
     const july=d>=JULY,buffer=!july&&wkIdx>0&&wkIdx%4===0&&wkIdx<=24&&!allEmpty();/* plan v13: buffers 7 Dec, 4 Jan, 1 Feb, 1 Mar, 29 Mar, 26 Apr *//* no buffer week in June: finishing classes comes first */
@@ -1661,7 +1672,8 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
       const fill=fe||s+Math.min(cap,3)*60;
       let t=s,c=w===2?Math.min(cap,3):cap,got=null;
       /* Part 2 of a split recording always comes first in the next class slot (the next day), even in a buffer week */
-      if(PEND&&!NCL()&&!(hist&&hist.taken&&CURK<hist.sk&&!hist.pb.has(PEND.it.iid))){const P=PEND;PEND=null;const m=Math.round(P.rem*60);add(t,t+m,P.it.subj,'class',Object.assign({},P.it,{title:P.it.title+' · Part 2',sub:P.it.sub+' (part 2)'}),{part:2,iid:P.it.iid+'b',deps:[P.it.iid+'a'],full:P.it.h});today.push(P.it);complete(P.it,t+m);t+=m;c-=P.rem;got=P.it}
+      if(PEND&&!NCL()&&replayGhost()){const m=Math.round(PL[PL.length-1].rem*60);t+=m;c-=m/60}
+      else if(PEND&&!NCL()&&!pHold()){const P=PEND;PEND=null;const m=Math.round(P.rem*60);add(t,t+m,P.it.subj,'class',Object.assign({},P.it,{title:P.it.title+' · Part 2',sub:P.it.sub+' (part 2)'}),{part:2,iid:P.it.iid+'b',deps:[P.it.iid+'a'],full:P.it.h});today.push(P.it);complete(P.it,t+m);t+=m;c-=P.rem;got=P.it}
       if(buffer&&t===s){if(cap>=5&&mcuHas()&&!MPEND){mcuPut(s,5);slotEnd=s+300;return null}
         const sj=['phy','chem'][rot++%2];add(s,fill,sj,'study',s<860?{title:'Buffer: catch up anything skipped',sub:'Buffer week. First anything skipped or owed, then the oldest unticked block.',tag:'Buffer week',refs:['buffer']}:{title:'Buffer: redo your weakest learned unit',sub:'Buffer week. The weakest unit on the Report radar: questions from a blank page, then check.',tag:'Buffer week',refs:['buffer']});slotEnd=fill;return null}
       if(!buffer&&c>=1.5){
@@ -1726,7 +1738,8 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
       const putLive=()=>{fillTo(fx.s);live(fx.s,fx.e,lt);livePut=true;t=fx.e;since=300;sum+=300};
       /* morning: the 1-day consolidation of the classes learned yesterday (the post-pass fills it in), then spaced recall */
       put(t,t+90,pick(w===3?'phy':'chem'));acc(90);
-      if(PEND&&!NCL()&&!(hist&&hist.taken&&CURK<hist.sk&&!hist.pb.has(PEND.it.iid))){const P=PEND;PEND=null;const m=Math.round(P.rem*60);add(t,t+m,P.it.subj,'class',Object.assign({},P.it,{title:P.it.title+' · Part 2',sub:P.it.sub+' (part 2)'}),{part:2,iid:P.it.iid+'b',deps:[P.it.iid+'a'],full:P.it.h});today.push(P.it);complete(P.it,t+m);acc(m);cls+=m}
+      if(PEND&&!NCL()&&replayGhost()){const m=Math.round(PL[PL.length-1].rem*60);acc(m);cls+=m}
+      else if(PEND&&!NCL()&&!pHold()){const P=PEND;PEND=null;const m=Math.round(P.rem*60);add(t,t+m,P.it.subj,'class',Object.assign({},P.it,{title:P.it.title+' · Part 2',sub:P.it.sub+' (part 2)'}),{part:2,iid:P.it.iid+'b',deps:[P.it.iid+'a'],full:P.it.h});today.push(P.it);complete(P.it,t+m);acc(m);cls+=m}
       if(MPEND&&mcuP2(t)){acc(120);cls+=120}
       {const r=recall(t,60);if(r)acc(r)}
       /* classes: the next ones in prerequisite order, up to LONG_CLS minutes of class (the live class counts), leaving room for the evening work */
