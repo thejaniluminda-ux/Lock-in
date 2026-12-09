@@ -528,7 +528,7 @@ html.shadow #cBody .ev.sx-short .tg{display:none}
 html.shadow #shx .sx-mis{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.14) transparent;padding-right:4px;min-height:0}
 html.shadow #shx .sx-mis .sx-ph p{display:block!important;margin:2px 0 0}
 html.shadow #shx .sx-weak div span:first-child{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
-html.shadow #shx .sx-nd b{-webkit-line-clamp:3}
+html.shadow #shx .sx-nd b{-webkit-line-clamp:2}
 html.shadow #shx .sx-fin b.late{color:#ffbf5f}
 .sx-dlg .nr-f small{display:block;color:#6b736d;font-size:11.5px;margin-top:2px}
 /* Calendar: narrow dimmed columns before Day 1, side column scrolls instead of clipping */
@@ -688,7 +688,7 @@ html.shadow #missQ .mq-seg .pbtn[aria-pressed="true"],html.shadow #rstQ .mq-seg 
 html.shadow #missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="false"]{color:var(--sx-i2);border:0;box-shadow:inset 0 0 0 1px var(--sx-ln2)}
 html.shadow #missQ .mq-seg .pbtn[data-v="miss"][aria-pressed="true"]{background:#f0b45a;color:#1a1408;box-shadow:none}
 html.shadow #missQ #mqOk:disabled{background:var(--sx-p2);color:var(--sx-i3);box-shadow:inset 0 0 0 1px var(--sx-ln2);opacity:1}
-html.shadow #missQ tr.mq-m td:first-child{color:#f0b45a}html.shadow #missQ tr.mq-d td:first-child{color:var(--sx-i3)}
+html.shadow #missQ tr.mq-m td:first-child{color:#f0b45a}
 html.shadow .mq-n{color:var(--sx-i2);font:400 13px var(--font)}
 /* Reset dialog */
 html.shadow #rstQ .rst-l{font:500 11.5px var(--font);letter-spacing:.06em;color:var(--sx-i3)}
@@ -819,7 +819,7 @@ html.shadow #rstQ #rstOk:focus-visible{outline:2px solid #f0b45a;outline-offset:
 html.shadow #rstQ #rstGo:focus-visible,html.shadow #rstQ #rstBack:focus-visible{outline:2px solid rgba(238,234,228,.85);outline-offset:2px}
 @media (max-height:800px){html.shadow #rstQ .v13c{padding:16px 22px;gap:8px}html.shadow #rstQ .rst-o{gap:10px}html.shadow #rstQ .rst-g{gap:16px}html.shadow #rstQ .rst-p{padding:12px 14px;gap:8px}html.shadow #rstQ .rst-rc{gap:10px}html.shadow #rstQ .rst-t td{padding-top:4px;padding-bottom:4px}}
 /* 18-hour day */
-html.shadow #calPop .cp-btns button[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+html.shadow #calPop .cp-btns button[aria-disabled="true"]{opacity:.5!important;color:var(--sx-i3)!important;cursor:not-allowed!important;pointer-events:auto}
 html.shadow #calPop .cp-btns button[aria-disabled="true"]:hover{background:var(--sx-p2)!important}
 html.shadow #calPop .cp-p b{font-weight:600;color:var(--sx-ink)}
 body.page-cal #calToast{top:238px;right:28px;bottom:auto;left:auto;max-width:min(440px,calc(100vw - 460px));transform:translateY(-12px)}
@@ -831,8 +831,17 @@ html.shadow #shx .sx-unit{display:block;white-space:nowrap;-webkit-line-clamp:un
 #shx .sx-nd.miss>*{opacity:1}#shx .sx-nd.miss b{color:var(--sx-i2)}#shx .sx-nd.miss small,#shx .sx-nd.miss small span{color:var(--sx-i2)}
 #shx .sx-leg{color:var(--sx-i2)}
 #shx .sx-rw{position:relative;width:104px;height:104px}#shx .sx-rw svg{width:100%;height:100%}
-#shx .sx-dn{position:absolute;transform:translate(6px,-15px);font:500 11px var(--sx-mono);color:var(--sx-i2);pointer-events:none}
+#shx .sx-dn{position:absolute;transform:translate(-50%,-50%);font:500 11px var(--sx-mono);color:var(--sx-i2);pointer-events:none}
 #shx .sx-wn{display:inline-block;width:14px;margin-right:6px;font-style:normal;font-size:11px;color:var(--sx-i2)}
 @media (min-height:950px){html.shadow #shx #sxMast .sx-rw{width:min(270px,90%);height:auto;aspect-ratio:1}}
 /* the undo toast steps aside while a day sheet is open, so it never sits on top of it */
 body.page-cal:has(#calPop.show) #calToast{opacity:0;visibility:hidden;pointer-events:none}
+/* round 7 */
+html.shadow .lg-nt{display:block;margin-top:3px;font:400 12px/1.4 var(--font);color:var(--sx-i3)}
+#sxFs .fs-ctl #fsQuit{color:#c9cfca!important;opacity:1!important;font-size:14px}
+#sxFs .fs-ctl #fsQuit:hover{color:var(--sx-ink)!important}#sxFs .fs-ctl #fsQuit.warn{color:#f0b45a!important}
+html.shadow #missQ .v13c{position:relative}html.shadow #missQ .mq-x{position:absolute;top:12px;right:12px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:none;border:0;color:var(--sx-i2);cursor:pointer;font:400 20px/1 var(--font)}
+html.shadow #missQ .mq-x:hover{background:rgba(255,255,255,.08);color:var(--sx-ink)}html.shadow #missQ .mq-x:focus-visible{outline:2px solid rgba(238,234,228,.7);outline-offset:2px}html.shadow #missQ h2{padding-right:40px}
+html.shadow #cBody .ev.life .et{color:#a6ada8}html.shadow #cBody .ev.life .em,html.shadow #cBody .ev.life .tg{color:#8f9690}
+.sx-nd.lock b{padding:0 7px;border-radius:7px}/* clamp: no padding below the last line, or the next line peeks through */
+html.shadow #longQ .lq-cause{margin-top:6px;font:400 12.5px/1.45 var(--font);color:var(--sx-i2)}
