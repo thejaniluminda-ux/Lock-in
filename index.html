@@ -1482,8 +1482,8 @@ function buildPlan(hist){
   /* v19b replan (7 Dec 2026): hist.hold {iid: day} = a class he skipped on a future day waits until that day; hist.ncl {day} = no class
      that day (day off, or Busy over a class); NCL() also stops a Part 2 and a Maths recording from landing there */
   /* v20 ramp: RKD = today's cap (null when not a ramp day), RRES = minutes kept for the morning block, consolidation and the live-class notes;
-     rcl() = hours of recorded class still allowed today (the fixed live class counts, placed or not) */
-  let RKD=null,RRES=0,RLIVE=false,REV=[];const rcl=()=>RKD==null?99:(RKD-RRES-REV.filter(x=>x.kind==='class').reduce((a,x)=>a+x.e-x.s,0)-(RLIVE&&!REV.some(x=>x.fixed)?300:0))/60;
+     rcl() = hours of recorded class still allowed today (the fixed live class counts, placed or not); rcl(1) with consolidation at its floor */
+  let RKD=null,RRES=0,RLIVE=false,REV=[];const rcl=mn=>RKD==null?99:(RKD-(mn?(RLIVE?60:30):RRES)-REV.filter(x=>x.kind==='class').reduce((a,x)=>a+x.e-x.s,0)-(RLIVE&&!REV.some(x=>x.fixed)?300:0))/60;
   const held=i=>!!(HOLD[i]&&HOLD[i]>CURK&&!(hist&&hist.taken&&CURK<hist.sk));/* skipped class waiting for its hold day (never on a replayed past day) */
   const NCL=()=>!!(hist&&hist.ncl&&hist.ncl[CURK]),HOLD=(hist&&hist.hold)||{},LONG=(hist&&hist.long)||{},LB=new Set();/* LB = the 18-hour days this build really made */
   const ok=it=>it.deps.every(d=>taken.has(d))&&(!hist||!hist.taken||CURK>=hist.sk||hist.taken.has(it.iid))&&!held(it.iid)&&!NCL();
@@ -1666,7 +1666,7 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
       return{subj:sj,title:`ප්‍රශ්න: ${mainT} + ${pn.si}`,sub:`Interleaved practice: alternate questions from ${mainE} (latest) and ${pn.en}. Mix them, do not do them in blocks.`,tag:'Interleaved',rec:lx.rec||'',unit:sj==='maths'?'':mk,refs:[...ds.map(x=>x.iid),p.last.iid]}};
     const pick=sj=>{if(classesEnd&&!july){const s=PSUB[rot++%3];return{subj:s[0],title:wkT(s),sub:`${s[1]}: unit past papers for your weakest learned unit on the Report radar (lowest score first). Time it, mark it, log the score.`,tag:'Weak unit',refs:['post']}}
       const have=new Set(ev.map(e=>e.title));for(const off of [0,1,2])for(const s of [sj,...['phy','chem','maths'].filter(x=>x!==sj)]){const o=prac(s,off);if(o&&!have.has(o.title))return o}
-      if(SELF.length&&!ev.some(x=>x.kind!=='life'))return SELF.shift();/* v20: self-study only as the first block of a day (the morning), so Day 2 has one too */return{free:true}};
+      if(SELF.length&&!ev.some(x=>x.kind==='study'))return SELF.shift();/* v20: self-study only as the first study block of a day (the morning block), so Day 2 has one too */return{free:true}};
     const put=(s,e,c)=>c.free?L(s,e,'Free time'):add(s,e,c.subj,c.kind||'study',c);
     /* v17: an evening filler over 2.5 h becomes two blocks (two different practice topics, a second subject when possible) */
     const putEve=(s,e,sj)=>{if(e-s>150){const m=s+Math.round((e-s)/2/15)*15;put(s,m,pick(sj));const o=['phy','chem','maths'].filter(x=>x!==sj);put(m,e,pick(o[rot++%2]))}else put(s,e,pick(sj))};
@@ -1681,7 +1681,7 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
       let t=s,c=Math.min(w===2?Math.min(cap,3):cap,rcl()),got=null;
       /* Part 2 of a split recording always comes first in the next class slot (the next day), even in a buffer week */
       if(PEND&&(PEND.from!==k||RKD==null)&&!NCL()&&replayGhost()){const m=Math.round(PL[PL.length-1].rem*60);t+=m;c-=m/60}
-      else if(PEND&&(PEND.from!==k||RKD==null)&&!NCL()&&!pHold()){const P=PEND;PEND=null;const m=Math.round(P.rem*60);add(t,t+m,P.it.subj,'class',Object.assign({},P.it,{title:P.it.title+' · Part 2',sub:P.it.sub+' (part 2)'}),{part:2,iid:P.it.iid+'b',deps:[P.it.iid+'a'],full:P.it.h});today.push(P.it);complete(P.it,t+m);t+=m;c-=P.rem;got=P.it}
+      else if(PEND&&(PEND.from!==k||RKD==null)&&(RKD==null||rcl(1)>=PEND.rem-.01)/* a waiting Part 2 may squeeze consolidation to its 30-minute floor (class first), never the cap */&&!NCL()&&!pHold()){const P=PEND;PEND=null;const m=Math.round(P.rem*60);add(t,t+m,P.it.subj,'class',Object.assign({},P.it,{title:P.it.title+' · Part 2',sub:P.it.sub+' (part 2)'}),{part:2,iid:P.it.iid+'b',deps:[P.it.iid+'a'],full:P.it.h});today.push(P.it);complete(P.it,t+m);t+=m;c-=P.rem;got=P.it}
       if(buffer&&t===s){if(cap>=5&&rcl()>=5-.01&&mcuHas()&&!MPEND){mcuPut(s,5);slotEnd=s+300;return null}
         const sj=['phy','chem'][rot++%2];add(s,fill,sj,'study',s<860?{title:'Buffer: catch up anything skipped',sub:'Buffer week. First anything skipped or owed, then the oldest unticked block.',tag:'Buffer week',refs:['buffer']}:{title:'Buffer: redo your weakest learned unit',sub:'Buffer week. The weakest unit on the Report radar: questions from a blank page, then check.',tag:'Buffer week',refs:['buffer']});slotEnd=fill;return null}
       if(!buffer&&c>=1.5){
@@ -1689,7 +1689,7 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
         if(it&&it.day){add(s,s+300,it.subj,'class',it);slotEnd=915+Math.round((it.h-5)*60);add(915,slotEnd,it.subj,'class',{title:it.title+' (after lunch)',sub:it.sub+' (same seminar, continued after lunch: one sitting, not a split)',tag:it.tag,rec:it.rec,unit:it.unit},{iid:it.iid+'b',deps:[it.iid],part:2,cont:true});complete(it,slotEnd);
           if(slotEnd<1060){put(slotEnd,1080,pick(it.subj));slotEnd=1080}else if(slotEnd<1080){L(slotEnd,1080,'Short break');slotEnd=1080}return it}
         if(it){const e=t+Math.round(it.h*60);add(t,e,it.subj,'class',it);complete(it,e);t=e;c-=it.h;got=it}
-        else if(c>=3-.01&&next2ok(d)){const sp=take(['phyA','chemA'],c,false,true);if(sp){const e=t+180;add(t,e,sp.subj,'class',Object.assign({},sp,{title:sp.title+' · Part 1',sub:sp.sub+' (part 1)'}),{part:1,iid:sp.iid+'a',full:sp.h});PEND={it:sp,rem:2,from:k};t=e;c-=3;got=sp}}}
+        else if(c>=3-.01&&!PEND&&next2ok(d)){/* v20: never a new Part 1 while another Part 2 is still waiting (a held skip): it would overwrite it */const sp=take(['phyA','chemA'],c,false,true);if(sp){const e=t+180;add(t,e,sp.subj,'class',Object.assign({},sp,{title:sp.title+' · Part 1',sub:sp.sub+' (part 1)'}),{part:1,iid:sp.iid+'a',full:sp.h});PEND={it:sp,rem:2,from:k};t=e;c-=3;got=sp}}}
       if(t===s){const sj=['phy','chem'][rot++%2],c2=allEmpty()?{title:'ඒකක පසුගිය ප්‍රශ්න: දුර්වල ඒකක',sub:'All classes done. Past-paper questions on your weakest units.',tag:'Revision',subj:sj,refs:['post']}:pick(sj);put(s,fill,c2);slotEnd=fill;return null}
       /* time left in the slot after a Part 2: practise what was just learned */
       if(t<fill){if(fill-t>=20)put(t,fill,pick(got?got.subj:'phy'));else L(t,fill,'Short break');t=fill}
@@ -1925,8 +1925,8 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
       if(RP)for(const x of L)if(x.title==='Free time'&&!x.sub&&x.s>=435&&x.e<=1455)x.sub=`Rest. Ramp-up: today is a ${hh(lim)} study day. 14 h from 31 Dec.`;
       let tot=L.filter(SD).reduce((a,x)=>a+x.e-x.s,0);if(tot<=lim)continue;
       const free=(x,cut)=>{x.e-=cut;tot-=cut;L.push({date:k,s:x.e,e:x.e+cut,title:'Free time',sub:RP?`Rest. Ramp-up: today is a ${hh(lim)} study day, and it is full. 14 h from 31 Dec.`:x.s>=1200?'Wind down. Today’s study is done.':'Rest. Today’s study hours are already full.',tag:'',subj:'life',kind:'life',ramp:RP||undefined})};
-      for(const x of L.filter(x=>x.kind==='study'&&!x.cons&&!x.recall&&!x.keep&&x.s>=510).sort((a,b)=>b.s-a.s)){if(tot<=lim)break;
-        let cut=Math.min(x.e-x.s,tot-lim);if(x.e-x.s-cut<30)cut=x.e-x.s;free(x,cut)}
+      for(const x of L.filter(x=>x.kind==='study'&&!x.cons&&!x.recall&&!x.keep&&(x.s>=510||(RP&&x.morn))).sort((a,b)=>b.s-a.s)){if(tot<=lim)break;
+        let cut=Math.min(x.e-x.s,tot-lim);if(x.morn)cut=Math.min(cut,x.e-x.s-30);/* the morning block stays (30 min at least) */else if(x.e-x.s-cut<30)cut=x.e-x.s;if(cut>0)free(x,cut)}
       if(RP){for(const x of L.filter(x=>x.recall).sort((a,b)=>b.s-a.s)){if(tot<=lim)break;const mn=Math.ceil(7*(x.refs||[1]).length/5)*5,cut=Math.min(x.e-x.s-mn,tot-lim);if(cut>0){free(x,cut);x.sub=x.sub.replace(/about \d+ minutes/,'about '+Math.floor((x.e-x.s)/(x.refs||[1]).length)+' minutes')}}
         let g=0;while(tot>lim&&g++<20){const x=L.filter(x=>x.cons&&x.e-x.s>30).sort((a,b)=>(b.e-b.s)-(a.e-a.s)||b.s-a.s)[0];if(!x)break;free(x,Math.min(x.e-x.s-30,tot-lim,15))}}
       days[k]=L.filter(x=>x.e>x.s).sort((a,c)=>a.s-c.s).reduce((o,x)=>{const p=o[o.length-1];if(p&&p.title==='Free time'&&x.title==='Free time'&&p.e===x.s)p.e=x.e;else o.push(x);return o},[]).map((e,i)=>Object.assign(e,{id:k+'-'+i}))}}
