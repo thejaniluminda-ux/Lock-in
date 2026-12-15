@@ -1644,7 +1644,7 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
     const L=(s,e,t,x)=>ev.push(Object.assign({s,e,title:t,sub:'',tag:'',subj:'life',kind:'life'},x||{}));
     const add=(s,e,subj,kind,c,x)=>(kind==='class'&&subj==='phy'&&(WKP[CURW]=(WKP[CURW]||0)+(e-s)/60),c.unit&&(gH[c.unit]=(gH[c.unit]||0)+(e-s)),ev.push(Object.assign({s,e,subj,kind,title:c.title,sub:c.sub||'',tag:c.tag||'',rec:c.rec||'',unit:c.unit||''},c.iid?{iid:c.iid,deps:c.deps}:{},c.refs?{refs:c.refs}:{},c.cons?{cons:true}:{},c.keep?{keep:true}:{},x||{})));
     prevDay=today;today=[];CK=k;ADD=add;
-    RKD=isRamp(k)&&!july&&!longOn(d)?rampCap(k):null;RLIVE=(w===2||w===5)&&!july;RRES=w===2?210:w===5?195:120;REV=ev;
+    RKD=isRamp(k)&&!july&&!longOn(d)&&kOf(START)>=RAMP_FROM?rampCap(k):null;/* the ramp belongs to the 16 Dec restart: an older plan (copy not saved) is never squeezed by it */RLIVE=(w===2||w===5)&&!july;RRES=w===2?210:w===5?195:120;REV=ev;
     const study=(s,e,subj,title,sub,tag,rec,x)=>add(s,e,subj,'study',{title,sub,tag,rec},x);
     /* v14 practice: only learned classes (whole recording done). Once 2+ units are learned, every practice block is
        interleaved: the latest class of this subject plus one other learned unit (another subject when possible), alternating questions. */
@@ -1921,14 +1921,14 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
      that is not enough, spaced recall is shortened (to 7 min per class), then consolidation (to 30 min a block, longest first). Classes
      are never cut: rcl() already kept the ramp day's classes inside its cap. The freed time becomes Free time. */
   {const SD=x=>x.kind==='class'||x.kind==='study'||x.kind==='paper',hh=m=>+(m/60).toFixed(2)+' h';
-    for(const k of Object.keys(days)){const L=days[k];if(L.some(x=>x.free||x.long))continue;const lim=window.__capH||rampCap(k),RP=isRamp(k);
-      if(RP)for(const x of L)if(x.title==='Free time'&&!x.sub&&x.s>=435&&x.e<=1455)x.sub=`Rest. Ramp-up: today is a ${hh(lim)} study day. 14 h from 31 Dec.`;
-      let tot=L.filter(SD).reduce((a,x)=>a+x.e-x.s,0);if(tot<=lim)continue;
-      const free=(x,cut)=>{x.e-=cut;tot-=cut;L.push({date:k,s:x.e,e:x.e+cut,title:'Free time',sub:RP?`Rest. Ramp-up: today is a ${hh(lim)} study day, and it is full. 14 h from 31 Dec.`:x.s>=1200?'Wind down. Today’s study is done.':'Rest. Today’s study hours are already full.',tag:'',subj:'life',kind:'life',ramp:RP||undefined})};
-      for(const x of L.filter(x=>x.kind==='study'&&!x.cons&&!x.recall&&!x.keep&&(x.s>=510||(RP&&x.morn))).sort((a,b)=>b.s-a.s)){if(tot<=lim)break;
-        let cut=Math.min(x.e-x.s,tot-lim);if(x.morn)cut=Math.min(cut,x.e-x.s-30);/* the morning block stays (30 min at least) */else if(x.e-x.s-cut<30)cut=x.e-x.s;if(cut>0)free(x,cut)}
-      if(RP){for(const x of L.filter(x=>x.recall).sort((a,b)=>b.s-a.s)){if(tot<=lim)break;const mn=Math.ceil(7*(x.refs||[1]).length/5)*5,cut=Math.min(x.e-x.s-mn,tot-lim);if(cut>0){free(x,cut);x.sub=x.sub.replace(/about \d+ minutes/,'about '+Math.floor((x.e-x.s)/(x.refs||[1]).length)+' minutes')}}
-        let g=0;while(tot>lim&&g++<20){const x=L.filter(x=>x.cons&&x.e-x.s>30).sort((a,b)=>(b.e-b.s)-(a.e-a.s)||b.s-a.s)[0];if(!x)break;free(x,Math.min(x.e-x.s-30,tot-lim,15))}}
+    for(const k of Object.keys(days)){const L=days[k];if(L.some(x=>x.free||x.long))continue;const RP=isRamp(k)&&kOf(START)>=RAMP_FROM,lim=window.__capH||(RP||!isRamp(k)?rampCap(k):CAP_FULL);
+      if(RP)for(const x of L)if(x.title==='Free time'&&!x.sub&&x.s>=435&&x.e<=1455)x.sub=`Rest. Ramp-up: today’s study cap is ${hh(lim)}, and nothing more is learned yet to practise. 14 h from 31 Dec.`;
+      let tot=L.filter(SD).reduce((a,x)=>a+x.e-x.s,0);if(tot<=lim&&!RP)continue;const ex=()=>Math.ceil((tot-lim)/5)*5;/* trims in whole 5 minutes */
+      const free=(x,cut)=>{x.e-=cut;tot-=cut;L.push({date:k,s:x.e,e:x.e+cut,title:'Free time',sub:RP?`Rest. Ramp-up: today’s study cap is ${hh(lim)}, and it is full. 14 h from 31 Dec.`:x.s>=1200?'Wind down. Today’s study is done.':'Rest. Today’s study hours are already full.',tag:'',subj:'life',kind:'life',ramp:RP||undefined})};
+      for(const x of L.filter(x=>x.kind==='study'&&!x.done&&!x.cons&&!x.recall&&!x.keep&&(x.s>=510||(RP&&x.morn))).sort((a,b)=>b.s-a.s)){if(tot<=lim)break;
+        let cut=Math.min(x.e-x.s,ex());if(x.morn)cut=Math.min(cut,x.e-x.s-30);/* the morning block stays (30 min at least) */else if(x.e-x.s-cut<30)cut=x.e-x.s;if(cut>0)free(x,cut)}
+      if(RP){for(const x of L.filter(x=>x.recall&&!x.done).sort((a,b)=>b.s-a.s)){if(tot<=lim)break;const mn=Math.ceil(7*(x.refs||[1]).length/5)*5,cut=Math.min(x.e-x.s-mn,ex());if(cut>0){free(x,cut);x.sub=x.sub.replace(/about \d+ minutes/,'about '+Math.floor((x.e-x.s)/(x.refs||[1]).length)+' minutes')}}
+        let g=0;while(tot>lim&&g++<20){const x=L.filter(x=>x.cons&&!x.done&&x.e-x.s>30).sort((a,b)=>(b.e-b.s)-(a.e-a.s)||b.s-a.s)[0];if(!x)break;free(x,Math.min(x.e-x.s-30,ex(),15))}}
       days[k]=L.filter(x=>x.e>x.s).sort((a,c)=>a.s-c.s).reduce((o,x)=>{const p=o[o.length-1];if(p&&p.title==='Free time'&&x.title==='Free time'&&p.e===x.s)p.e=x.e;else o.push(x);return o},[]).map((e,i)=>Object.assign(e,{id:k+'-'+i}))}}
 
   return {days,classesEnd,leftover:Object.fromEntries(Object.entries(Q).map(([n,q])=>[n,q.length])),mcuLeft:mcu.length,papersLeft:papers.length,spill:SPILL.n,longBuilt:LB};
@@ -3054,7 +3054,9 @@ function v20Report(){let R;try{R=JSON.parse(localStorage.getItem('lockin-v20-che
   d.innerHTML=R.full?`<div class="v13c"><h2>Plan not restarted</h2><p><b style="color:#ff8a7a">Storage is full</b>, so the old plan could not be saved as a copy and nothing was changed. Make a backup, delete some progress photos, then reload.</p><button class="pbtn pri" id="v13ok">OK</button></div>`
     :`<div class="v13c"><h2>Plan restarted from Day 1 = ${esc(fmtD(kOf(START)))}</h2>
     <p>Old plan saved. Your study day ramps from 5 h to 14 h by 31 Dec.</p>
-    <p>Everything starts from zero: no class, recording or past-paper block counts as done${R.old?` (your ${R.old} old tick${R.old>1?'s are':' is'} kept in the saved copy, and it goes into your next backup)`:''}. Chemistry classes now finish ${esc(last(e=>e.subj==='chem'&&!e.fixed))}, Physics ${esc(last(e=>e.subj==='phy'&&!e.fixed))}, Maths catch-up ${esc(last(e=>/^mcu:/.test(e.iid||'')))}.</p>
+    <p>Day 1 is 5 h of study. Each day adds about 35 minutes, up to 14 h on Thu 31 Dec. Time over the day's limit shows as Free time.</p>
+    <p>Everything starts from zero: no class or recording counts as done yet.${R.old?` Your ${R.old} old tick${R.old>1?'s are':' is'} in the saved copy, which goes into your next backup.`:''}</p>
+    <p>Chemistry classes finish ${esc(last(e=>e.subj==='chem'&&!e.fixed))}, Physics ${esc(last(e=>e.subj==='phy'&&!e.fixed))}, Maths catch-up ${esc(last(e=>/^mcu:/.test(e.iid||'')))}.</p>
     <p>Workout, Focus history, XP, papers, marks and mistakes are untouched.</p>
     <button class="pbtn pri" id="v13ok">OK</button></div>`;
   document.body.appendChild(d);d.querySelector('#v13ok').addEventListener('click',()=>{R.seen=true;try{localStorage.setItem('lockin-v20-check',JSON.stringify(R))}catch(e){}d.remove()})}
