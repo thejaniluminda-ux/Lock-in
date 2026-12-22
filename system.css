@@ -873,3 +873,6 @@ html.shadow .sx-pop{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px)
 html.shadow #missQ .mq-note{margin:0;min-height:20px;font:400 12.5px/1.4 var(--font);color:#f0b45a}
 html.shadow #missQ #mqLater{font-weight:400;color:var(--sx-i2)}
 html.shadow #calPop .cp-p{margin-top:7px}
+
+/* v22: the weekly study-hours bar is neutral; green is only for the current block, missions and XP */
+html.shadow .wr-bar i{background:#c4c7cf}
