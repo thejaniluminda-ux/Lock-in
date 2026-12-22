@@ -1489,6 +1489,8 @@ function buildPlan(hist){
   const held=i=>!!(HOLD[i]&&HOLD[i]>CURK&&!(hist&&hist.taken&&CURK<hist.sk));/* skipped class waiting for its hold day (never on a replayed past day) */
   /* v22: N15 = first day on the 15-hour frame (CS.n15). No history = a fresh plan (N15_DEF). History without n15 = an old plan: no day. */
   const N15=hist?(hist.n15||'9999-12-31'):N15_DEF;
+  /* a plan that came from v20 keeps the v20 day limits for the days it already lived (before n15), so the replay of those days lands every class where it was */
+  const RC=k=>hist&&hist.cap20&&k<(hist.n15||'')?Math.min(840,Math.round((300+540*Math.round((new Date(k+'T00:00')-new Date(RAMP_FROM+'T00:00'))/864e5)/15)/15)*15):rampCap(k);
   const NCL=()=>!!(hist&&hist.ncl&&hist.ncl[CURK]),HOLD=(hist&&hist.hold)||{},LONG=(hist&&hist.long)||{},LB=new Set();/* LB = the 18-hour days this build really made */
   const ok=it=>it.deps.every(d=>taken.has(d))&&(!hist||!hist.taken||CURK>=hist.sk||hist.taken.has(it.iid))&&!held(it.iid)&&!NCL();
   const papers=[];/* unit past-paper question tasks waiting for a study slot */
@@ -1652,7 +1654,7 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
     const L=(s,e,t,x)=>ev.push(Object.assign({s,e,title:t,sub:'',tag:'',subj:'life',kind:'life'},x||{}));
     const add=(s,e,subj,kind,c,x)=>(kind==='class'&&subj==='phy'&&(WKP[CURW]=(WKP[CURW]||0)+(e-s)/60),c.unit&&(gH[c.unit]=(gH[c.unit]||0)+(e-s)),ev.push(Object.assign({s,e,subj,kind,title:c.title,sub:c.sub||'',tag:c.tag||'',rec:c.rec||'',unit:c.unit||''},c.iid?{iid:c.iid,deps:c.deps}:{},c.refs?{refs:c.refs}:{},c.cons?{cons:true}:{},c.keep?{keep:true}:{},x||{})));
     prevDay=today;today=[];CK=k;ADD=add;
-    RKD=isRamp(k)&&!july&&!longOn(d)&&kOf(START)>=RAMP_FROM?rampCap(k):null;/* the ramp belongs to the 16 Dec restart: an older plan (copy not saved) is never squeezed by it */RLIVE=(w===2||w===5)&&!july;RRES=w===2?210:w===5?195:120;REV=ev;
+    RKD=isRamp(k)&&!july&&!longOn(d)&&kOf(START)>=RAMP_FROM?RC(k):null;/* the ramp belongs to the 16 Dec restart: an older plan (copy not saved) is never squeezed by it */RLIVE=(w===2||w===5)&&!july;RRES=w===2?210:w===5?195:120;REV=ev;
     const study=(s,e,subj,title,sub,tag,rec,x)=>add(s,e,subj,'study',{title,sub,tag,rec},x);
     /* v14 practice: only learned classes (whole recording done). Once 2+ units are learned, every practice block is
        interleaved: the latest class of this subject plus one other learned unit (another subject when possible), alternating questions. */
@@ -1944,7 +1946,7 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
      that is not enough, spaced recall is shortened (to 7 min per class), then consolidation (to 30 min a block, longest first). Classes
      are never cut: rcl() already kept the ramp day's classes inside its cap. The freed time becomes Free time. */
   {const SD=x=>x.kind==='class'||x.kind==='study'||x.kind==='paper',hh=m=>Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'');
-    for(const k of Object.keys(days)){const L=days[k];if(L.some(x=>x.free||x.long))continue;const RP=isRamp(k)&&kOf(START)>=RAMP_FROM,lim=window.__capH||(RP||!isRamp(k)?rampCap(k):CAP_FULL);
+    for(const k of Object.keys(days)){const L=days[k];if(L.some(x=>x.free||x.long))continue;const RP=isRamp(k)&&kOf(START)>=RAMP_FROM,lim=window.__capH||(RP||!isRamp(k)?RC(k):CAP_FULL);
       if(RP)for(const x of L)if(x.title==='Free time'&&!x.sub&&x.s>=435&&x.e<=1470)x.sub=`Rest. Study limit for today: ${hh(lim)}. Nothing more is learned yet to practise. The limit rises by 30 minutes a day.`;
       let tot=L.filter(SD).reduce((a,x)=>a+x.e-x.s,0);if(tot<=lim&&!RP)continue;const ex=()=>Math.ceil((tot-lim)/5)*5;/* trims in whole 5 minutes */
       const free=(x,cut)=>{x.e-=cut;tot-=cut;L.push({date:k,s:x.e,e:x.e+cut,title:'Free time',sub:RP?`Rest. Study limit for today: ${hh(lim)}, all of it planned in the other blocks. It rises by 30 minutes a day.`:x.s>=1200?'Wind down. Today’s study is done.':'Rest. Today’s study hours are already full.',tag:'',subj:'life',kind:'life',ramp:RP||undefined})};
@@ -2909,7 +2911,7 @@ function rebuildOrder(keepPast,keepToday,opts){
   const ncl=Object.assign({},old.ncl||{});for(const k in (old.off||{}))if(old.off[k])ncl[k]=true;
   let days,BP0;
   for(let t=0;t<4;t++){
-    BP0=buildPlan(keepToday?{sk,taken:pastIid,pb,hold:old.hold||{},ncl,mcuX,missed,off:old.off||{},long:old.long||{},n15:old.n15}:{long:old.long||{},n15:old.n15});days=applyBlueprint(BP0.days);
+    BP0=buildPlan(keepToday?{sk,taken:pastIid,pb,hold:old.hold||{},ncl,mcuX,missed,off:old.off||{},long:old.long||{},n15:old.n15,cap20:old.cap20}:{long:old.long||{},n15:old.n15,cap20:old.cap20});days=applyBlueprint(BP0.days);
     const hit=Object.keys(busy).filter(k=>!ncl[k]&&(days[k]||[]).some(x=>x.kind==='class'&&!x.fixed&&busy[k].some(y=>x.s<y.e&&x.e>y.s)));
     if(!hit.length)break;hit.forEach(k=>{ncl[k]=true;(old.ncl||(old.ncl={}))[k]=true})}
   /* v6 to v7: days before today stay exactly as they were */
@@ -2928,7 +2930,7 @@ function rebuildOrder(keepPast,keepToday,opts){
     if(m)m.done=true;
     else if(keepToday)(days[k]||(days[k]=[])).push(Object.assign({},e,{user:true,sub:(e.sub||'')+' · kept from your old plan'}));
   }
-  CS={v:PLAN_V,days,off:{},slid:old.slid||[],series:old.series};if(old.n15)CS.n15=old.n15;/* weekly own-block series ride along (their blocks are user blocks, kept above) */
+  CS={v:PLAN_V,days,off:{},slid:old.slid||[],series:old.series};if(old.n15)CS.n15=old.n15;if(old.cap20)CS.cap20=true;/* weekly own-block series ride along (their blocks are user blocks, kept above) */
   if(old.hold)CS.hold=old.hold;if(old.ncl)CS.ncl=old.ncl;if(old.long)CS.long=old.long;if(old.longNB)CS.longNB=old.longNB;if(BP0&&BP0.spill&&BP0.spill.length)CS.spill=BP0.spill;
   /* 10 Dec 2026: CS.long only keeps the 18-hour days that really exist (a past or today's one with its 03:00 block, a later one this build made).
      The others (day off, Busy, classes over, paper day...) are dropped and their night before gets its evening back */
@@ -3103,7 +3105,7 @@ function v22Upgrade(){const snap=JSON.stringify(CS),old=CS,b=v13Ticks(old),f0=la
   const fail=why=>{try{localStorage.setItem('lockin-v22-check',JSON.stringify({t:Date.now(),why,seen:false}))}catch(e2){}};
   try{localStorage.setItem('lockin-plan-v2-pre22',snap)}catch(e){fail('copy');return false}
   const back=why=>{CS=JSON.parse(snap);try{localStorage.removeItem('lockin-plan-v2-pre22')}catch(e){}fail(why);return false};
-  try{CS.n15=n15;replan();CS.v=PLAN_V;const a=v13Ticks(CS);if(a.length!==b.length||a.map(tickKey).sort().join('\n')!==b.map(tickKey).sort().join('\n'))return back('ticks')}catch(e){console.warn(e);return back('error')}
+  try{CS.n15=n15;if(old.v===20)CS.cap20=true;replan();CS.v=PLAN_V;const a=v13Ticks(CS);if(a.length!==b.length||a.map(tickKey).sort().join('\n')!==b.map(tickKey).sort().join('\n'))return back('ticks')}catch(e){console.warn(e);return back('error')}
   const a=v13Ticks(CS),f1=lastFin(CS);
   if(!saveCS())return back('save');
   try{localStorage.setItem('lockin-v22-check',JSON.stringify({t:Date.now(),before:b.length,after:a.length,f0,f1,n15,seen:false}))}catch(e){}
