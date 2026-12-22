@@ -1709,9 +1709,9 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
        20:00 evening study until 00:15: spaced recall first, then practice (the day budget trims the end) */
     /* v22 frame: after the shower (17:30 workout, 15 min shower) study until 20:00 (same-day consolidation first), dinner 20:00-20:30; evening study 20:30-00:30 (recall first) */
     const preDinner=()=>{let t=eveS;if(1200-t>=45)t+=consX(t);if(1200-t>=20)put(t,1200,pick(['maths','phy','chem'][rot++%3]));else if(t<1200)L(t,1200,'Short break');L(1200,1230,'Dinner')};
-    const evening=()=>{const hard=[1,3,5].includes(w);if(NF){preDinner();const t=DV+recall(DV,hard?60:45);putEve(t,EN,['maths','phy','chem'][rot++%3]);return}let t=1200+consX(1200);t+=recall(t,hard?60:45);putEve(t,1455,['maths','phy','chem'][rot++%3])};
+    const evening=()=>{const hard=[1,3,5].includes(w);if(NF){preDinner();const t=DV+recall(DV,hard?60:45);putEve(t,EN,['maths','phy','chem'][rot++%3]);return}let t=1200+consX(1200);t+=recall(t,hard?60:45);putEve(t,EN,['maths','phy','chem'][rot++%3])};
     const afternoonOff=t=>{if(NF){L(t,t+30,'Workout');L(t+30,t+45,'Shower');eveS=t+45;return}L(t,t+30,'Workout');L(t+30,t+60,'Shower');L(t+60,1200,'Free time and dinner')};
-    const night=()=>{if(NF){L(1470,1485,'Review and check tomorrow',{kind:'review'});L(1485,1500,'Screens off, sleep');return}L(1455,1485,'Review and check tomorrow',{kind:'review'});L(1485,1500,'Screens off, sleep')};
+    const night=()=>{if(NF){const r0=w===4?1440:1470;L(r0,r0+15,'Review and check tomorrow',{kind:'review'});L(r0+15,r0+30,'Screens off, sleep');return}const r1=w===4?1425:1455;L(r1,r1+30,'Review and check tomorrow',{kind:'review'});L(r1+30,r1+45,'Screens off, sleep')};
     /* Sunday evening: swim 18:00-20:00 then Off duty to 00:15 (v19); a Sunday with a paper or in August keeps the old rest walk */
     const sunEve=sub=>{if(swimDay(k,ev)){L(SWIM.s,SWIM.e,SWIM.title,{sub:SWIM.sub,tag:SWIM.tag,swim:true});L(SWIM.e,1455,'Off duty',{sub})}else{L(1080,1110,'Rest: walk',{sub:'Easy walk and stretch. Sunday is the workout rest day.'});L(1110,1455,'Off duty',{sub})}};
     const paperOr=(s,e,subj)=>{const i=papers.findIndex(x=>!subj||x.subj===subj);const p=i>=0?papers.splice(i,1)[0]:(papers.length?papers.shift():null);if(p)add(s,e,p.subj,'study',p);else put(s,e,pick(subj||'phy'))};
@@ -1722,7 +1722,7 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
        evening study to 00:30, review 00:30. Not Sunday, a buffer week, July, an 18-hour day, or a day before CS.n15. BK = class start, LN = lunch, LS = after lunch, AO = workout,
        DV = dinner end, EN = last study minute. */
     const NF=k>=N15&&!july&&!buffer&&w!==0&&!LONGD;
-    const BK=NF?540:555,LN=NF?840:855,LS=NF?870:915,AO=NF?1050:1080,DV=NF?1230:1200,EN=NF?1470:1455;let eveS=1200;
+    const BK=NF?540:555,LN=NF?840:855,LS=NF?870:915,AO=NF?1050:1080,DV=NF?1230:1200,EN=NF?(w===4?1440:1470):(w===4?1425:1455);let eveS=1200;
     if(LONGD){}else if(FRI)L(390,405,'Wake, water, stretch',{sub:'Live Maths at 08:00. 10-minute stretch in your room'});else L(420,435,'Wake, water, stretch',{sub:'10-minute stretch in your room'});
     const PSUB=[['phy','Physics','භෞතික විද්‍යාව'],['chem','Chemistry','රසායන විද්‍යාව'],['maths','Combined Maths','සංයුක්ත ගණිතය']];
     /* v14: a full paper only once every topic in it is learned (Physics and Chemistry after the last class, Maths from July).
@@ -1738,7 +1738,7 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
       else{L(1095,1125,'Workout');L(1125,1140,'Shower');L(1140,1200,'Free time and dinner')}};
     /* the evening after a paper day is study too (his call, 3 Dec): old frame 20:00 redo wrong questions 90 min, then recall and practice; new frame: the redo block is before dinner, so recall starts at 20:30 */
     const paperEve=(sj,full)=>{if(NF){const t=DV+recall(DV,[1,3,5].includes(w)?60:15);if(t<EN)putEve(t,EN,sj[0]);return}
-      study(1200,1290,sj[0],'වැරදි ප්‍රශ්න නැවත කිරීම','Redo the questions you got wrong','','',{refs:[full?'post':'learned:'+sj[0]],keep:true});{const t=1290+recall(1290,[1,3,5].includes(w)?60:15);if(t<1455)putEve(t,1455,sj[0])}};
+      study(1200,1290,sj[0],'වැරදි ප්‍රශ්න නැවත කිරීම','Redo the questions you got wrong','','',{refs:[full?'post':'learned:'+sj[0]],keep:true});{const t=1290+recall(1290,[1,3,5].includes(w)?60:15);if(t<1455)putEve(t,EN,sj[0])}};
     const formula=sj=>study(435,510,sj[0],`${sj[2]}: සූත්‍ර සහ ඉක්මන් සමාලෝචනය`,`${sj[1]}: formula sheet and quick review of learned units before the paper`,'','',{refs:[fullOK(sj)?'post':'learned:'+sj[0]]});
     /* the Tue/Fri live Maths class (fixed). Its notes review the same evening is its consolidation */
     const live=(s,e,lt)=>{add(s,e,'maths','class',{title:'සංයුක්ත ගණිතය: සජීවී පන්තිය',sub:'Combined Maths live class',tag:'Live · 2027',rec:d<new Date(2026,11,1)?REC.mNov:''},{fixed:true,topic:lt?lt[1]:'',iid:'live:'+k});
@@ -1961,7 +1961,7 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
 }
 
 /* the plan lives in the browser; it is built once from the data above */
-const CKEY='lockin-plan-v2',PLAN_V=22,N15_DEF='2026-12-23';/* v22: the 15-hour weekday frame and the fixed 18-hour Monday start with CS.n15 (the day after an upgrade first opens; a fresh plan: 23 Dec) *//* v21: ramp is 12 h on 23 Dec, +30 min a day; every tick kept *//* v20: restart from Day 1 = Wed 16 Dec 2026, study-hour ramp 5 h to 14 h by 31 Dec, no Reset plan button *//* v19: Sunday swim 18:00-20:00 (keeps ticks); v18: hardness order, fresh rebuild *//* plan format version inside the key (v16: restart Fri 4 Dec 2026, 07:00-01:00 day) */
+const CKEY='lockin-plan-v2',PLAN_V=22;let N15_DEF='2026-12-24';/* v22: the 15-hour weekday frame and the fixed 18-hour Monday start with CS.n15 (the day after an upgrade first opens; a fresh plan: 23 Dec) *//* v21: ramp is 12 h on 23 Dec, +30 min a day; every tick kept *//* v20: restart from Day 1 = Wed 16 Dec 2026, study-hour ramp 5 h to 14 h by 31 Dec, no Reset plan button *//* v19: Sunday swim 18:00-20:00 (keeps ticks); v18: hardness order, fresh rebuild *//* plan format version inside the key (v16: restart Fri 4 Dec 2026, 07:00-01:00 day) */
 let CS=null;
 try{const s=JSON.parse(localStorage.getItem(CKEY)||'null');if(s&&s.v>=2&&s.v<=PLAN_V)CS=s/* every saved version up to PLAN_V must load: with <=14 (v61-v62) or <=15 after a bump, every reload rebuilt the plan and dropped every tick (bug in v61-v62, fixed 26 Nov 2026) */}catch(e){}
 if(!CS)CS={v:PLAN_V,days:buildPlan().days,off:{},fresh:true,n15:N15_DEF};
@@ -3101,36 +3101,46 @@ function v21Upgrade(){const snap=JSON.stringify(CS),t0=v13Ticks(CS).length;
    The old plan is copied to lockin-plan-v2-pre22 first; no copy, a changed tick list or a failed save = nothing changes (the old plan is put back). */
 const tickKey=t=>t.k+'|'+t.s+'|'+t.unit+'|'+t.title+'|'+t.kind;
 function lastFin(P){const o={};for(const k in P.days)for(const e of P.days[k]){const g=e.kind==='class'&&!e.fixed&&(e.subj==='chem'||e.subj==='phy')?e.subj:/^mcu:/.test(e.iid||'')?'mcu':'';if(g&&k>(o[g]||''))o[g]=k}return o}
-function v22Upgrade(){const snap=JSON.stringify(CS),old=CS,b=v13Ticks(old),f0=lastFin(old),n15=dkey(addDays(planDate(),1));
+function v22Restart(){const old=CS,raw=localStorage.getItem(CKEY)||JSON.stringify(old),nOld=v13Ticks(old).length,f0=lastFin(old),tm=dkey(addDays(planDate(),1)),d1=tm>'2026-12-24'?tm:'2026-12-24';
   const fail=why=>{try{let o=null;try{o=JSON.parse(localStorage.getItem('lockin-v22-check')||'null')}catch(e3){}/* same failure already shown and closed: stay quiet, still retry next load */if(o&&o.why===why&&o.seen)return;localStorage.setItem('lockin-v22-check',JSON.stringify({t:Date.now(),why,seen:false}))}catch(e2){}};
-  const drop=()=>{for(const v of [13,14,15,16,17,18,19,20]){if(localStorage.getItem('lockin-plan-v2-pre'+v)!==null){localStorage.removeItem('lockin-plan-v2-pre'+v);return true}}return false};/* storage full: free the oldest old-plan copy first, keep pre21 (the newest rollback) */
-  let cp=false;for(;;){try{localStorage.setItem('lockin-plan-v2-pre22',snap);cp=true;break}catch(e){let d=false;try{d=drop()}catch(e2){}if(!d)break}}
-  if(!cp){fail('copy');return false}
-  const back=why=>{CS=JSON.parse(snap);try{localStorage.removeItem('lockin-plan-v2-pre22')}catch(e){}fail(why);return false};
-  try{CS.n15=n15;if(old.v===20)CS.cap20=true;replan();CS.v=PLAN_V;const a=v13Ticks(CS);if(a.length!==b.length||a.map(tickKey).sort().join('\n')!==b.map(tickKey).sort().join('\n'))return back('ticks')}catch(e){console.warn(e);return back('error')}
-  const a=v13Ticks(CS),f1=lastFin(CS);
-  {let ok=saveCS();while(!ok){let d=false;try{d=drop()}catch(e2){}if(!d)break;ok=saveCS()}if(!ok)return back('save')}
-  try{localStorage.setItem('lockin-v22-check',JSON.stringify({t:Date.now(),before:b.length,after:a.length,f0,f1,n15,seen:false}))}catch(e){}
+  /* 1. byte-for-byte copy of the stored plan, never over an older copy (pre22, then pre22b, pre22c...). No copy = nothing changes. Nothing is ever deleted to make room. */
+  let ck=null;try{for(const sx of ['','b','c','d','e','f','g']){const key='lockin-plan-v2-pre22'+sx,cur=localStorage.getItem(key);if(cur===null){localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)return fail('copy'),false;ck=key;break}if(cur===raw){ck=key;break}}}catch(e){fail('copy');return false}
+  if(!ck){fail('copy');return false}
+  /* 2. a fresh plan from Day 1 = d1 with nothing learned; his own blocks, series and Busy ranges from d1 on are kept */
+  const s0=START,w0=WMIN,n0=N15_DEF,sk0=localStorage.getItem(START_KEY),undo=why=>{START=s0;WMIN=w0;N15_DEF=n0;try{if(sk0===null)localStorage.removeItem(START_KEY);else localStorage.setItem(START_KEY,sk0)}catch(e){}CS=old;fail(why);return false};
+  let busy=false;
+  try{START=dOf(d1);WMIN=monOf(START);N15_DEF=d1;localStorage.setItem(START_KEY,d1);
+    const days=applyBlueprint(buildPlan().days);
+    for(const k in old.days)if(k>=d1)for(const e of old.days[k])if(e.user){const u=Object.assign({},e,{done:false});delete u.missed;delete u.cu;delete u.conf;if(u.busy)busy=true;(days[k]||(days[k]=[])).push(u)}
+    for(const k in days)days[k].sort((a,b)=>a.s-b.s);
+    CS={v:PLAN_V,days,off:{},slid:[],n15:d1};if(old.series)CS.series=old.series;
+    if(busy){rebuildOrder(true,false,{from:d1,fresh:true});delete CS.repaired}
+    CS.v=PLAN_V;CS.n15=d1}catch(e){console.warn(e);return undo('error')}
+  if(!saveCS())return undo('save');
+  const f1=lastFin(CS);
+  for(const v of [13,14,15,16,17,18,19])try{const K='lockin-v'+v+'-check',R=JSON.parse(localStorage.getItem(K)||'null');if(R&&!R.seen){R.seen=true;localStorage.setItem(K,JSON.stringify(R))}}catch(e){}
+  for(const K of ['lockin-v20-check','lockin-v21-check'])try{const R=JSON.parse(localStorage.getItem(K)||'null');if(R&&!R.seen){R.seen=true;localStorage.setItem(K,JSON.stringify(R))}}catch(e){}
+  try{localStorage.setItem('lockin-v22-check',JSON.stringify({t:Date.now(),old:nOld,f0,f1,d1,copy:ck,seen:false}))}catch(e){}
   return true}
 function v22Report(){let R;try{R=JSON.parse(localStorage.getItem('lockin-v22-check')||'null')}catch(e){}if(!R||R.seen||document.getElementById('v13chk'))return;
   const f=(k)=>k?esc(fmtD(k)):'not in the plan',cmp=(a,b)=>a&&b&&a!==b?' (was '+f(a)+')':'';
-  const d=document.createElement('div');d.id='v13chk';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Plan updated');
-  d.innerHTML=R.why?`<div class="v13c"><h2>Plan not updated</h2><p><b style="color:#ff8a7a">${R.why==='copy'||R.why==='save'?'Storage is full':'The check failed'}</b>, so nothing was changed. ${R.why==='copy'||R.why==='save'?'Make a backup, delete some progress photos, then reload.':'Your plan is exactly as it was. Tell Claude.'}</p><button class="pbtn pri" id="v13ok">OK</button></div>`
-    :`<div class="v13c"><h2>Plan updated: 15-hour days and a fixed 18-hour Monday</h2>
-    <p>From ${esc(fmtD(R.n15))} the day has room for up to 15 hours of study: class from 09:00, a 30-minute lunch, workout at 17:30 (12:00 on Tuesday), study until dinner at 20:00, then evening study until 00:30. Tuesday and Friday hold a little less because of the live Maths class. Today and past days did not change.</p>
-    <p>Your limit still rises 30 minutes a day (12 h on 23 Dec) and is 15 h from 29 Dec.</p>
-    <p><b>Monday is now a fixed 18-hour day</b> every week (up at 03:00), except in buffer weeks, in July and after the classes are done. The Sunday before it ends at 21:00. The 18-hour button still adds <b>one extra</b> 18-hour day a week, but not on a Sunday or Tuesday, because that would sit next to Monday.</p>
-    <p>All ${R.after} ticked block${R.after===1?'':'s'} kept (before ${R.before}, after ${R.after}). Chemistry classes finish ${f((R.f1||{}).chem)}${cmp((R.f0||{}).chem,(R.f1||{}).chem)}, Physics ${f((R.f1||{}).phy)}${cmp((R.f0||{}).phy,(R.f1||{}).phy)}, Maths catch-up ${f((R.f1||{}).mcu)}${cmp((R.f0||{}).mcu,(R.f1||{}).mcu)}.</p>
-    <p>The old plan is saved in this browser and goes into every backup. Workout, Focus history, XP, papers, marks and mistakes are untouched.</p>
+  const d=document.createElement('div');d.id='v13chk';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Plan restarted');
+  d.innerHTML=R.why?`<div class="v13c"><h2>Plan not restarted</h2><p><b style="color:#ff8a7a">${R.why==='copy'||R.why==='save'?'Storage is full':'The check failed'}</b>, so nothing was changed. ${R.why==='copy'||R.why==='save'?'Make a backup, delete some progress photos, then reload.':'Your plan is exactly as it was. Tell Claude.'}</p><button class="pbtn pri" id="v13ok">OK</button></div>`
+    :`<div class="v13c"><h2>Plan restarted: Day 1 is ${esc(fmtD(R.d1))}</h2>
+    <p>Nothing counts as learned yet and no block is ticked. Your old plan${R.old?`, with its ${R.old} tick${R.old>1?'s':''},`:''} is saved in this browser and goes into every backup. Your own blocks, weekly blocks and Busy times from Day 1 on are kept.</p>
+    <p>Study days now have room for up to 15 hours: class from 09:00, a 30-minute lunch, workout at 17:30 (12:00 on Tuesday), dinner at 20:00, evening study until 00:30 (Thursday until 00:00, so Friday's 06:30 start still gives 6 hours of sleep). Tuesday and Friday hold a little less because of the live Maths class.</p>
+    <p>The daily limit starts at 12.5 h on 24 Dec, rises 30 minutes a day and is 15 h from 29 Dec. Time over the limit shows as Free time.</p>
+    <p><b>Monday is a fixed 18-hour day</b> (up at 03:00), except in buffer weeks, in July and after the classes are done. The Sunday before it ends at 21:00. The 18-hour button adds <b>one extra</b> day a week, never next to another 18-hour day.</p>
+    <p>Chemistry classes now finish ${f((R.f1||{}).chem)}${cmp((R.f0||{}).chem,(R.f1||{}).chem)}, Physics ${f((R.f1||{}).phy)}${cmp((R.f0||{}).phy,(R.f1||{}).phy)}, Maths catch-up ${f((R.f1||{}).mcu)}${cmp((R.f0||{}).mcu,(R.f1||{}).mcu)}.</p>
+    <p>Workout, Focus history, XP, papers, marks and mistakes are untouched.</p>
     <button class="pbtn pri" id="v13ok">OK</button></div>`;
   document.body.appendChild(d);const ok=d.querySelector('#v13ok');ok.addEventListener('click',()=>{R.seen=true;try{localStorage.setItem('lockin-v22-check',JSON.stringify(R))}catch(e){}d.remove()});d.addEventListener('keydown',e=>{if(e.key==='Escape')ok.click()});setTimeout(()=>ok.focus(),30)}
 (function migrate(){
   if(CS.fresh){delete CS.fresh;applyBlueprint(CS.days);saveCS();return}
   if(CS.v===22){applyBlueprint(CS.days);saveCS();return}
   /* v20 and v21 go straight to v22 (v21 only changed the day limit, which v22 keeps) */
-  if(CS.v===20||CS.v===21){applyBlueprint(CS.days);v22Upgrade();return}
-  /* v12 to v19 (15 Dec 2026): the v20 fresh restart (Day 1 = Wed 16 Dec, ramp). If the old plan cannot be copied, it stays as it is */
-  if(CS.v>=12&&CS.v<=19){if(v20Restart()){saveCS();try{const R=JSON.parse(localStorage.getItem('lockin-v20-check')||'null');if(R&&!R.seen){R.v22=true;localStorage.setItem('lockin-v20-check',JSON.stringify(R))}}catch(e){}}return}
+  /* v22 is a restart (his call, 23 Dec: "Cancel my rule, reset"): every older plan ends on v22 in one step, one dialog */
+  if(CS.v>=12&&CS.v<=21){if(v22Restart())saveCS();return}
   /* v18 to v19: Sunday swim 18:00-20:00 from tomorrow on, done in place (every tick and own block kept) */
   if(CS.v===18){applyBlueprint(CS.days);v19Upgrade();saveCS();return}
   /* v12 to v17 go to the v18 fresh rebuild (hardness order, nothing ticked carries over, START stays Fri 4 Dec 2026) */
