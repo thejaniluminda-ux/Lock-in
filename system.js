@@ -188,7 +188,7 @@ function homeGraph(maxS=5){const G=graphAll(),X=focusNode();if(!X)return{X:null,
   for(const n of nodes){const c=slots.indexOf(slot(n));let r=n.par.map(pi=>row[pi]).find(r=>r!=null&&!grid[c+'_'+r]);if(r==null){r=0;while(grid[c+'_'+r])r++}if(r>3)continue;grid[c+'_'+r]=1;row[n.i]=r;n._c=c;n._r=r}
   nodes=nodes.filter(n=>row[n.i]!=null);
   {/* each column reads top to bottom in start-time order, whatever row its parent sat on */const byC={};nodes.forEach(n=>(byC[n._c]||(byC[n._c]=[])).push(n));for(const c in byC){byC[c].sort((a,b)=>a.s-b.s||a.i-b.i).forEach((n,r)=>{n._r=r;row[n.i]=r})}}
-  const cols=slots.map(s=>s===tk+'~1'?'Today':s===tk+'~2'?'Later today':dLab(s));return{X,cols,dates:slots.map(s=>s.slice(0,10)),nodes,rows:Math.max(1,...nodes.map(n=>n._r+1))}}
+  const cols=slots.map(s=>s===tk+'~1'?'Today · '+dLab(tk):s===tk+'~2'?'Later today':dLab(s));return{X,cols,dates:slots.map(s=>s.slice(0,10)),nodes,rows:Math.max(1,...nodes.map(n=>n._r+1))}}
 
 /* ---------- box, panels ---------- */
 let box=null;const PSIG={};
@@ -212,7 +212,7 @@ function rankHtml(T,lv,rank){const [nl,nr]=nextRank(lv.L),S=shadow(),seg=14,f=Ma
       <div class="sx-who"><span>You today <b>${fmH(S.you)} h</b></span><span>${S.Foe} by now <b>${fmH(S.at(nowMin()))} h</b></span></div>${g<0?raceNext():''}`}
   return `<div class="sx-lvl"><b id="sxLvN">${lv.L}</b><div><span>${rank}</span><small>Level ${lv.L} · next rank ${nr} at level ${nl}</small></div></div>
     <div class="sx-segs" id="sxXp">${segHtml(seg,f)}</div><div class="sx-xpr"><span><b>${lv.into}</b> / ${lv.need} XP</span><em>+${T.today} XP today</em></div>
-    <div class="sx-sr"><div class="sx-t"><span>${S.plan?'Race vs the plan':'Race vs your shadow'}</span><small>finished Focus sessions</small></div>${race}
+    <div class="sx-sr"><div class="sx-t"><span>${S.plan?'Race vs the plan':'Race vs your shadow'}</span><small>Focus sessions</small></div>${race}
       <div class="sx-sec"><span>Right answers <b>${S.right}</b>${S.shRight!=null?` · ${S.Foe.toLowerCase()} ${S.shRight}`:''}</span><span>Fixed <b>${S.fixed}</b>${S.shFixed!=null?` · ${S.Foe.toLowerCase()} ${S.shFixed}`:''}</span></div></div>`}
 function misHtml(){const M=missions(),tk=todayK(),m=nowMin(),b=mib(tk);if(!M.length)return `<div class="sx-ph"><div><h3>Today's missions</h3><p>The exam is done. Nothing left to prove here.</p></div></div>`;
   const xp=x=>x.mib?XP.mib:x.t==='Practice'?30:x.t==='Body'?XP.workout:XP.sleep;
