@@ -107,7 +107,7 @@ EX.t_squat={n:'Max bodyweight squats',kind:'test',mode:'count',key:'squat',secs:
 /* week: Sun rest. Mon Upper A, Tue Lower A (11:45 slot), Wed Upper B, Thu Lower B, Fri Upper C, Sat Lower C.
    Upper body 3x and lower body 3x a week: every muscle is trained 3x. No "conditioning" days: the rope is the warm-up. */
 export const WEEK=[null,'UA','LA','UB','LB','UC','LC'];
-export const SLOT=d=>d.getDay()===2?'12:15–12:45':'18:00–18:30';/* v16 day (07:00-01:00): fallback only, the plan's Workout block wins */
+export const SLOT=d=>d.getDay()===2?'12:00–12:30':'17:30–18:00';/* v16 day (07:00-01:00): fallback only, the plan's Workout block wins */
 /* deloads line up with his study buffer weeks (Mon dates) */
 export const DELOAD=['2026-12-07','2027-01-04','2027-02-01','2027-03-01','2027-03-29','2027-04-26'];
 /* START = Day 1 of the study plan (restart from zero again, Fri 4 Dec 2026, plan v16; was Wed 25 Nov): no session is planned, and no day counts as missed, before it.

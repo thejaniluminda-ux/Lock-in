@@ -115,7 +115,7 @@ const SLEEP=[['early','Before 01:00'],['ontime','01:00–01:30'],['late','01:30�
 function checks(){const m=nowMin(),tk=todayK(),y=dk(add(now(),-1)),out=[];
   if(m>=300&&m<900&&y>=dk(add(START,-1))&&!SYS.sleep[y])out.push(`<div class="sh-chk"><b>What time did you fall asleep last night?</b><div class="sh-opts">${SLEEP.map(([k,t])=>`<button data-sleep="${y}|${k}">${t}</button>`).join('')}</div></div>`);
   if(m>=300&&m<900&&SYS.phone[y]&&SYS.phone[y].night&&SYS.phone[y].morning===undefined)out.push(`<div class="sh-chk"><b>Did the phone stay out of the room all night?</b><div class="sh-opts"><button data-phm="${y}|1">Yes</button><button data-phm="${y}|0">No</button></div></div>`);
-  if(m>=1455&&!SYS.phone[tk])out.push(`<div class="sh-chk"><b>00:15. Phone out of the room for the night?</b><div class="sh-opts"><button data-phn="${tk}|1">Done, it's out</button><button data-phn="${tk}|0">Not tonight</button></div></div>`);
+  const rvS=((CS.days[tk]||[]).find(e=>e.kind==='review')||{s:1455}).s;if(m>=rvS&&!SYS.phone[tk])out.push(`<div class="sh-chk"><b>${hm(rvS)}. Phone out of the room for the night?</b><div class="sh-opts"><button data-phn="${tk}|1">Done, it's out</button><button data-phn="${tk}|0">Not tonight</button></div></div>`);
   return out.join('')}
 
 
@@ -203,7 +203,7 @@ function shell(){box.innerHTML=`<div class="sx-bar"><div class="sx-crumb">Shadow
 function raceNext(){try{const m=nowMin(),L=(CS.days[todayK()]||[]).filter(e=>isStudy(e)&&e.e>m).sort((a,b)=>a.s-b.s),b=L[0];if(!b)return '';return `<p class="sx-cap sx-rn">${b.s<=m?'Now':'Next'}: Focus on the <b class="num">${hm(b.s)}</b> block</p>`}catch(e){return ''}}
 function rankHtml(T,lv,rank){const [nl,nr]=nextRank(lv.L),S=shadow(),seg=14,f=Math.floor(lv.into/lv.need*seg);
   let race;if(!S.days.length)race=`<div class="sx-g"><b class="num">${fmH(S.youTot)}</b><span>verified today</span></div><p class="sx-cap">Your shadow is built from your own timed Focus sessions. It appears after your first full day of them.</p>`;
-  else{const T0=(CS.long&&CS.long[todayK()])?LONG_START:390,g=S.you-S.at(nowMin()),W=260,x=t=>((t-T0)/(1500-T0)*W).toFixed(1),mx=Math.max(60,S.at(1500),S.you)*1.1,y=v=>(38-(v/mx)*36).toFixed(1);
+  else{const T0=isLongDay(todayK())?LONG_START:390,g=S.you-S.at(nowMin()),W=260,x=t=>((t-T0)/(1500-T0)*W).toFixed(1),mx=Math.max(60,S.at(1500),S.you)*1.1,y=v=>(38-(v/mx)*36).toFixed(1);
     const pts=t0=>{const o=[];for(let t=T0;t<=t0;t+=30)o.push(t);o.push(t0);return o};
     const yl=pts(Math.min(nowMin(),1500)).map((t,i)=>(i?'L':'M')+x(t)+' '+y(cumAt(todayK(),t))).join(' '),sl=pts(1500).map((t,i)=>(i?'L':'M')+x(t)+' '+y(S.at(t))).join(' ');
     race=`<div class="sx-g"><b class="num">${g===0?'0:00':(g>0?'+':'−')+fmH(Math.abs(g))}</b><span>${g>0?'ahead of':g<0?'behind':'level with'} ${S.foe}</span></div>
@@ -481,7 +481,7 @@ function targetPop(){if(document.querySelector('.sx-pop'))return;const P=prof(),
     <button class="sx-go" data-popclose>Done</button></div>`;document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-popclose]')){o.remove();render()}})}
 
 /* ---------- sleep guard: first open after 01:00 (v16 sleep time) and before 05:30, once a night ---------- */
-function sleepGuard(){const m=nowMin();if(!isShadow()||!(m>=1500||m<330))return;if(m>=175&&m<330&&CS.long&&CS.long[todayK()])return;/* an 18-hour day starts at 03:00 */const night=m<330?dk(add(now(),-1)):todayK();if(SYS.guard===night)return;SYS.guard=night;saveSys();
+function sleepGuard(){const m=nowMin();if(!isShadow()||!(m>=1500||m<330))return;if(m>=175&&m<330&&isLongDay(todayK()))return;/* an 18-hour day starts at 03:00 */const night=m<330?dk(add(now(),-1)):todayK();if(SYS.guard===night)return;SYS.guard=night;saveSys();
   logI('say:sleep');overlay(`<div class="sh-first"><div class="sh-k">${hm(m)}</div><h2>Sleep is part of the plan.</h2><p>Close it.</p></div>`,0)}
 
 /* ---------- Shadow fonts ---------- */
@@ -561,7 +561,7 @@ function focBlk(){const{b,cur}=blockNow(),el=q1('#sxfBlk');if(!el)return;
 function cfListF(){const el=q1('#sxfCfL');if(!el)return;const tk=todayK(),L=(typeof CF!=='undefined'?CF:[]).filter(x=>x.d===tk).slice(-3).reverse();
   el.innerHTML=L.map(x=>`<div class="q"><span class="num">${x.ok?'✓':'?'}</span><span>${esc2(x.q)}</span></div>`).join('');
   const s=q1('#sxfCfU'),src=q1('#cfUnit');if(s&&src&&document.activeElement!==s){s.innerHTML=src.innerHTML;s.value=src.value}}
-function raceSvg(S,tk){const t0=(CS.long&&CS.long[tk])?LONG_START:390,t1=1500,/* v16 day 06:30-01:00 */X=t=>((t-t0)/(t1-t0)*260).toFixed(1),you=SYS.ses[tk]||[],m=nowMin();
+function raceSvg(S,tk){const t0=isLongDay(tk)?LONG_START:390,t1=1500,/* v16 day 06:30-01:00 */X=t=>((t-t0)/(t1-t0)*260).toFixed(1),you=SYS.ses[tk]||[],m=nowMin();
   const shEnd=S.days.length?S.at(1500):0,vm=Math.max(60,shEnd,S.you+(fRun&&fPhase==='focus'?FMODES[fMode].f:0))*1.08,Y=v=>(80-v/vm*76).toFixed(1);
   let yp=`M${X(t0)} ${Y(0)}`,c=0;you.slice().sort((a,b)=>a[0]-b[0]).forEach(([t,v])=>{yp+=` L${X(t)} ${Y(c)} L${X(t)} ${Y(c+v)}`;c+=v});yp+=` L${X(Math.min(m,t1))} ${Y(c)}`;
   let sp='';if(S.days.length)for(let t=t0;t<=t1;t+=15)sp+=(sp?' L':'M')+X(t)+' '+Y(S.at(t));
