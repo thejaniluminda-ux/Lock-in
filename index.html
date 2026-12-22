@@ -1345,9 +1345,9 @@ const DEF_START=new Date(2026,11,16),START_KEY='lockin-start-v1';let START=(()=>
 const SWIM={s:1080,e:1200,title:'Swimming',sub:'Two hours at the pool: easy warm-up laps, drills, steady laps, then a slow cool-down.',tag:'Exercise'};
 /* plan v20 (15 Dec 2026, his call): restart from Day 1 = Wed 16 Dec with a study-hour ramp. The day cap (classes + study + papers) is 5 h on
    16 Dec and rises evenly to 14 h on Thu 31 Dec, rounded to 15 min; 14 h every day after that (the 07:00-01:00 frame itself holds about 13.5 h) */
-const RAMP_FROM='2026-12-16',RAMP_TO='2026-12-31',CAP_FULL=840;
+const RAMP_FROM='2026-12-16',RAMP_TO='2026-12-29',CAP_FULL=900,RAMP2='2026-12-23';/* v21 (22 Dec 2026, his call): 12 h on Wed 23 Dec, then 30 min more each day, 15 h from 29 Dec; 16-22 Dec keep the v20 ramp */
 const isRamp=k=>k>=RAMP_FROM&&k<RAMP_TO;
-function rampCap(k){if(!isRamp(k))return CAP_FULL;const n=Math.round((new Date(k+'T00:00')-new Date(RAMP_FROM+'T00:00'))/864e5);return Math.round((300+540*n/15)/15)*15}
+function rampCap(k){if(!isRamp(k))return CAP_FULL;if(k>=RAMP2)return 720+30*Math.round((new Date(k+'T00:00')-new Date(RAMP2+'T00:00'))/864e5);const n=Math.round((new Date(k+'T00:00')-new Date(RAMP_FROM+'T00:00'))/864e5);return Math.round((300+540*n/15)/15)*15}
 const swimDay=(k,L)=>new Date(k+'T00:00').getDay()===0&&k<'2027-08-01'&&!(L||[]).some(x=>x.kind==='paper'||x.tag==='Paper day'||x.tag==='Exam');
 const REC={mech:'https://t.me/Sci_Link/1007',therm:'https://t.me/Sci_Link/876',cur:'https://t.me/Sci_Link/1094',wave:'https://t.me/Sci_Link/1184',light:'https://t.me/Sci_Link/1214',mag:'https://t.me/Sci_Link/1207',elec:'https://t.me/Sci_Link/1255',matter:'https://t.me/Sci_Link/1354',estat:'https://t.me/Sci_Link/1448',mprop:'https://t.me/Sci_Link/1524',grav:'https://t.me/Sci_Link/1645',
   calc:'https://t.me/Sci_Link/855',redox:'https://www.youtube.com/live/Swwr_vNYU5s',bond:'https://t.me/Sci_Link/884',sblock:'https://youtu.be/G23RPKI--MY',pblock:'https://t.me/Sci_Link/865',dblock:'https://t.me/Sci_Link/865',period:'https://t.me/Sci_Link/858',kin:'https://t.me/Sci_Link/937',ener:'https://t.me/Sci_Link/1040',gas:'https://t.me/Sci_Link/1113',org:'https://t.me/Sci_Link/2194',isom:'https://youtu.be/upeffNyWyPA',guna:'https://youtube.com/live/Ibfn2DWZHog',equil:'https://t.me/Sci_Link/1331',echem:'https://t.me/Sci_Link/1498',ind:'https://t.me/Sci_Link/1227',
@@ -1922,9 +1922,9 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
      are never cut: rcl() already kept the ramp day's classes inside its cap. The freed time becomes Free time. */
   {const SD=x=>x.kind==='class'||x.kind==='study'||x.kind==='paper',hh=m=>Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'');
     for(const k of Object.keys(days)){const L=days[k];if(L.some(x=>x.free||x.long))continue;const RP=isRamp(k)&&kOf(START)>=RAMP_FROM,lim=window.__capH||(RP||!isRamp(k)?rampCap(k):CAP_FULL);
-      if(RP)for(const x of L)if(x.title==='Free time'&&!x.sub&&x.s>=435&&x.e<=1455)x.sub=`Rest. Study limit for today: ${hh(lim)}. Nothing more is learned yet to practise. The limit rises to 14 h on 31 Dec.`;
+      if(RP)for(const x of L)if(x.title==='Free time'&&!x.sub&&x.s>=435&&x.e<=1455)x.sub=`Rest. Study limit for today: ${hh(lim)}. Nothing more is learned yet to practise. The limit rises by 30 minutes a day.`;
       let tot=L.filter(SD).reduce((a,x)=>a+x.e-x.s,0);if(tot<=lim&&!RP)continue;const ex=()=>Math.ceil((tot-lim)/5)*5;/* trims in whole 5 minutes */
-      const free=(x,cut)=>{x.e-=cut;tot-=cut;L.push({date:k,s:x.e,e:x.e+cut,title:'Free time',sub:RP?`Rest. Study limit for today: ${hh(lim)}, all of it planned in the other blocks. It rises to 14 h on 31 Dec.`:x.s>=1200?'Wind down. Today’s study is done.':'Rest. Today’s study hours are already full.',tag:'',subj:'life',kind:'life',ramp:RP||undefined})};
+      const free=(x,cut)=>{x.e-=cut;tot-=cut;L.push({date:k,s:x.e,e:x.e+cut,title:'Free time',sub:RP?`Rest. Study limit for today: ${hh(lim)}, all of it planned in the other blocks. It rises by 30 minutes a day.`:x.s>=1200?'Wind down. Today’s study is done.':'Rest. Today’s study hours are already full.',tag:'',subj:'life',kind:'life',ramp:RP||undefined})};
       for(const x of L.filter(x=>x.kind==='study'&&!x.done&&!x.cons&&!x.recall&&!x.keep&&(x.s>=510||(RP&&x.morn))).sort((a,b)=>b.s-a.s)){if(tot<=lim)break;
         let cut=Math.min(x.e-x.s,ex());if(x.morn)cut=Math.min(cut,x.e-x.s-30);/* the morning block stays (30 min at least) */else if(x.e-x.s-cut<30)cut=x.e-x.s;if(cut>0)free(x,cut)}
       if(RP){for(const x of L.filter(x=>x.recall&&!x.done).sort((a,b)=>b.s-a.s)){if(tot<=lim)break;const mn=Math.ceil(7*(x.refs||[1]).length/5)*5,cut=Math.min(x.e-x.s-mn,ex());if(cut>0){free(x,cut);x.sub=x.sub.replace(/about \d+ minutes/,'about '+Math.floor((x.e-x.s)/(x.refs||[1]).length)+' minutes')}}
@@ -1936,7 +1936,7 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
 }
 
 /* the plan lives in the browser; it is built once from the data above */
-const CKEY='lockin-plan-v2',PLAN_V=20;/* v20: restart from Day 1 = Wed 16 Dec 2026, study-hour ramp 5 h to 14 h by 31 Dec, no Reset plan button *//* v19: Sunday swim 18:00-20:00 (keeps ticks); v18: hardness order, fresh rebuild *//* plan format version inside the key (v16: restart Fri 4 Dec 2026, 07:00-01:00 day) */
+const CKEY='lockin-plan-v2',PLAN_V=21;/* v21: ramp is 12 h on 23 Dec, +30 min a day; every tick kept *//* v20: restart from Day 1 = Wed 16 Dec 2026, study-hour ramp 5 h to 14 h by 31 Dec, no Reset plan button *//* v19: Sunday swim 18:00-20:00 (keeps ticks); v18: hardness order, fresh rebuild *//* plan format version inside the key (v16: restart Fri 4 Dec 2026, 07:00-01:00 day) */
 let CS=null;
 try{const s=JSON.parse(localStorage.getItem(CKEY)||'null');if(s&&s.v>=2&&s.v<=PLAN_V)CS=s/* every saved version up to PLAN_V must load: with <=14 (v61-v62) or <=15 after a bump, every reload rebuilt the plan and dropped every tick (bug in v61-v62, fixed 26 Nov 2026) */}catch(e){}
 if(!CS)CS={v:PLAN_V,days:buildPlan().days,off:{},fresh:true};
@@ -3054,16 +3054,24 @@ function v20Report(){let R;try{R=JSON.parse(localStorage.getItem('lockin-v20-che
   const d=document.createElement('div');d.id='v13chk';d.setAttribute('role','dialog');d.setAttribute('aria-label','Plan restarted');
   d.innerHTML=R.full?`<div class="v13c"><h2>Plan not restarted</h2><p><b style="color:#ff8a7a">Storage is full</b>, so the old plan could not be saved as a copy and nothing was changed. Make a backup, delete some progress photos, then reload.</p><button class="pbtn pri" id="v13ok">OK</button></div>`
     :`<div class="v13c"><h2>Plan restarted from Day 1 = ${esc(fmtD(kOf(START)))}</h2>
-    <p>Old plan saved. Your study day ramps from 5 h to 14 h by 31 Dec.</p>
-    <p>Your daily study limit starts at 5 h on Day 1 and rises by about 35 minutes a day to 14 h on Thu 31 Dec. Time over the limit shows as Free time.</p>
+    <p>Old plan saved.</p>
+    <p>Your daily study limit is 12 h on Wed 23 Dec and rises by 30 minutes a day. Time over the limit shows as Free time.</p>
     <p>Everything starts from zero: no class or recording counts as done yet.${R.old?` Your ${R.old} old tick${R.old>1?'s are':' is'} in the old plan, which stays saved in this browser and goes into every backup you make.`:''}</p>
     <p>Chemistry classes finish ${esc(last(e=>e.subj==='chem'&&!e.fixed))}, Physics ${esc(last(e=>e.subj==='phy'&&!e.fixed))}, Maths catch-up ${esc(last(e=>/^mcu:/.test(e.iid||'')))}.${R.ofin&&R.ofin.chem?` The later start and the slower December move these later (old plan: Chemistry ${esc(fmtD(R.ofin.chem))}, Physics ${esc(fmtD(R.ofin.phy))}, Maths catch-up ${esc(fmtD(R.ofin.mcu))}).`:''}</p>
     <p>Workout, Focus history, XP, papers, marks and mistakes are untouched.</p>
     <button class="pbtn pri" id="v13ok">OK</button></div>`;
   document.body.appendChild(d);d.querySelector('#v13ok').addEventListener('click',()=>{R.seen=true;try{localStorage.setItem('lockin-v20-check',JSON.stringify(R))}catch(e){}d.remove()})}
+/* plan v21 (22 Dec 2026): no restart. Today and the past stay; from tomorrow the plan is rebuilt with the new day limit. Ticks, own blocks,
+   Busy, days off and 18-hour days are kept (the same re-plan a skip uses). The old plan is copied first; no copy or a lost tick = no change */
+function v21Upgrade(){const snap=JSON.stringify(CS),t0=v13Ticks(CS).length;
+  try{localStorage.setItem('lockin-plan-v2-pre21',snap)}catch(e){return false}
+  try{replan();if(v13Ticks(CS).length!==t0)throw new Error('v21: tick count changed')}catch(e){console.warn(e);CS=JSON.parse(snap);return false}
+  CS.v=PLAN_V;try{localStorage.setItem('lockin-v21-check',JSON.stringify({t:Date.now(),ticks:t0,seen:false}))}catch(e){}
+  return true}
 (function migrate(){
   if(CS.fresh){delete CS.fresh;applyBlueprint(CS.days);saveCS();return}
-  if(CS.v===20){applyBlueprint(CS.days);saveCS();return}
+  if(CS.v===21){applyBlueprint(CS.days);saveCS();return}
+  if(CS.v===20){applyBlueprint(CS.days);if(v21Upgrade())saveCS();return}
   /* v12 to v19 (15 Dec 2026): the v20 fresh restart (Day 1 = Wed 16 Dec, ramp). If the old plan cannot be copied, it stays as it is */
   if(CS.v>=12&&CS.v<=19){if(v20Restart())saveCS();return}
   /* v18 to v19: Sunday swim 18:00-20:00 from tomorrow on, done in place (every tick and own block kept) */
