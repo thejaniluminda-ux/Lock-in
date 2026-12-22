@@ -1314,7 +1314,7 @@ function go(p){
   document.querySelectorAll('[data-go]').forEach(x=>{if(x.dataset.go===p)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
   document.body.classList.toggle('page-cal',p==='Calendar');document.body.classList.toggle('page-rep',p==='Report');document.body.classList.toggle('page-pap',p==='Papers');document.body.classList.toggle('page-foc',p==='Focus');document.body.classList.toggle('page-lib',p==='Library');document.body.classList.toggle('page-wo',p==='Workout');closePop();
   try{history.replaceState(null,'',p==='Home'?location.pathname+location.search:'#'+p.toLowerCase())}catch(e){}
-  if(p==="Calendar"){calAnimWk=null;renderWeek();renderMini();/* opens with now in view: 1 h of context above the current time when this week is on screen */requestAnimationFrame(()=>{const sc=$('#cScroll'),m=planMin();if(sc&&curKeys.includes(planKey())){/* a long day today or tomorrow: the grid opens at 03:00 */const tk=planKey(),nx=dkey(addDays(dOf(tk),1));sc.scrollTop=curKeys.some(isLongDay)&&D0===LONG_START?0:Math.max(0,(Math.min(m,D1)-D0-60)/60*HH)}})}
+  if(p==="Calendar"){calAnimWk=null;renderWeek();renderMini();/* opens with now in view: 1 h of context above the current time when this week is on screen */requestAnimationFrame(()=>{const sc=$('#cScroll'),m=planMin();if(sc&&curKeys.includes(planKey())){/* a long day today or tomorrow: the grid opens at 03:00 */const tk=planKey(),nx=dkey(addDays(dOf(tk),1));sc.scrollTop=(isLongDay(tk)||isLongDay(nx))&&D0===LONG_START?0:Math.max(0,(Math.min(m,D1)-D0-60)/60*HH)}})}
   if(p==='Report'){rpAnimNext=true;renderReport()}
   if(p==='Papers')renderLib();
   if(p==='Focus'){fShow();cfRender()}
@@ -2528,7 +2528,7 @@ function openDay(k,r){
   const d=dOf(k),off=CS.off[k],inPlan=d>=START&&d<=EXAM;
   formEv=null;pop.dataset.k=k;
   pop.innerHTML=`<div class="cp-top"><b class="cp-day">${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}</b><button class="cp-x" data-a="close" aria-label="Close">×</button></div>`+
-    (off?`<p class="cp-p">This is a day off.</p>`+(lastAct&&lastAct.key===k?'<div class="cp-btns"><button class="pri" data-a="undo">Undo day off</button></div>':'<p class="cp-hint">Reset the demo calendar to bring it back.</p>')
+    (off?`<p class="cp-p">This is a day off.</p>`+(lastAct&&lastAct.key===k?'<div class="cp-btns"><button class="pri" data-a="undo">Undo day off</button></div>':'<p class="cp-hint">Undo only shows right after you set a day off. After that, the day stays off.</p>')
     :inPlan?'<div class="cp-btns"><button class="pri" data-a="routine">See this day’s routine</button></div><p class="cp-p">Busy for part of it? Blocks in that time go to catch-up within 14 days.</p><div class="cp-grid bz"><label>From<input type="text" id="bzS" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="14:00"></label><label>To<input type="text" id="bzE" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="18:00"></label></div><div class="cp-err" id="bzErr"></div><div class="cp-btns"><button data-a="busy">I’m busy then</button></div><p class="cp-p">A day off sends its classes to catch-up too.</p><div class="cp-btns"><button data-a="off">Take this day off</button><button data-a="add">Add a block</button></div>'+longSection(k)
     :'<p class="cp-p">This day is outside your plan.</p><div class="cp-btns"><button data-a="add">Add a block</button></div>');
   showPop(r);
@@ -3102,20 +3102,22 @@ function v21Upgrade(){const snap=JSON.stringify(CS),t0=v13Ticks(CS).length;
 const tickKey=t=>t.k+'|'+t.s+'|'+t.unit+'|'+t.title+'|'+t.kind;
 function lastFin(P){const o={};for(const k in P.days)for(const e of P.days[k]){const g=e.kind==='class'&&!e.fixed&&(e.subj==='chem'||e.subj==='phy')?e.subj:/^mcu:/.test(e.iid||'')?'mcu':'';if(g&&k>(o[g]||''))o[g]=k}return o}
 function v22Upgrade(){const snap=JSON.stringify(CS),old=CS,b=v13Ticks(old),f0=lastFin(old),n15=dkey(addDays(planDate(),1));
-  const fail=why=>{try{localStorage.setItem('lockin-v22-check',JSON.stringify({t:Date.now(),why,seen:false}))}catch(e2){}};
-  try{localStorage.setItem('lockin-plan-v2-pre22',snap)}catch(e){fail('copy');return false}
+  const fail=why=>{try{let o=null;try{o=JSON.parse(localStorage.getItem('lockin-v22-check')||'null')}catch(e3){}/* same failure already shown and closed: stay quiet, still retry next load */if(o&&o.why===why&&o.seen)return;localStorage.setItem('lockin-v22-check',JSON.stringify({t:Date.now(),why,seen:false}))}catch(e2){}};
+  const drop=()=>{for(const v of [13,14,15,16,17,18,19,20]){if(localStorage.getItem('lockin-plan-v2-pre'+v)!==null){localStorage.removeItem('lockin-plan-v2-pre'+v);return true}}return false};/* storage full: free the oldest old-plan copy first, keep pre21 (the newest rollback) */
+  let cp=false;for(;;){try{localStorage.setItem('lockin-plan-v2-pre22',snap);cp=true;break}catch(e){let d=false;try{d=drop()}catch(e2){}if(!d)break}}
+  if(!cp){fail('copy');return false}
   const back=why=>{CS=JSON.parse(snap);try{localStorage.removeItem('lockin-plan-v2-pre22')}catch(e){}fail(why);return false};
   try{CS.n15=n15;if(old.v===20)CS.cap20=true;replan();CS.v=PLAN_V;const a=v13Ticks(CS);if(a.length!==b.length||a.map(tickKey).sort().join('\n')!==b.map(tickKey).sort().join('\n'))return back('ticks')}catch(e){console.warn(e);return back('error')}
   const a=v13Ticks(CS),f1=lastFin(CS);
-  if(!saveCS())return back('save');
+  {let ok=saveCS();while(!ok){let d=false;try{d=drop()}catch(e2){}if(!d)break;ok=saveCS()}if(!ok)return back('save')}
   try{localStorage.setItem('lockin-v22-check',JSON.stringify({t:Date.now(),before:b.length,after:a.length,f0,f1,n15,seen:false}))}catch(e){}
   return true}
 function v22Report(){let R;try{R=JSON.parse(localStorage.getItem('lockin-v22-check')||'null')}catch(e){}if(!R||R.seen||document.getElementById('v13chk'))return;
   const f=(k)=>k?esc(fmtD(k)):'not in the plan',cmp=(a,b)=>a&&b&&a!==b?' (was '+f(a)+')':'';
   const d=document.createElement('div');d.id='v13chk';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Plan updated');
   d.innerHTML=R.why?`<div class="v13c"><h2>Plan not updated</h2><p><b style="color:#ff8a7a">${R.why==='copy'||R.why==='save'?'Storage is full':'The check failed'}</b>, so nothing was changed. ${R.why==='copy'||R.why==='save'?'Make a backup, delete some progress photos, then reload.':'Your plan is exactly as it was. Tell Claude.'}</p><button class="pbtn pri" id="v13ok">OK</button></div>`
-    :`<div class="v13c"><h2>Plan updated: 15-hour days</h2>
-    <p>From ${esc(fmtD(R.n15))} the day has room for up to 15 hours of study: class from 09:00, a 30-minute lunch, workout at 17:30, study until dinner at 20:00, then evening study until 00:30. Tuesday and Friday hold a little less because of the live Maths class. Today and past days did not change.</p>
+    :`<div class="v13c"><h2>Plan updated: 15-hour days and a fixed 18-hour Monday</h2>
+    <p>From ${esc(fmtD(R.n15))} the day has room for up to 15 hours of study: class from 09:00, a 30-minute lunch, workout at 17:30 (12:00 on Tuesday), study until dinner at 20:00, then evening study until 00:30. Tuesday and Friday hold a little less because of the live Maths class. Today and past days did not change.</p>
     <p>Your limit still rises 30 minutes a day (12 h on 23 Dec) and is 15 h from 29 Dec.</p>
     <p><b>Monday is now a fixed 18-hour day</b> every week (up at 03:00), except in buffer weeks, in July and after the classes are done. The Sunday before it ends at 21:00. The 18-hour button still adds <b>one extra</b> 18-hour day a week, but not on a Sunday or Tuesday, because that would sit next to Monday.</p>
     <p>All ${R.after} ticked block${R.after===1?'':'s'} kept (before ${R.before}, after ${R.after}). Chemistry classes finish ${f((R.f1||{}).chem)}${cmp((R.f0||{}).chem,(R.f1||{}).chem)}, Physics ${f((R.f1||{}).phy)}${cmp((R.f0||{}).phy,(R.f1||{}).phy)}, Maths catch-up ${f((R.f1||{}).mcu)}${cmp((R.f0||{}).mcu,(R.f1||{}).mcu)}.</p>
