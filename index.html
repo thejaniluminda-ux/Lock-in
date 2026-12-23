@@ -2351,6 +2351,14 @@ function takeOff(k){
   undoToast(`Day off: ${cuSummary(r)}.${live?' Your live Maths class is still on.':''}`);
 }
 
+/* v22: a future day off can be brought back: the day-off mark is removed and the plan is rebuilt in order (ticks, own blocks, Busy and extras are kept). Tonight is trimmed when tomorrow becomes an 18-hour day. */
+function bringBack(k){if(!CS.off[k]||k<=planKey())return;snapAct('day back',k);
+  const nb=dkey(addDays(dOf(k),-1));delete CS.off[k];replan();
+  let msg=fmtD(k)+' is back in the plan.';
+  if(nb===planKey()&&isLongDay(k)){const r=nbTrimToday(nb);msg+=' Tomorrow is an 18-hour day, so tonight ends at 21:00'+(r.q?' ('+r.q+' catch-up block'+(r.q>1?'s':'')+' moved)':'')+'.'}
+  saveCS();closePop();renderWeek();renderMini();renderRoutine();renderRings();renderCU();try{lgRender()}catch(e){}
+  undoToast(msg)}
+
 /* ---- popover: block editor ---- */
 function showPop(r){popRect=r;pop.style.maxHeight='';pop.classList.add('show');const bar=document.querySelector('#calPage .cbar'),bb=bar&&bar.offsetParent?bar.getBoundingClientRect():null,y0=bb&&bb.bottom>0?Math.round(bb.bottom)+8:10;/* v19: never cover the calendar title bar */if(pop.offsetHeight>innerHeight-y0-10)pop.style.maxHeight=(innerHeight-y0-10)+'px';const w=pop.offsetWidth,h=pop.offsetHeight;let x=r.right+10;if(x+w>innerWidth-10)x=r.left-w-10;if(x<10)x=Math.max(10,(innerWidth-w)/2);let y=Math.min(r.top,innerHeight-h-10);y=Math.max(y0,y);{/* opened from a day header: sit below the header row so every day name and date stays readable */const hb=cHead&&cHead.offsetParent?cHead.getBoundingClientRect().bottom:0;if(hb&&r.top<hb&&r.bottom<=hb+2){y=Math.max(y,Math.round(hb)+6);if(y+h>innerHeight-10)pop.style.maxHeight=Math.max(200,innerHeight-10-y)+'px'}}pop.style.left=x+'px';pop.style.top=y+'px'}
 function closePop(){if(pop)pop.classList.remove('show','ask');formEv=null;serPend=null}
@@ -2528,7 +2536,7 @@ function openDay(k,r){
   const d=dOf(k),off=CS.off[k],inPlan=d>=START&&d<=EXAM;
   formEv=null;pop.dataset.k=k;
   pop.innerHTML=`<div class="cp-top"><b class="cp-day">${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}</b><button class="cp-x" data-a="close" aria-label="Close">×</button></div>`+
-    (off?`<p class="cp-p">This is a day off.</p>`+(lastAct&&lastAct.key===k?'<div class="cp-btns"><button class="pri" data-a="undo">Undo day off</button></div>':'<p class="cp-hint">Undo only shows right after you set a day off. After that, the day stays off.</p>')
+    (off?`<p class="cp-p">This is a day off.</p>`+(lastAct&&lastAct.key===k?'<div class="cp-btns"><button class="pri" data-a="undo">Undo day off</button></div>':k>planKey()?'<div class="cp-btns"><button class="pri" data-a="back">Bring this day back</button></div><p class="cp-hint">Classes that moved off this day are planned again in order. Your ticks stay.</p>':'<p class="cp-hint">This day has started, so it cannot be brought back.</p>')
     :inPlan?'<div class="cp-btns"><button class="pri" data-a="routine">See this day’s routine</button></div><p class="cp-p">Busy for part of it? Blocks in that time go to catch-up within 14 days.</p><div class="cp-grid bz"><label>From<input type="text" id="bzS" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="14:00"></label><label>To<input type="text" id="bzE" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" class="tm24" value="18:00"></label></div><div class="cp-err" id="bzErr"></div><div class="cp-btns"><button data-a="busy">I’m busy then</button></div><p class="cp-p">A day off sends its classes to catch-up too.</p><div class="cp-btns"><button data-a="off">Take this day off</button><button data-a="add">Add a block</button></div>'+longSection(k)
     :'<p class="cp-p">This day is outside your plan.</p><div class="cp-btns"><button data-a="add">Add a block</button></div>');
   showPop(r);
@@ -2563,6 +2571,7 @@ pop.addEventListener('click',e=>{
   if(a==='long'){const k=pop.dataset.k;closePop();return longAsk(k)}
   if(a==='longoff')return longCancel(pop.dataset.k);
   if(a==='off')return takeOff(pop.dataset.k);
+  if(a==='back')return bringBack(pop.dataset.k);
   if(a==='undo')return undoAct();
   if(a==='routine'){const k=pop.dataset.k;closePop();return showDaySheet(k)}
   if(a==='add'){const k=pop.dataset.k;return openForm({date:k,s:1200,e:1260,title:'',sub:'',subj:'phy',tag:''},true,popRect)}
