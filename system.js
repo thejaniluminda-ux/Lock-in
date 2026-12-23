@@ -90,7 +90,7 @@ function missions(){const tk=todayK(),L=CS.days[tk]||[],out=[],b=mib(tk);if(new 
   const wo=L.find(e=>e.title==='Workout'),W=rd('lockin-workout-v1',{extra:{}}),woDone=(W.extra[tk]&&W.extra[tk].done!=null)||(wo&&wo.done);
   const sw=!wo&&L.find(e=>e.swim);/* Sunday swim (plan v19) is the Body mission on Sundays */
   if(wo)out.push({t:'Body',s:`Workout at ${hm(wo.s)}`,done:!!woDone});else if(sw){const mn=nowMin(),on=mn>=sw.s&&mn<sw.e;out.push({t:'Body',s:on?`Swimming now, until ${hm(sw.e)}`:`Swim at ${hm(sw.s)}`,done:!!sw.done})}
-  else out.push({t:'Sleep',s:`Asleep by ${hm((L.find(e=>e.title==='Screens off, sleep')||{e:1500}).e)} tonight (answer tomorrow morning)`,done:false});/* 21:00 the night before an 18-hour day, about 23:50 on it */
+  else out.push({t:'Sleep',s:`Asleep by ${hm((L.find(e=>e.title==='Screens off, sleep')||{e:1500}).e)} tonight (answer tomorrow morning)`,done:false});/* 22:00 the night before an 18-hour day, about 23:50 on it */
   return out.slice(0,3)}
 
 /* ---------- Baku the analyst: few words, rate-limited (max 4 lines a day, his own line max once a day) ---------- */
