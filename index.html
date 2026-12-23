@@ -3173,16 +3173,16 @@ function v22Restart(){const old=CS,raw=localStorage.getItem(CKEY)||JSON.stringif
   try{localStorage.setItem('lockin-v22-check',JSON.stringify({t:Date.now(),old:nOld,f0,f1,d1,copy:ck,seen:false}))}catch(e){}
   return true}
 function v22Report(){let R;try{R=JSON.parse(localStorage.getItem('lockin-v22-check')||'null')}catch(e){}if(V22MEM&&!(R&&R.seen&&R.why===V22MEM.why)){R=(R&&R.why===V22MEM.why)?R:V22MEM}if(!R||R.seen||document.getElementById('v13chk'))return;
-  const f=(k)=>k?esc(fmtD(k)):'not in the plan',cmp=(a,b)=>a&&b&&a!==b?' (was '+f(a)+')':'';
+  const rc=rampCap(R.d1||'2026-12-24'),pk=planKey(),rel=R.d1===pk?'is today, ':R.d1===dkey(addDays(dOf(pk),1))?'is tomorrow, ':R.d1<pk?'was ':'is ',f=(k)=>k?esc(fmtD(k)):'not in the plan',cmp=(a,b)=>a&&b&&a!==b?' (was '+f(a)+')':'';
   const d=document.createElement('div');d.id='v13chk';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Plan restarted');
   d.innerHTML=R.why?`<div class="v13c"><h2>Plan not restarted</h2><p><b style="color:#ff8a7a">${R.why==='copy'||R.why==='save'?'Storage is full':'The check failed'}</b>, so nothing was changed. ${R.why==='copy'||R.why==='save'?'Make a backup, delete some progress photos, then reload.':'Your plan is exactly as it was. Tell Claude.'}</p><button class="pbtn pri" id="v13ok">OK</button></div>`
-    :`<div class="v13c"><h2>Plan restarted: Day 1 is ${esc(fmtD(R.d1))}</h2>
-    <p>Nothing counts as learned yet and no block is ticked. Your old plan${R.old?`, with its ${R.old} tick${R.old>1?'s':''},`:''} is saved in this browser and goes into every backup. Your own blocks, weekly blocks, Busy times and days off from Day 1 on are kept.</p>
-    <p>Study days now have room for up to 15 hours: class from 09:00, a 30-minute lunch, workout at 17:30 (12:00 on Tuesday), dinner at 20:00, evening study until 00:30 (Thursday until 00:00, so Friday's 06:30 start still gives 6 hours of sleep). Tuesday and Friday hold a little less because of the live Maths class.</p>
-    <p>The daily limit starts at 12.5 h on 24 Dec, rises 30 minutes a day and is 15 h from 29 Dec. Time over the limit shows as Free time.</p>
+    :`<div class="v13c"><h2>Plan restarted: Day 1 ${rel}${esc(fmtD(R.d1))}</h2>
+    <p>All ticks are cleared, and no class counts as learned yet. Your old plan${R.old?` and its ${R.old} tick${R.old>1?'s':''}`:''} ${R.old?'are':'is'} saved in this browser and in every backup you make. Your own blocks, weekly blocks, Busy times and days off from Day 1 on are still there.</p>
+    <p>A study day now has room for up to 15 hours. Class starts at 09:00, lunch is 30 minutes, workout is at 17:30 (12:00 on Tuesday) and dinner is at 20:00. Evening study ends at 00:30. On Thursday it ends at 00:00, so you get 6 hours of sleep before Friday's 06:30 start. Tuesday and Friday hold a little less because of the live Maths class.</p>
+    <p>${rc>=CAP_FULL?'Your study limit is 15 hours a day.':`Your study limit on Day 1 is ${rc/60} hours. It goes up 30 minutes a day and reaches 15 hours on 29 Dec.`} Time over the limit shows as Free time.</p>
     <p><b>Monday is a fixed 18-hour day</b> (up at 03:00), except in buffer weeks, in July and after the classes are done. The Sunday before it ends at 21:00. The 18-hour button adds <b>one extra</b> day a week, never next to another 18-hour day.</p>
     <p>Chemistry classes now finish ${f((R.f1||{}).chem)}${cmp((R.f0||{}).chem,(R.f1||{}).chem)}, Physics ${f((R.f1||{}).phy)}${cmp((R.f0||{}).phy,(R.f1||{}).phy)}, Maths catch-up ${f((R.f1||{}).mcu)}${cmp((R.f0||{}).mcu,(R.f1||{}).mcu)}.</p>
-    <p>XP and level start again from Day 1 (the old XP log stays saved). Workout, Focus history, papers, marks and mistakes are untouched.</p>
+    <p>XP and level start again from Day 1, and the old XP log stays saved. Your workouts, Focus history, papers, marks and mistakes are not changed.</p>
     <button class="pbtn pri" id="v13ok">OK</button></div>`;
   document.body.appendChild(d);const ok=d.querySelector('#v13ok');ok.addEventListener('click',()=>{R.seen=true;try{localStorage.setItem('lockin-v22-check',JSON.stringify(R))}catch(e){}d.remove()});d.addEventListener('keydown',e=>{if(e.key==='Escape')ok.click()});setTimeout(()=>ok.focus(),30)}
 (function migrate(){
