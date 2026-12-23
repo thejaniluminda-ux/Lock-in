@@ -2016,7 +2016,7 @@ const saveCS=()=>{window.CSN=(window.CSN||0)+1;/* plan save count: Shadow's grap
     const t=JSON.stringify(CS);if(t!==cur)localStorage.setItem(CKEY,t);/* nothing changed: no write, so a window that only loads never wakes the others */CS_RAW=t;return true}catch(e){storageFull();return false}};
 function reloadHeld(){/* true while a reload would cost him something: typing, an open form or dialog, a running or paused timer, full-screen Focus, the Workout page */
   const ae=document.activeElement,typing=ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable),dirty=Array.prototype.some.call(document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea'),e=>e.offsetParent&&e.value&&e.defaultValue!==e.value);
-  return !!(typing||dirty||fRun||ptRun||fLeft<fTotal-1||ptLeft<ptTotal-1||document.body.classList.contains('page-wo')||document.querySelector('#sxFs.on,#v13chk,#missQ,#longQ,#lightQ,#awQ,#rstQ,#partQ.show,#calPop.show,.sx-dlg,.sh-ov,.sx-ov,.sx-pop'))}
+  return !!(typing||dirty||fRun||ptRun||fLeft<fTotal-1||(ptLeft>0&&ptLeft<ptTotal-1)||document.body.classList.contains('page-wo')||document.querySelector('#sxFs.on,#v13chk,#missQ,#longQ,#lightQ,#awQ,#rstQ,#partQ.show,#calPop.show,.sx-dlg,.sh-ov,.sx-ov,.sx-pop'))}
 
 /* v22: another Lock In window still running an older build can write its old plan over this one. Put the v22 plan back and say so */
 window.addEventListener('storage',e=>{try{if(e.key!==CKEY||!e.newValue||!CS||CS.v!==PLAN_V||UPG_FAIL)return;const n=JSON.parse(e.newValue);
@@ -2372,9 +2372,11 @@ function replan(noFix){const before=new Set();for(const k in CS.days)if(k>planKe
 /* skip one block. Returns 'replan' (class), 'recording' (live class), 'placed', 'dropped', 'slid' or 'none'. defer: the caller re-plans once */
 /* v22: after any replan, if tomorrow is an 18-hour day and tonight is still untrimmed, cut tonight to end at 21:00 (as the 18-hour button does).
    Too late for that (past 21:00), tomorrow becomes a normal day instead, so the night never drops below 6 hours */
+/* tonight is already the early night before an 18-hour day (the bed-time block is there) */
+function tonightEarly(nb){return (CS.days[nb]||[]).some(e=>e.nb||e.tag==='Early bed'||(e.title||'').indexOf('Sleep from '+hmN(NB_CUT+30))===0)}
 function fixTonight(){const nb=planKey(),tm=dkey(addDays(dOf(nb),1));
   if(!isLongDay(tm)||(CS.longNB&&CS.longNB[nb]))return;
-  if((CS.days[nb]||[]).some(e=>e.nb||e.tag==='Early bed'||/^Sleep from 21:00/.test(e.title||'')))return;/* v22 (review N1): tonight is already the early night before the fixed Monday, so nothing is trimmed and Monday stays long */
+  if(tonightEarly(nb))return;/* v22 (review N1): tonight is already the early night before the fixed Monday, so nothing is trimmed and Monday stays long */
   if(planMin()>=1260){(CS.nolong||(CS.nolong={}))[tm]=true;if(CS.long){delete CS.long[tm];if(!Object.keys(CS.long).length)delete CS.long}rebuildOrder(true,true);delete CS.repaired;return}
   nbTrimToday(nb)}
 function skipToCU(ev,defer){
@@ -2418,7 +2420,7 @@ function takeOff(k){
 function bringBack(k){if(!CS.off[k]||k<=planKey())return;snapAct('day back',k);
   const nb=dkey(addDays(dOf(k),-1));delete CS.off[k];replan(true);
   let msg=fmtD(k)+' is back in the plan.';
-  if(nb===planKey()&&isLongDay(k)){if(planMin()>=1260){(CS.nolong||(CS.nolong={}))[k]=true;rebuildOrder(true,true);delete CS.repaired;msg+=' It is too late tonight for an 18-hour day, so it is a normal day.'}else{const r=nbTrimToday(nb);msg+=' Tomorrow is an 18-hour day, so tonight ends at 21:00'+(r.q?' ('+r.q+' catch-up block'+(r.q>1?'s':'')+' moved)':'')+'.'}}
+  if(nb===planKey()&&isLongDay(k)&&!tonightEarly(nb)){if(planMin()>=1260){(CS.nolong||(CS.nolong={}))[k]=true;rebuildOrder(true,true);delete CS.repaired;msg+=' It is too late tonight for an 18-hour day, so it is a normal day.'}else{const r=nbTrimToday(nb);msg+=' Tomorrow is an 18-hour day, so tonight ends at 21:00'+(r.q?' ('+r.q+' catch-up block'+(r.q>1?'s':'')+' moved)':'')+'.'}}
   saveCS();closePop();renderWeek();renderMini();renderRoutine();renderRings();renderCU();try{lgRender()}catch(e){}
   undoToast(msg)}
 
@@ -2736,7 +2738,7 @@ function renderWeekly(){
   const marks=PP.log.filter(x=>x.t&&x.t>=mk&&x.t<=tk);
   const mbNew=MB.filter(m=>m.at>=mk&&m.at<=tk).length,mbDueN=mbDueNow().length,mbMast=MB.filter(m=>m.ok).length;
   const h1=x=>{const m=Math.round(x*60);return `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};/* hours as h:mm, the same as Home, Focus and Calendar (26 Nov 2026) */
-  $('#wrSub').textContent=mk===tk?`${fmtD(mk)}, so far`:`${fmtD(mk)} to ${fmtD(tk)}${t.getDay()===0?(cl?' · first week':' · full week'):' · so far'}`;
+  $('#wrSub').textContent=tk<mk?`The first report starts on Day 1, ${fmtD(mk)}.`:mk===tk?`${fmtD(mk)}, so far`:`${fmtD(mk)} to ${fmtD(tk)}${t.getDay()===0?(cl?' · first week':' · full week'):' · so far'}`;
   $('#wrBox').innerHTML=`<div class="wr-g">
     <div class="wr-t"><small>Study hours done / planned up to today</small><b>${h1(W.done)} / ${h1(W.plan)} h</b><span>${pct}% done ${diff}</span><div class="wr-bar"><i style="width:${Math.min(100,pct)}%"></i></div>
       <div class="wr-s">${['phy','chem','maths'].map(s=>`<div style="color:var(--${s})">${s==='maths'?'Maths':SUBJ[s]}<b>${h1(W.byS[s][1])} / ${h1(W.byS[s][0])} h</b></div>`).join('')}</div></div>
