@@ -296,8 +296,8 @@ html.shadow #cBody .ev .et{font-family:var(--font),var(--si)}
 html.shadow #cBody .ev .em{font-family:var(--sx-mono);color:var(--sx-i3)}
 html.shadow #cBody .ev .tg{background:rgba(255,255,255,.06);color:var(--sx-i2)}
 html.shadow #cBody .ev .lv{background:none;color:var(--maths);padding:0;font-family:var(--sx-mono);letter-spacing:.1em}
-html.shadow #cBody .ev.done{opacity:.5}html.shadow #cBody .ev.done .et{text-decoration:none}html.shadow #cBody .ev.done .et::after{content:'\00a0\2713';color:var(--sx-i2)}
-html.shadow #cBody .ev.sx-miss{opacity:.55}html.shadow #cBody .ev.sx-miss .et{text-decoration:none}
+html.shadow #cBody .ev.done{opacity:.66}html.shadow #cBody .ev.done .et{text-decoration:none}html.shadow #cBody .ev.done .et::before{content:'\2713\00a0';color:var(--sx-ink);font-weight:600}html.shadow #cBody .ev.done .em,html.shadow #cBody .ev.sx-miss .em{color:var(--sx-i2)}
+html.shadow #cBody .ev.sx-miss{opacity:.7}html.shadow #cBody .ev.sx-miss .et{text-decoration:none}
 html.shadow #cBody .ev.sx-now{box-shadow:inset 3px 0 0 var(--sj),0 0 0 1.5px var(--sx-acc),0 0 26px -6px rgba(125,255,168,.6);z-index:2}
 html.shadow #cBody.sx-lk .ev.sx-sel{box-shadow:inset 3px 0 0 var(--sj),0 0 0 2px rgba(238,234,228,.9);opacity:1;z-index:3}/* the block he picked for the links view (24 Nov 2026) */
 html.shadow #cBody .ev.sx-tiny{padding:0 6px 0 9px;display:flex;align-items:center;font-size:10.5px;line-height:1.1}

@@ -109,7 +109,7 @@ function bakuLine(){const tk=todayK(),y=dk(add(now(),-1)),Y=CS.days[y]||[],plann
     const P=prof();if(P.line){const w=say('why',P.line);if(w)text=(text?text+' ':'')+'“'+w+'”'}}
   else if(now()>=EXAM)text=null;
   else{const b=mib(tk);const ok=Object.values(SYS.sleep).slice(-4).filter(s=>['early','ontime'].includes(s.b)).length;
-    text=dayNo()<1?say('wake',dayNo()===0?'Day 1 starts tomorrow. Sleep on time tonight.':`Day 1 starts in ${1-dayNo()} days. Sleep on time.`):say('wake',b?`Day ${Math.max(1,dayNo())}. Today: ${b.title.replace(/^[^:]*: /,'')}. That's the one.`:`Day ${Math.max(1,dayNo())}. No study blocks today.`)}
+    text=dayNo()<1?say('wake',dayNo()===0?'Day 1 starts tomorrow. Sleep on time tonight.':`Day 1 starts in ${1-dayNo()} days. Sleep on time.`):say('wake',b?`Day ${Math.max(1,dayNo())}. Today: ${b.title}. That's the one.`:`Day ${Math.max(1,dayNo())}. No study blocks today.`)}
   SYS.line={d:tk,text};saveSys();return text}
 const EXAM_END=new Date(2027,7,28);
 const phase=()=>{const n=now(),t=new Date(todayK()+"T00:00");if(t>EXAM_END)return "Exam over · the record stands";if(n>=EXAM)return "Exam period · day "+(Math.round((t-EXAM)/864e5)+1)+" of 26";return `${dayNo()<1?'Starts tomorrow':'Day '+dayNo()+' of '+daysTotal()} · ${Math.ceil((EXAM-n)/864e5)} days to the exam`};
