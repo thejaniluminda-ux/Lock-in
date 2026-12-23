@@ -1637,7 +1637,7 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
   /* v22 (23 Dec 2026, his call): Monday is a fixed 18-hour day every week. It starts the day after CS.n15 (the Sunday before must already be on the new rules) and is
      skipped wherever a long day is not allowed (buffer weeks, July, classes done, day off, Busy) or when an extra 18-hour day sits next to it (an extra wins).
      LONG (CS.long) holds the extra days only. */
-  const longOn=x=>{const kx=kOf(x);if(!(x>=START&&x<JULY&&!isBufD(x)&&!classesEnd&&!(x.getDay()===6&&x>=new Date(2027,0,1))&&!(hist&&((hist.ncl&&hist.ncl[kx])||(hist.off&&hist.off[kx])))))return false;
+  const longOn=x=>{const kx=kOf(x);if(!(x>=START&&x<JULY&&!isBufD(x)&&!classesEnd&&!(x.getDay()===6&&x>=new Date(2027,0,1))&&!(hist&&((hist.ncl&&hist.ncl[kx])||(hist.off&&hist.off[kx])||(hist.nolong&&hist.nolong[kx])))))return false;
     return !!LONG[kx]||(x.getDay()===1&&kx>N15&&!LONG[kOf(addD(x,-1))]&&!LONG[kOf(addD(x,1))])};
   for(let d=new Date(START);d<=EXAM;d=addD(d,1)){
     const k=kOf(d),w=d.getDay(),ev=[];
@@ -1968,6 +1968,10 @@ if(!CS)CS={v:PLAN_V,days:buildPlan().days,off:{},fresh:true,n15:N15_DEF};
 /* if the browser's storage is full, say so loudly instead of silently losing the change */
 let _sfw=0;function storageFull(){const n=Date.now();if(n-_sfw<8000)return;_sfw=n;try{toast('Storage is full, so this change was NOT saved. Make a backup now, then delete some progress photos.')}catch(e){alert('Storage is full, so this change was NOT saved. Make a backup now.')}}
 const saveCS=()=>{window.CSN=(window.CSN||0)+1;/* plan save count: Shadow's graph cache key */try{localStorage.setItem(CKEY,JSON.stringify(CS));return true}catch(e){storageFull();return false}};
+
+/* v22: another Lock In window still running an older build can write its old plan over this one. Put the v22 plan back and say so */
+window.addEventListener('storage',e=>{try{if(e.key!==CKEY||!e.newValue||!CS||CS.v!==PLAN_V||UPG_FAIL)return;const n=JSON.parse(e.newValue);
+  if(n&&typeof n.v==='number'&&n.v<PLAN_V){localStorage.setItem(CKEY,JSON.stringify(CS));toast('Another Lock In window is running an older version and tried to save over your new plan. The new plan was put back. Close the other Lock In window.')}}catch(x){}});
 
 /* ---------- Date + countdown ---------- */
 const now=new Date(),today0=planDate()/* v16: the plan day (00:00-01:00 is still the day before) */;
@@ -2310,10 +2314,16 @@ function skipCls(ev){
         if(x.kind==='class'&&x.iid){const bb=String(x.iid).replace(/[ab]$/,'');[bb,bb+'a',bb+'b'].forEach(i=>ids.add(i));const nb=dkey(addDays(dOf(k),1));if(!H[bb]||H[bb]<nb)H[bb]=nb}
         A[A.indexOf(x)]={id:x.id+'-f',date:k,s:x.s,e:x.e,title:'Free time',sub:'This block used a class you skipped. That class is planned again.',tag:'',subj:'life',kind:'life',skUse:true};more=true}}}
 }
-function replan(){const before=new Set();for(const k in CS.days)if(k>planKey())for(const x of CS.days[k])if(x.kind==='class'&&x.iid)before.add(x.iid+'@'+k);
-  rebuildOrder(true,true);delete CS.repaired;
+function replan(noFix){const before=new Set();for(const k in CS.days)if(k>planKey())for(const x of CS.days[k])if(x.kind==='class'&&x.iid)before.add(x.iid+'@'+k);
+  rebuildOrder(true,true);delete CS.repaired;if(!noFix)fixTonight();
   let moved=0;for(const k in CS.days)if(k>planKey())for(const x of CS.days[k])if(x.kind==='class'&&x.iid&&!before.has(x.iid+'@'+k))moved++;return moved}
 /* skip one block. Returns 'replan' (class), 'recording' (live class), 'placed', 'dropped', 'slid' or 'none'. defer: the caller re-plans once */
+/* v22: after any replan, if tomorrow is an 18-hour day and tonight is still untrimmed, cut tonight to end at 21:00 (as the 18-hour button does).
+   Too late for that (past 21:00), tomorrow becomes a normal day instead, so the night never drops below 6 hours */
+function fixTonight(){const nb=planKey(),tm=dkey(addDays(dOf(nb),1));
+  if(!isLongDay(tm)||(CS.longNB&&CS.longNB[nb]))return;
+  if(planMin()>=1260){(CS.nolong||(CS.nolong={}))[tm]=true;if(CS.long){delete CS.long[tm];if(!Object.keys(CS.long).length)delete CS.long}rebuildOrder(true,true);delete CS.repaired;return}
+  nbTrimToday(nb)}
 function skipToCU(ev,defer){
   if(ev.done||ev.user)return 'none';
   const a=CS.days[ev.date]||[];
@@ -2353,9 +2363,9 @@ function takeOff(k){
 
 /* v22: a future day off can be brought back: the day-off mark is removed and the plan is rebuilt in order (ticks, own blocks, Busy and extras are kept). Tonight is trimmed when tomorrow becomes an 18-hour day. */
 function bringBack(k){if(!CS.off[k]||k<=planKey())return;snapAct('day back',k);
-  const nb=dkey(addDays(dOf(k),-1));delete CS.off[k];replan();
+  const nb=dkey(addDays(dOf(k),-1));delete CS.off[k];replan(true);
   let msg=fmtD(k)+' is back in the plan.';
-  if(nb===planKey()&&isLongDay(k)){const r=nbTrimToday(nb);msg+=' Tomorrow is an 18-hour day, so tonight ends at 21:00'+(r.q?' ('+r.q+' catch-up block'+(r.q>1?'s':'')+' moved)':'')+'.'}
+  if(nb===planKey()&&isLongDay(k)){if(planMin()>=1260){(CS.nolong||(CS.nolong={}))[k]=true;rebuildOrder(true,true);delete CS.repaired;msg+=' It is too late tonight for an 18-hour day, so it is a normal day.'}else{const r=nbTrimToday(nb);msg+=' Tomorrow is an 18-hour day, so tonight ends at 21:00'+(r.q?' ('+r.q+' catch-up block'+(r.q>1?'s':'')+' moved)':'')+'.'}}
   saveCS();closePop();renderWeek();renderMini();renderRoutine();renderRings();renderCU();try{lgRender()}catch(e){}
   undoToast(msg)}
 
@@ -2474,7 +2484,7 @@ function longPreview(k){const snap=JSON.stringify(CS),f0={phy:finBy('phy'),chem:
   for(const d in CS.days)for(const x of CS.days[d])if(x.kind==='class'&&x.iid&&!x.fixed&&!x.done)loc[String(x.iid).replace(/[ab]$/,'')]=d;
   let out={ok:false,nb,f0},nbN=0,nbLostN=0,dropN=0,notesN=0;
   {const A=JSON.parse(JSON.stringify(CS.days[nb]||[])),gone=[];nbTrimList(A,nb,gone);nbLostN=nbN=nbLost(gone).filter(cuQueueable).length;dropN=gone.filter(e=>!e.done&&!e.user&&e.kind==='study'&&!e.cons&&!e.recall&&!cuQueueable(e)).length;notesN=gone.filter(e=>!e.done&&e.cons&&(e.refs||[]).some(r=>/^live:/.test(r))).length}
-  try{CS.long=Object.assign({},CS.long,{[k]:true});replan();if(nb===planKey()){const r=nbTrimToday(nb);nbN=r.q;nbLostN=r.lost}/* today's evening: the real placement decides how many are re-queued */
+  try{CS.long=Object.assign({},CS.long,{[k]:true});replan(true);if(nb===planKey()){const r=nbTrimToday(nb);nbN=r.q;nbLostN=r.lost}/* today's evening: the real placement decides how many are re-queued */
     const day=CS.days[k]||[],isS=x=>x.kind==='class'||x.kind==='study'||x.kind==='paper';
     if(day.some(x=>x.long)){
       const cl=day.filter(x=>x.kind==='class'&&!x.fixed&&x.part!==2),moved=cl.filter(x=>loc[String(x.iid).replace(/[ab]$/,'')]!==k).map(x=>({t:String(x.title).replace(/ · Part 1$/,''),from:loc[String(x.iid).replace(/[ab]$/,'')]||''}));
@@ -2505,7 +2515,7 @@ function nbRestore(nb){const rec=(CS.longNB||{})[nb];if(!rec)return [];const fin
   for(const o of rec.rm){if(did.has(o.id)||A.some(x=>x.id===o.id))continue;const n=JSON.parse(JSON.stringify(o));n.done=false;A.push(n)}
   A.sort((a,b)=>a.s-b.s);fin();return rec.rm.filter(o=>!did.has(o.id)).map(o=>o.id)}
 function longApply(k){const nb=dkey(addDays(dOf(k),-1)),f0=classesFinish();let q=0,lost=0;
-  snapAct('18-hour day',k);CS.long=Object.assign({},CS.long,{[k]:true});replan();if(nb===planKey()){const r=nbTrimToday(nb);q=r.q;lost=r.lost}
+  snapAct('18-hour day',k);CS.long=Object.assign({},CS.long,{[k]:true});replan(true);if(nb===planKey()){const r=nbTrimToday(nb);q=r.q;lost=r.lost}
   if(!(CS.days[k]||[]).some(x=>x.long)){undoAct();toast('That day could not be built as an 18-hour day.');return false}
   saveCS();closePop();lgRender();const f1=classesFinish();
   {const q2=longDayP(k);undoToast(fmtD(k)+': '+(q2?longLine(q2):'18-hour day. Wake 03:00')+'. '+fmtD(nb)+' ends at 21:00.'+(q?' '+q+' catch-up block'+(q>1?'s':'')+' from tonight moved to the next free slot.':'')+(lost>q?' '+(lost-q)+' found no slot and '+(lost-q>1?'are':'is')+' dropped.':'')+(f0&&f1&&f1.k!==f0.k?' Classes now finish '+fmtD(f1.k)+' (was '+fmtD(f0.k)+').':''))}return true}
@@ -2920,7 +2930,7 @@ function rebuildOrder(keepPast,keepToday,opts){
   const ncl=Object.assign({},old.ncl||{});for(const k in (old.off||{}))if(old.off[k])ncl[k]=true;
   let days,BP0;
   for(let t=0;t<4;t++){
-    BP0=buildPlan(keepToday?{sk,taken:pastIid,pb,hold:old.hold||{},ncl,mcuX,missed,off:old.off||{},long:old.long||{},n15:old.n15,cap20:old.cap20}:{long:old.long||{},n15:old.n15,cap20:old.cap20});days=applyBlueprint(BP0.days);
+    BP0=buildPlan(keepToday?{sk,taken:pastIid,pb,hold:old.hold||{},ncl,mcuX,missed,off:old.off||{},long:old.long||{},nolong:old.nolong,n15:old.n15,cap20:old.cap20}:{hold:old.hold||{},ncl,off:old.off||{},long:old.long||{},nolong:old.nolong,n15:old.n15,cap20:old.cap20});days=applyBlueprint(BP0.days);
     const hit=Object.keys(busy).filter(k=>!ncl[k]&&(days[k]||[]).some(x=>x.kind==='class'&&!x.fixed&&busy[k].some(y=>x.s<y.e&&x.e>y.s)));
     if(!hit.length)break;hit.forEach(k=>{ncl[k]=true;(old.ncl||(old.ncl={}))[k]=true})}
   /* v6 to v7: days before today stay exactly as they were */
@@ -2939,7 +2949,7 @@ function rebuildOrder(keepPast,keepToday,opts){
     if(m)m.done=true;
     else if(keepToday)(days[k]||(days[k]=[])).push(Object.assign({},e,{user:true,sub:(e.sub||'')+' · kept from your old plan'}));
   }
-  CS={v:PLAN_V,days,off:{},slid:old.slid||[],series:old.series};if(old.n15)CS.n15=old.n15;if(old.cap20)CS.cap20=true;/* weekly own-block series ride along (their blocks are user blocks, kept above) */
+  CS={v:UPG_FAIL?old.v:PLAN_V,days,off:{},slid:old.slid||[],series:old.series};if(old.nolong){for(const k in old.nolong)if(k<=planKey())delete old.nolong[k];if(Object.keys(old.nolong).length)CS.nolong=old.nolong}if(old.n15)CS.n15=old.n15;if(old.cap20)CS.cap20=true;/* weekly own-block series ride along (their blocks are user blocks, kept above) */
   if(old.hold)CS.hold=old.hold;if(old.ncl)CS.ncl=old.ncl;if(old.long)CS.long=old.long;if(old.longNB)CS.longNB=old.longNB;if(BP0&&BP0.spill&&BP0.spill.length)CS.spill=BP0.spill;
   /* 10 Dec 2026: CS.long only keeps the 18-hour days that really exist (a past or today's one with its 03:00 block, a later one this build made).
      The others (day off, Busy, classes over, paper day...) are dropped and their night before gets its evening back */
@@ -3113,6 +3123,7 @@ function lastFin(P){const o={};for(const k in P.days)for(const e of P.days[k]){c
 /* small synchronous LZW for the pre22 copy: UTF-8 bytes in, one 16-bit code per char out (codes stay below 0xD800, so no lone surrogates are stored).
    Stored as 'lzw1:' + chars. To turn a copy back into a plan: lzwD(value.slice(5)) gives the exact old plan JSON (see findings-v21.md). */
 const LZW_MAX=55000;
+let UPG_FAIL=false,V22MEM=null;/* v22: true after a failed restart, so a replan cannot stamp the old plan as v22 */
 function lzwC(str){const by=new TextEncoder().encode(str),out=[],dict=new Map();let n=256,w=by.length?by[0]:-1;
   for(let i=1;i<by.length;i++){const c=by[i],key=w*256+c,v=dict.get(key);if(v!==undefined){w=v}else{out.push(w);if(n<LZW_MAX)dict.set(key,n++);w=c}}
   if(w>=0)out.push(w);let r='';for(let i=0;i<out.length;i+=8000)r+=String.fromCharCode.apply(null,out.slice(i,i+8000));return r}
@@ -3123,8 +3134,8 @@ function lzwD(s){if(!s.length)return '';const pre=new Int32Array(LZW_MAX+1).fill
     if(n<LZW_MAX){pre[n]=prev;bt[n]=cur[0];n++}for(let j=0;j<cur.length;j++)out.push(cur[j]);prev=c;prevB=cur}
   return new TextDecoder().decode(Uint8Array.from(out))}
 const lzwOK=(v,raw)=>{try{return typeof v==='string'&&v.startsWith('lzw1:')&&lzwD(v.slice(5))===raw}catch(e){return false}};
-function v22Restart(){const old=CS,raw=localStorage.getItem(CKEY)||JSON.stringify(old),nOld=v13Ticks(old).length,f0=lastFin(old),tm=dkey(addDays(planDate(),1)),d1=tm>'2026-12-24'?tm:'2026-12-24';
-  const fail=why=>{try{let o=null;try{o=JSON.parse(localStorage.getItem('lockin-v22-check')||'null')}catch(e3){}/* same failure already shown and closed: stay quiet, still retry next load */if(o&&o.why===why&&o.seen)return;localStorage.setItem('lockin-v22-check',JSON.stringify({t:Date.now(),why,seen:false}))}catch(e2){}};
+function v22Restart(){const old=CS,raw=localStorage.getItem(CKEY)||JSON.stringify(old),nOld=v13Ticks(old).length,f0=lastFin(old),tm=dkey(addDays(planDate(),1)),d1=(()=>{/* a restart already recorded (an old window wrote the old plan back): keep its Day 1 while that day is not in the past */try{const P=JSON.parse(localStorage.getItem('lockin-v22-check')||'null');if(P&&!P.why&&P.d1&&P.d1>=dkey(planDate())&&P.d1>='2026-12-24')return P.d1}catch(e0){}return tm>'2026-12-24'?tm:'2026-12-24'})();
+  const fail=why=>{UPG_FAIL=true;let o=null;try{o=JSON.parse(localStorage.getItem('lockin-v22-check')||'null')}catch(e3){}/* same failure already shown and closed: stay quiet, still retry next load */if(o&&o.why===why&&o.seen)return;const rec={t:Date.now(),why,seen:false};V22MEM=rec;/* kept in memory too: with storage completely full the flag cannot be written */try{localStorage.setItem('lockin-v22-check',JSON.stringify(rec))}catch(e2){}};
   /* 1. a compressed copy of the stored plan (never over an older copy: pre22, then pre22b...). It is read back from storage, decompressed and compared with the stored plan byte for byte
      before anything changes. No verified copy = nothing changes. Nothing is ever deleted to make room. */
   let ck=null;try{const val='lzw1:'+lzwC(raw);if(!lzwOK(val,raw)){fail('copy');return false}
@@ -3138,6 +3149,7 @@ function v22Restart(){const old=CS,raw=localStorage.getItem(CKEY)||JSON.stringif
     for(const k in old.days)if(k>=d1)for(const e of old.days[k])if(e.user){const u=Object.assign({},e,{done:false});delete u.missed;delete u.cu;delete u.conf;if(u.busy)busy=true;(days[k]||(days[k]=[])).push(u)}
     for(const k in days)days[k].sort((a,b)=>a.s-b.s);
     CS={v:PLAN_V,days,off:{},slid:[],n15:d1};if(old.series)CS.series=old.series;
+    for(const k in (old.off||{}))if(old.off[k]&&k>=d1){CS.off[k]=true;busy=true}/* days off from Day 1 on are kept: the rebuild takes their classes off */
     if(busy){rebuildOrder(true,false,{from:d1,fresh:true});delete CS.repaired}
     CS.v=PLAN_V;CS.n15=d1}catch(e){console.warn(e);return undo('error')}
   if(!saveCS())return undo('save');
@@ -3146,17 +3158,17 @@ function v22Restart(){const old=CS,raw=localStorage.getItem(CKEY)||JSON.stringif
   for(const K of ['lockin-v20-check','lockin-v21-check'])try{const R=JSON.parse(localStorage.getItem(K)||'null');if(R&&!R.seen){R.seen=true;localStorage.setItem(K,JSON.stringify(R))}}catch(e){}
   try{localStorage.setItem('lockin-v22-check',JSON.stringify({t:Date.now(),old:nOld,f0,f1,d1,copy:ck,seen:false}))}catch(e){}
   return true}
-function v22Report(){let R;try{R=JSON.parse(localStorage.getItem('lockin-v22-check')||'null')}catch(e){}if(!R||R.seen||document.getElementById('v13chk'))return;
+function v22Report(){let R;try{R=JSON.parse(localStorage.getItem('lockin-v22-check')||'null')}catch(e){}if(V22MEM&&!(R&&R.seen&&R.why===V22MEM.why)){R=(R&&R.why===V22MEM.why)?R:V22MEM}if(!R||R.seen||document.getElementById('v13chk'))return;
   const f=(k)=>k?esc(fmtD(k)):'not in the plan',cmp=(a,b)=>a&&b&&a!==b?' (was '+f(a)+')':'';
   const d=document.createElement('div');d.id='v13chk';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Plan restarted');
   d.innerHTML=R.why?`<div class="v13c"><h2>Plan not restarted</h2><p><b style="color:#ff8a7a">${R.why==='copy'||R.why==='save'?'Storage is full':'The check failed'}</b>, so nothing was changed. ${R.why==='copy'||R.why==='save'?'Make a backup, delete some progress photos, then reload.':'Your plan is exactly as it was. Tell Claude.'}</p><button class="pbtn pri" id="v13ok">OK</button></div>`
     :`<div class="v13c"><h2>Plan restarted: Day 1 is ${esc(fmtD(R.d1))}</h2>
-    <p>Nothing counts as learned yet and no block is ticked. Your old plan${R.old?`, with its ${R.old} tick${R.old>1?'s':''},`:''} is saved in this browser and goes into every backup. Your own blocks, weekly blocks and Busy times from Day 1 on are kept.</p>
+    <p>Nothing counts as learned yet and no block is ticked. Your old plan${R.old?`, with its ${R.old} tick${R.old>1?'s':''},`:''} is saved in this browser and goes into every backup. Your own blocks, weekly blocks, Busy times and days off from Day 1 on are kept.</p>
     <p>Study days now have room for up to 15 hours: class from 09:00, a 30-minute lunch, workout at 17:30 (12:00 on Tuesday), dinner at 20:00, evening study until 00:30 (Thursday until 00:00, so Friday's 06:30 start still gives 6 hours of sleep). Tuesday and Friday hold a little less because of the live Maths class.</p>
     <p>The daily limit starts at 12.5 h on 24 Dec, rises 30 minutes a day and is 15 h from 29 Dec. Time over the limit shows as Free time.</p>
     <p><b>Monday is a fixed 18-hour day</b> (up at 03:00), except in buffer weeks, in July and after the classes are done. The Sunday before it ends at 21:00. The 18-hour button adds <b>one extra</b> day a week, never next to another 18-hour day.</p>
     <p>Chemistry classes now finish ${f((R.f1||{}).chem)}${cmp((R.f0||{}).chem,(R.f1||{}).chem)}, Physics ${f((R.f1||{}).phy)}${cmp((R.f0||{}).phy,(R.f1||{}).phy)}, Maths catch-up ${f((R.f1||{}).mcu)}${cmp((R.f0||{}).mcu,(R.f1||{}).mcu)}.</p>
-    <p>Workout, Focus history, XP, papers, marks and mistakes are untouched.</p>
+    <p>XP and level start again from Day 1 (the old XP log stays saved). Workout, Focus history, papers, marks and mistakes are untouched.</p>
     <button class="pbtn pri" id="v13ok">OK</button></div>`;
   document.body.appendChild(d);const ok=d.querySelector('#v13ok');ok.addEventListener('click',()=>{R.seen=true;try{localStorage.setItem('lockin-v22-check',JSON.stringify(R))}catch(e){}d.remove()});d.addEventListener('keydown',e=>{if(e.key==='Escape')ok.click()});setTimeout(()=>ok.focus(),30)}
 (function migrate(){
