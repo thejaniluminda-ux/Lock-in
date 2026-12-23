@@ -876,3 +876,8 @@ html.shadow #calPop .cp-p{margin-top:7px}
 
 /* v22: the weekly study-hours bar is neutral; green is only for the current block, missions and XP */
 html.shadow .wr-bar i{background:#c4c7cf}
+
+/* v22: calendar blocks shorter than 80 px drop the tag chip, shorter than 46 px also the time line (both stay in the tooltip and the day sheet), so no text is clipped */
+html.shadow #cBody .ev.tiny .tg{display:none}
+html.shadow #cBody .ev.mini .em{display:none}
+html.shadow #cBody .ev.mini .et{-webkit-line-clamp:2}

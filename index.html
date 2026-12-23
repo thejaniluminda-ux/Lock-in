@@ -2181,7 +2181,7 @@ function evHtml(k){
   flush();
   return list.map(e=>{
     const[l,n]=L.get(e),top=(Math.max(e.s,D0)-D0)/60*HH,h=Math.max(16,(Math.min(e.e,D1)-Math.max(e.s,D0))/60*HH-2),short=e.e-e.s<45;
-    return `<div class="ev ${e.subj}${e.done?' done':''}${e.fixed?' live':''}${short?' short':''}${e.kind==='class'||e.fixed?' cls':''}${n>1?' shr':''}" data-id="${e.id}"${n>1?` title="${esc(e.title||'Untitled')}, ${hm(e.s)}–${hm(e.e)}"`:''} style="--di:${(new Date(k+'T00:00').getDay()+6)%7};--ei:${list.indexOf(e)};top:${top}px;height:${h}px;left:calc(${l/n*100}% + 2px);width:calc(${100/n}% - 5px)">`+
+    return `<div class="ev ${e.subj}${e.done?' done':''}${e.fixed?' live':''}${short?' short':''}${e.kind==='class'||e.fixed?' cls':''}${n>1?' shr':''}${h<80?' tiny':''}${h<46?' mini':''}" data-id="${e.id}"${n>1||h<80?` title="${esc(e.title||'Untitled')}, ${hm(e.s)}–${hm(e.e)}"`:''} style="--di:${(new Date(k+'T00:00').getDay()+6)%7};--ei:${list.indexOf(e)};top:${top}px;height:${h}px;left:calc(${l/n*100}% + 2px);width:calc(${100/n}% - 5px)">`+
       `<div class="et">${e.fixed?'<span class="lv">LIVE</span>':''}${esc(e.title||'Untitled')}${short?` <span class="em">${hm(e.s)}</span>`:''}</div>`+
       (short?'':`<div class="em">${hm(e.s)}${n>1&&e.e-e.s<=60?'':'–'+hm(e.e)}</div>${e.tag?`<span class="tg">${esc(e.tag)}</span>`:''}`)+
       (e.fixed?'':'<i class="rz"></i>')+'</div>';
