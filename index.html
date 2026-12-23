@@ -3285,7 +3285,9 @@ function missAsk(){if(document.getElementById('missQ'))return true;const {rows,y
   setTimeout(()=>{d.querySelector('.v13c').focus()},30);return true}
 function missTry(){if(/\bpage-/.test(document.body.className)||document.querySelector('#sxFs.on,.sh-ov,.sx-pop,#v13chk,#awQ,#lightQ,#partQ.show'))return false;try{missAsk()}catch(e){}return true}
 {let mk='';setTimeout(()=>{mk=planKey();if(!missTry()){let n=0;const iv=setInterval(()=>{if(missTry()||++n>200)clearInterval(iv)},3000)}},4800);
-  setInterval(()=>{if(mk&&planKey()!==mk){mk=planKey();missTry()}},60000)}/* asked again when the day changes with the app open */
+  setInterval(()=>{if(mk&&planKey()!==mk){mk=planKey();missTry()}},60000)}
+/* v22: the page holds 'today' from when it loaded. When the plan day changes (01:00) with the app open, reload once, unless a Focus or Pomodoro timer runs or a dialog is open (tried again a minute later). All data is in localStorage, so nothing is lost. */
+setInterval(()=>{try{if(planKey()!==todayKey&&!fRun&&!ptRun&&!document.querySelector('#v13chk,#missQ,#longQ,#calPop.show,.sh-ov,.sx-ov'))location.reload()}catch(e){}},60000);/* asked again when the day changes with the app open */
 /* ---------- Reset plan (9 Dec 2026): rebuild the whole plan from a chosen date, with options and a live preview ----------
    Same scheduler as every other rebuild (rebuildOrder with {from,fresh}); the preview runs on a deep copy and never touches CS.
    Start fresh = nothing counts as learned: the build runs with START = the chosen date (restored afterwards unless "Make this date Day 1"
