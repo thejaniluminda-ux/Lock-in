@@ -1965,26 +1965,46 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
 const CKEY='lockin-plan-v2',PLAN_V=22;let N15_DEF='2026-12-24';/* v22: the 15-hour weekday frame and the fixed 18-hour Monday start with CS.n15 (the day after an upgrade first opens; a fresh plan: 23 Dec) *//* v21: ramp is 12 h on 23 Dec, +30 min a day; every tick kept *//* v20: restart from Day 1 = Wed 16 Dec 2026, study-hour ramp 5 h to 14 h by 31 Dec, no Reset plan button *//* v19: Sunday swim 18:00-20:00 (keeps ticks); v18: hardness order, fresh rebuild *//* plan format version inside the key (v16: restart Fri 4 Dec 2026, 07:00-01:00 day) */
 let CS=null,CS_RAW=null/* the plan text this window last read or wrote: a save over anything else is refused (v22 review N2) */;
 try{const s=JSON.parse(localStorage.getItem(CKEY)||'null');if(s&&s.v>=2&&s.v<=PLAN_V){CS=s;CS_RAW=localStorage.getItem(CKEY)}/* every saved version up to PLAN_V must load: with <=14 (v61-v62) or <=15 after a bump, every reload rebuilt the plan and dropped every tick (bug in v61-v62, fixed 26 Nov 2026) */}catch(e){}
-if(!CS)CS={v:PLAN_V,days:buildPlan().days,off:{},fresh:true,n15:N15_DEF};
+/* first run on empty storage: Day 1 follows the same rule as a restart (and is written down at once), so the first load and every later one agree */
+function v22Day1(){const pd=planDate(),hr=new Date().getHours(),tm=dkey(addDays(pd,1)),b0=(hr>=1&&hr<9)?dkey(pd):tm;return b0>'2026-12-24'?b0:'2026-12-24'}
+if(!CS){const d1=v22Day1(),p0=d1.split('-').map(Number);START=new Date(p0[0],p0[1]-1,p0[2]);N15_DEF=d1;try{localStorage.setItem(START_KEY,d1)}catch(e){}CS={v:PLAN_V,days:buildPlan().days,off:{},fresh:true,n15:d1}}
 /* v22: a v22 plan never falls back to the old 16 Dec start. If the start key is missing or broken, Day 1 is the plan's own n15 (the key is written back) */
 try{if(CS&&CS.v===PLAN_V&&!CS.fresh&&/^\d{4}-\d{2}-\d{2}$/.test(CS.n15||'')&&!/^\d{4}-\d{2}-\d{2}$/.test(localStorage.getItem(START_KEY)||'')){const[y0,m0,d0]=CS.n15.split('-').map(Number);START=new Date(y0,m0-1,d0);try{localStorage.setItem(START_KEY,CS.n15)}catch(e){}}}catch(e){}
 /* if the browser's storage is full, say so loudly instead of silently losing the change */
 let _sfw=0;function storageFull(){const n=Date.now();if(n-_sfw<8000)return;_sfw=n;try{toast('Storage is full, so this change was NOT saved. Make a backup now, then delete some progress photos.')}catch(e){alert('Storage is full, so this change was NOT saved. Make a backup now.')}}
+/* v22 review r3 (E): once this window has seen a stored plan it has not loaded, it NEVER writes its own plan again until it has been reloaded (window.__needReload = "out of date").
+   Every later save is merge-only: ticks and unticks made here are carried into the stored plan, nothing else is written, CS_RAW (the plan this window really loaded) never moves forward.
+   Any other change made here is refused and the screen is put back; a bar stays on screen with a Reload button. */
+function staleBar(){window.__needReload=true;const mk=()=>{if(document.getElementById('staleBar'))return;const b=document.createElement('div');b.id='staleBar';b.setAttribute('role','alert');
+  b.innerHTML='<span>Lock In changed in another window. Reload before you make changes here.</span><button type="button" id="staleGo">Reload</button>';document.body.appendChild(b);
+  b.querySelector('#staleGo').addEventListener('click',()=>{try{if(reloadHeld()&&!confirm('Reloading ends a running or paused Focus timer and closes anything open in this window. Reload anyway?'))return}catch(e){}location.reload()})};
+  if(document.body)mk();else document.addEventListener('DOMContentLoaded',mk)}
+function staleSave(cur){staleBar();let St=null,Bs=null;try{St=JSON.parse(cur);Bs=JSON.parse(CS_RAW)}catch(e){}
+  if(!(St&&St.v===PLAN_V&&St.days&&Bs&&Bs.days)){return false}
+  const was={},diff={};let carried=0,lost=0;for(const k in Bs.days)for(const e of Bs.days[k])if(e.id)was[e.id]=!!e.done;
+  const car=window.__carried||(window.__carried={});for(const k in CS.days)for(const e of CS.days[k]){if(!e.id||!(e.id in was))continue;const now=!!e.done;if(now!==was[e.id])diff[e.id]=now;const known=(e.id in car)?car[e.id]:was[e.id];if(now===known)continue;/* a tick or an untick made here since the last merge (an untick after a carried tick included) */const x=(St.days[k]||[]).find(y=>y.id===e.id);if(!x){lost++;continue}car[e.id]=now;if(!!x.done!==now){x.done=now;carried++}}
+  if(carried){try{localStorage.setItem(CKEY,JSON.stringify(St))}catch(e){storageFull();return false}}
+  const ND=(k,v)=>k==='done'?undefined:v,other=JSON.stringify(CS,ND)!==JSON.stringify(Bs,ND);
+  if(other){/* this window is out of date and the change is not a tick: refuse it, put the screen back (the plan as this window loaded it, plus its own ticks) */
+    for(const k in Bs.days)for(const e of Bs.days[k])if(e.id&&(e.id in diff))e.done=diff[e.id];CS=Bs;
+    try{toast('That change was not saved. Reload this window first.')}catch(e){}
+    setTimeout(()=>{try{const a=document.querySelector('[data-go][aria-current]');go(a?a.dataset.go:'Home')}catch(e){}},0);return false}
+  if(lost){try{toast(lost+' tick'+(lost>1?'s':'')+' could not be carried over because that block changed in the other window.')}catch(e){}}
+  return true}
 const saveCS=()=>{window.CSN=(window.CSN||0)+1;/* plan save count: Shadow's graph cache key */
   try{const cur=localStorage.getItem(CKEY);
-    if(CS_RAW!==null&&cur!==null&&cur!==CS_RAW){/* another window changed the plan since this one last saw it: never write over it, load it instead (v22 review N2) */
-      /* ticks made here since this window last saw the plan are carried into the newer plan, so no tick is lost; nothing else of ours is written */
-      try{const St=JSON.parse(cur),Bs=JSON.parse(CS_RAW);if(St&&St.v===PLAN_V&&St.days&&Bs&&Bs.days){let m=0;for(const k in CS.days){const T=St.days[k],B0=Bs.days[k]||[];if(!T)continue;for(const e of CS.days[k]){if(!e.done||!e.id)continue;const b0=B0.find(y=>y.id===e.id);if(b0&&b0.done)continue;const x=T.find(y=>y.id===e.id);if(x&&!x.done){x.done=e.done;m++}}}if(m){const t=JSON.stringify(St);localStorage.setItem(CKEY,t);CS_RAW=t}}}catch(x){}
-      if(!window.__needReload){window.__needReload=true;try{toast('Another Lock In window changed your plan. This window is reloading to show it.')}catch(e){}setTimeout(()=>{try{if(!reloadHeld())location.reload()}catch(e){location.reload()}},1200)}return false}
-    const t=JSON.stringify(CS);localStorage.setItem(CKEY,t);CS_RAW=t;return true}catch(e){storageFull();return false}};
+    if(cur!==null&&CS_RAW!==null&&(window.__needReload||cur!==CS_RAW))return staleSave(cur);
+    const t=JSON.stringify(CS);if(t!==cur)localStorage.setItem(CKEY,t);/* nothing changed: no write, so a window that only loads never wakes the others */CS_RAW=t;return true}catch(e){storageFull();return false}};
 function reloadHeld(){/* true while a reload would cost him something: typing, an open form or dialog, a running or paused timer, full-screen Focus, the Workout page */
   const ae=document.activeElement,typing=ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable),dirty=Array.prototype.some.call(document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea'),e=>e.offsetParent&&e.value&&e.defaultValue!==e.value);
   return !!(typing||dirty||fRun||ptRun||fLeft<fTotal-1||ptLeft<ptTotal-1||document.body.classList.contains('page-wo')||document.querySelector('#sxFs.on,#v13chk,#missQ,#longQ,#lightQ,#awQ,#rstQ,#partQ.show,#calPop.show,.sx-dlg,.sh-ov,.sx-ov,.sx-pop'))}
 
 /* v22: another Lock In window still running an older build can write its old plan over this one. Put the v22 plan back and say so */
 window.addEventListener('storage',e=>{try{if(e.key!==CKEY||!e.newValue||!CS||CS.v!==PLAN_V||UPG_FAIL)return;const n=JSON.parse(e.newValue);
-  if(n&&typeof n.v==='number'&&n.v>=PLAN_V&&e.newValue!==CS_RAW){window.__needReload=true;setTimeout(()=>{try{if(!reloadHeld())location.reload()}catch(x){}},800);return}/* a newer or equal plan from another window (a restored backup, new ticks): show it, never write ours over it */
-  if(n&&typeof n.v==='number'&&n.v<PLAN_V){const t=JSON.stringify(CS);localStorage.setItem(CKEY,t);CS_RAW=t;toast('Another Lock In window is running an older version and tried to save over your new plan. The new plan was put back. Close the other Lock In window.')}}catch(x){}});
+  if(n&&typeof n.v==='number'&&n.v>=PLAN_V&&e.newValue!==CS_RAW){staleBar();setTimeout(()=>{try{if(!reloadHeld())location.reload()}catch(x){}},800);return}/* a newer or equal plan from another window (a restored backup, new ticks): show it, never write ours over it */
+  if(n&&typeof n.v==='number'&&n.v<PLAN_V){/* an older plan appeared: a backup restored in another window (it reloads and upgrades it within seconds) or a window still running an older build. Wait, then look again: a v22 plan by then = reload to it, never write over it; still old = an old window, put ours back */
+    setTimeout(()=>{try{const c2=localStorage.getItem(CKEY),m=JSON.parse(c2||'null');if(m&&typeof m.v==='number'&&m.v>=PLAN_V){if(c2!==CS_RAW){staleBar();if(!reloadHeld())location.reload()}return}
+      if(window.__needReload)return;const t=JSON.stringify(CS);localStorage.setItem(CKEY,t);CS_RAW=t;toast('Another Lock In window is running an older version and tried to save over your new plan. The new plan was put back. Close the other Lock In window.')}catch(x){}},2500)}}catch(x){}});
 
 /* ---------- Date + countdown ---------- */
 const now=new Date(),today0=planDate()/* v16: the plan day (00:00-01:00 is still the day before) */;
@@ -3148,7 +3168,7 @@ function lzwD(s){if(!s.length)return '';const pre=new Int32Array(LZW_MAX+1).fill
     if(n<LZW_MAX){pre[n]=prev;bt[n]=cur[0];n++}for(let j=0;j<cur.length;j++)out.push(cur[j]);prev=c;prevB=cur}
   return new TextDecoder().decode(Uint8Array.from(out))}
 const lzwOK=(v,raw)=>{try{return typeof v==='string'&&v.startsWith('lzw1:')&&lzwD(v.slice(5))===raw}catch(e){return false}};
-function v22Restart(){const old=CS,raw=localStorage.getItem(CKEY)||JSON.stringify(old),nOld=v13Ticks(old).length,f0=lastFin(old),tm=dkey(addDays(planDate(),1)),d1=(()=>{/* a restart already recorded (an old window wrote the old plan back): keep its Day 1 while that day is not in the past */try{const P=JSON.parse(localStorage.getItem('lockin-v22-check')||'null');if(P&&!P.why&&P.d1&&P.d1>=dkey(planDate())&&P.d1>='2026-12-24')return P.d1}catch(e0){}/* first opened from 01:00 to 08:59: that plan day is Day 1 (he is awake and the day is still ahead). Before 01:00 the plan day is still yesterday, from 09:00 the day is mostly gone: Day 1 is the next day. Never before 24 Dec. */const hr=new Date().getHours(),b0=(hr>=1&&hr<9)?dkey(planDate()):tm;return b0>'2026-12-24'?b0:'2026-12-24'})();
+function v22Restart(){const old=CS,raw=localStorage.getItem(CKEY)||JSON.stringify(old),nOld=v13Ticks(old).length,f0=lastFin(old),tm=dkey(addDays(planDate(),1)),d1=(()=>{/* a restart already recorded (an old window wrote the old plan back): keep its Day 1 while that day is not in the past */try{const P=JSON.parse(localStorage.getItem('lockin-v22-check')||'null');if(P&&!P.why&&P.d1&&P.d1>=dkey(planDate())&&P.d1>='2026-12-24')return P.d1}catch(e0){}/* first opened from 01:00 to 08:59: that plan day is Day 1; before 01:00 or from 09:00 it is the next day; never before 24 Dec (v22Day1) */return v22Day1()})();
   const fail=why=>{UPG_FAIL=true;let o=null;try{o=JSON.parse(localStorage.getItem('lockin-v22-check')||'null')}catch(e3){}/* same failure already shown and closed: stay quiet, still retry next load */if(o&&o.why===why&&o.seen)return;const rec={t:Date.now(),why,seen:false};V22MEM=rec;/* kept in memory too: with storage completely full the flag cannot be written */try{localStorage.setItem('lockin-v22-check',JSON.stringify(rec))}catch(e2){}};
   /* 1. a compressed copy of the stored plan (never over an older copy: pre22, then pre22b...). It is read back from storage, decompressed and compared with the stored plan byte for byte
      before anything changes. No verified copy = nothing changes. Nothing is ever deleted to make room. */
