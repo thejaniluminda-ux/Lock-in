@@ -68,18 +68,23 @@ function trajectory(sj){const tk=todayK(),from14=dk(add(now(),-14));let total=0,
 
 /* ---------- The Record: identity evidence from real data (design C) ---------- */
 function record(){const R=[],tk=todayK();let blocks=0,classes=0;for(const d in CS.days)if(d<=tk)for(const e of CS.days[d])if(e.done&&study(e)){blocks++;if(e.kind==='class')classes++}
-  const W=rd('lockin-workout-v1',{extra:{}}),wo=Object.values(W.extra||{}).filter(x=>x&&x.done!=null).length;
-  const sleepOk=Object.values(SYS.sleep).filter(s=>['early','ontime'].includes(s.b)).length,phoneOk=Object.values(SYS.phone).filter(p=>p.night&&p.morning===true).length;
+  const W=rd('lockin-workout-v1',{extra:{}}),wo=Object.keys(W.extra||{}).filter(k=>k>=dk(START)&&W.extra[k]&&W.extra[k].done!=null).length;
+  const st=dk(START)/* the Record counts from Day 1, like XP; older data stays stored */,since=o=>Object.keys(o||{}).filter(k=>k>=st).map(k=>o[k]);
+  const sleepOk=since(SYS.sleep).filter(s=>['early','ontime'].includes(s.b)).length,phoneOk=since(SYS.phone).filter(p=>p.night&&p.morning===true).length;
   const ONE={'early nights':'early night','focus sessions':'focus session','classes':'class','study blocks':'study block','nights':'night','mistakes':'mistake','past-paper questions':'past-paper question','full papers':'full paper','workouts':'workout'};
   const fx=(n,s)=>{if(n<=0)return;if(n===1)for(const k in ONE)if(s.startsWith(k)){s=ONE[k]+s.slice(k.length);break}R.push([n,s])};
-  fx(FO.sessions||0,'focus sessions finished');fx(classes,'classes completed');fx(blocks,'study blocks done');fx(sleepOk,'on-time nights (asleep by 01:00)');fx(phoneOk,'nights the phone stayed out');
-  fx(MB.filter(m=>m.ok).length,'mistakes fixed for good');fx(new Set(qlGet().map(q=>q.id)).size,'past-paper questions done');fx(Object.keys(PP.score||{}).length,'full papers marked');fx(wo,'workouts finished');
+  fx(since(FO.log).reduce((a,x)=>a+((x&&x.n)||0),0),'focus sessions finished');fx(classes,'classes completed');fx(blocks,'study blocks done');fx(sleepOk,'on-time nights (asleep by 01:00)');fx(phoneOk,'nights the phone stayed out');
+  fx(MB.filter(m=>m.ok&&(m.at||'')>=st).length,'mistakes fixed for good');fx(new Set(qlGet().filter(q=>dk(new Date(q.t-36e5))>=st).map(q=>q.id)).size,'past-paper questions done');fx(new Set((PP.log||[]).filter(x=>(x.t||'')>=st).map(x=>x.k)).size,'full papers marked');fx(wo,'workouts finished');
   return R}
 
 /* ---------- Missions: three a day, from today's routine (design E) ---------- */
 function missions(){const tk=todayK(),L=CS.days[tk]||[],out=[],b=mib(tk);if(new Date(tk+"T00:00")>EXAM_END)return out;
   if(b)out.push({t:'Most important block',s:b.title,done:!!b.done,mib:1});
-  try{let best=null;for(const sj of ['chem','phy']){const last=mqLast();for(const g of mqGroups(sj)){const m=mqMast(sj,g,last),gain=g.per*(1-m.m);if(!best||gain>best.gain)best={sj,g,gain}}}
+  try{let best=null;/* practice only on a topic whose class he has finished (a topic nothing was learned in is not practised yet) */
+    const lrn=new Set(),AL={org:['org','orgx','isom'],inorg:['atom','bond','period','sblock','pblock','dblock','dblockx'],ener:['ener','enerx'],equil:['equil','equilx'],calc:['calc','calcx'],gas:['gas','gasx']};
+    for(const k in CS.days)if(k<=tk)for(const e of CS.days[k])if(e.kind==='class'&&e.iid&&!e.fixed&&e.done)lrn.add(String(e.iid).split(':')[0]);
+    const okG=g=>(AL[g.k]||[g.k]).some(u=>lrn.has(u));
+    for(const sj of ['chem','phy']){const last=mqLast();for(const g of mqGroups(sj)){if(!okG(g))continue;const m=mqMast(sj,g,last),gain=g.per*(1-m.m);if(!best||gain>best.gain)best={sj,g,gain}}}
     if(best){const ids=new Set(mqQs(best.sj,best.g).map(q=>q.id)),n=new Set(qlGet().filter(q=>ids.has(q.id)&&dk(new Date(q.t))===tk).map(q=>q.id)).size;
       out.push({t:'Practice',s:`Log 10 ${MQN[best.g.k]||best.g.k} questions (Papers)`,done:n>=10,prog:Math.min(n,10)+'/10'})}}catch(e){}
   const wo=L.find(e=>e.title==='Workout'),W=rd('lockin-workout-v1',{extra:{}}),woDone=(W.extra[tk]&&W.extra[tk].done!=null)||(wo&&wo.done);
@@ -104,7 +109,7 @@ function bakuLine(){const tk=todayK(),y=dk(add(now(),-1)),Y=CS.days[y]||[],plann
     const P=prof();if(P.line){const w=say('why',P.line);if(w)text=(text?text+' ':'')+'“'+w+'”'}}
   else if(now()>=EXAM)text=null;
   else{const b=mib(tk);const ok=Object.values(SYS.sleep).slice(-4).filter(s=>['early','ontime'].includes(s.b)).length;
-    text=say('wake',b?`Day ${Math.max(1,dayNo())}. Today: ${b.title.replace(/^[^:]*: /,'')}. That's the one.`:`Day ${Math.max(1,dayNo())}. No study blocks today.`)}
+    text=dayNo()<1?say('wake',dayNo()===0?'Day 1 starts tomorrow. Sleep on time tonight.':`Day 1 starts in ${1-dayNo()} days. Sleep on time.`):say('wake',b?`Day ${Math.max(1,dayNo())}. Today: ${b.title.replace(/^[^:]*: /,'')}. That's the one.`:`Day ${Math.max(1,dayNo())}. No study blocks today.`)}
   SYS.line={d:tk,text};saveSys();return text}
 const EXAM_END=new Date(2027,7,28);
 const phase=()=>{const n=now(),t=new Date(todayK()+"T00:00");if(t>EXAM_END)return "Exam over · the record stands";if(n>=EXAM)return "Exam period · day "+(Math.round((t-EXAM)/864e5)+1)+" of 26";return `${dayNo()<1?'Starts tomorrow':'Day '+dayNo()+' of '+daysTotal()} · ${Math.ceil((EXAM-n)/864e5)} days to the exam`};
@@ -188,7 +193,7 @@ function homeGraph(maxS=5){const G=graphAll(),X=focusNode();if(!X)return{X:null,
   for(const n of nodes){const c=slots.indexOf(slot(n));let r=n.par.map(pi=>row[pi]).find(r=>r!=null&&!grid[c+'_'+r]);if(r==null){r=0;while(grid[c+'_'+r])r++}if(r>3)continue;grid[c+'_'+r]=1;row[n.i]=r;n._c=c;n._r=r}
   nodes=nodes.filter(n=>row[n.i]!=null);
   {/* each column reads top to bottom in start-time order, whatever row its parent sat on */const byC={};nodes.forEach(n=>(byC[n._c]||(byC[n._c]=[])).push(n));for(const c in byC){byC[c].sort((a,b)=>a.s-b.s||a.i-b.i).forEach((n,r)=>{n._r=r;row[n.i]=r})}}
-  const cols=slots.map(s=>s===tk+'~1'?'Today · '+dLab(tk):s===tk+'~2'?'Later today':dLab(s));return{X,cols,dates:slots.map(s=>s.slice(0,10)),nodes,rows:Math.max(1,...nodes.map(n=>n._r+1))}}
+  const tm=dk(add(new Date(tk+'T00:00'),1)),cols=slots.map(s=>s===tk+'~1'?'Today · '+dLab(tk):s===tk+'~2'?'Later today':s===tm?'Tomorrow, '+dLab(s):dLab(s));return{X,cols,dates:slots.map(s=>s.slice(0,10)),nodes,rows:Math.max(1,...nodes.map(n=>n._r+1))}}
 
 /* ---------- box, panels ---------- */
 let box=null;const PSIG={};
@@ -251,13 +256,13 @@ function drawGraph(force){const g=box&&box.querySelector('#sxGraph');if(!g||!g.c
     el.style.left=x+'px';el.style.top=y+'px';el.style.width=(cw-14)+'px';if(H>700)el.style.minHeight=Math.round(rh*.5)+'px';/* round 3: taller nodes on tall screens so the graph fills its panel */el.title=n.title;el.tabIndex=0;
     el.innerHTML=`<span class="sxp sxl"></span><span class="sxp sxr"></span><small><span>${nodeMeta(n,st)}</span>${st==='done'?'<i>✓</i>':''}</small><b class="si">${esc2(n.title)}</b>${st==='act'&&nodeNow(n)?`<div class="pb"><i style="width:${Math.round(Math.max(0,Math.min(1,(nowMin()-n.s)/(n.e-n.s)))*100)}%"></i></div>`:''}`;if(st==='act'&&!nodeNow(n))el.classList.add('nx');g.appendChild(el)}
   {const lg=box.querySelector('.sx-leg');if(lg){const a=lg.querySelector('.lg-n'),b=lg.querySelector('.lg-h');/* legend lists only what the graph shows */if(a)a.hidden=!g.querySelector('.sx-nd.act:not(.nx)');if(b)b.hidden=!g.querySelector('.sx-nd.lock')}}
-  const gr=g.getBoundingClientRect();let h='',flowI=-1,k=0;const boxes=Object.values(pos).map(el=>{const b=el.getBoundingClientRect();return[b.left-gr.left,b.top-gr.top,b.width,b.height]});
+  const gr=g.getBoundingClientRect();let h='',hL='',flowI=-1,k=0;/* hL: edge labels are drawn after every line, so no line runs through a word */const boxes=Object.values(pos).map(el=>{const b=el.getBoundingClientRect();return[b.left-gr.left,b.top-gr.top,b.width,b.height]});
   for(const n of H0.nodes)for(const pi of n.par){if(!pos[pi])continue;const A=pos[pi].getBoundingClientRect(),B=pos[n.i].getBoundingClientRect();let d,x1,y1,x2,y2;
     if(B.left<A.right+10){x1=A.left+A.width/2-gr.left;y1=A.bottom-gr.top;x2=B.left+B.width/2-gr.left;y2=B.top-gr.top;if(y2<y1){y1=A.top-gr.top;y2=B.bottom-gr.top}d=`M${x1} ${y1} C${x1} ${(y1+y2)/2} ${x2} ${(y1+y2)/2} ${x2} ${y2}`}
     else{x1=A.right-gr.left;y1=A.top+A.height/2-gr.top;x2=B.left-gr.left;y2=B.top+B.height/2-gr.top;const dx=Math.max(30,(x2-x1)/2);d=`M${x1} ${y1} C${x1+dx} ${y1} ${x2-dx} ${y2} ${x2} ${y2}`}
-    const P=graphAll()[pi],cls=H0.X&&pi===H0.X.i?'now':liveDone(P)&&(liveDone(n)||n.i===H0.X?.i)?'dn':'fut';if(cls==='now'&&flowI<0)flowI=k;
-    h+=`<path id="sxE${k}" class="sx-edge ${cls}" d="${d}"/>`;const lab=n.lab[pi];if(lab){const [mx,my]=midOf(d),w=lab.length*6.4+12;if(!hitsAny(mx-w/2-4,my-13,w+8,26,boxes)&&boxes.push([mx-w/2-4,my-13,w+8,26]))h+=`<rect class="sx-elb" x="${mx-w/2}" y="${my-9}" width="${w}" height="18" rx="5"/><text class="sx-elt" x="${mx}" y="${my+4}" text-anchor="middle">${lab}</text>`}k++}
-  box.querySelector('#sxG').innerHTML=h+'<circle id="sxFlow" class="sx-flow" r="3"/>';flow(flowI)}
+    const P=graphAll()[pi],cls=H0.X&&pi===H0.X.i&&nodeNow(H0.X)?'now':liveDone(P)&&(liveDone(n)||n.i===H0.X?.i)?'dn':'fut';if(cls==='now'&&flowI<0)flowI=k;
+    h+=`<path id="sxE${k}" class="sx-edge ${cls}" d="${d}"/>`;const lab=n.lab[pi];if(lab){const [mx,my]=midOf(d),w=lab.length*6.4+12;if(!hitsAny(mx-w/2-4,my-13,w+8,26,boxes)&&boxes.push([mx-w/2-4,my-13,w+8,26]))hL+=`<rect class="sx-elb" x="${mx-w/2}" y="${my-9}" width="${w}" height="18" rx="5"/><text class="sx-elt" x="${mx}" y="${my+4}" text-anchor="middle">${lab}</text>`}k++}
+  box.querySelector('#sxG').innerHTML=h+hL+'<circle id="sxFlow" class="sx-flow" r="3"/>';flow(flowI)}
 function flow(i){cancelAnimationFrame(flowRaf);const p=box.querySelector('#sxE'+i),c=box.querySelector('#sxFlow');if(!p||!c){c&&c.setAttribute('r',0);return}const L=p.getTotalLength();let t=0;
   const f=()=>{t=(t+.005)%1;const pt=p.getPointAtLength(t*L);c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);if(!R_M()&&isShadow()&&!document.body.className.includes('page-'))flowRaf=requestAnimationFrame(f)};f()}
 let wt=0,waveRaf=0;function wave(){cancelAnimationFrame(waveRaf);const c=box&&box.querySelector('#sxWave');if(!c||!c.clientWidth)return;const g=c.getContext('2d');if(c.width!==c.clientWidth*2){c.width=c.clientWidth*2;c.height=60}

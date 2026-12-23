@@ -881,3 +881,13 @@ html.shadow .wr-bar i{background:#c4c7cf}
 html.shadow #cBody .ev.tiny .tg{display:none}
 html.shadow #cBody .ev.mini .em{display:none}
 html.shadow #cBody .ev.mini .et{-webkit-line-clamp:2}
+
+/* v22 review fixes (23 Dec): a break label is never covered by the next block; the disabled 18-hour button is readable */
+html.shadow #cBody .ev.brk{z-index:3}
+html.shadow #calPop .cp-btns button[aria-disabled="true"]{opacity:1!important;color:var(--sx-i2)!important}
+/* v22 review fix (23 Dec): on 1080-high screens the Record card and Baku's newest line were clipped. The radar is a little smaller, the wave bar goes on 1040 and lower, and the newest message always keeps its full height */
+@media (min-height:950px) and (max-height:1100px){html.shadow #shx #sxMast .sx-rad svg{width:min(200px,90%)}html.shadow #shx .sx-rec{flex:none}}
+@media (min-height:950px) and (max-height:1100px){html.shadow #shx .sx-wave{display:none}}
+@media (min-height:950px) and (max-height:1010px){html.shadow #shx #sxMast .sx-rad svg{width:min(170px,90%)}}
+html.shadow #shx .sx-tx{justify-content:flex-end}html.shadow #shx .sx-tx div:last-child{flex:none}
+@media (min-height:950px) and (max-height:1010px){html.shadow #shx .sx-weak>div:nth-child(n+6){display:none}}

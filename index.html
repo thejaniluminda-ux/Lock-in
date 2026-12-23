@@ -1453,7 +1453,8 @@ const LONG_START=180,LONG_H=1080,LONG_CLS=720,NB_CUT=1230,LONG_END=1425;
 const isLongDay=k=>(CS.days[k]||[]).some(x=>x.long),fixedLong=k=>isLongDay(k)&&!(CS.long||{})[k];
 /* the night before an 18-hour day: nothing after 20:30 except what is ticked or is his own block; review 20:30, bed 21:00.
    gone (optional array) collects the blocks that were taken out */
-function nbTrimList(ev,k,gone){const keep=[],isB=e=>e.kind==='review'||e.title==='Screens off, sleep'||e.title==='Sleep';
+const hmN=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');/* plain clock text; hm() is defined later in the file */
+function nbTrimList(ev,k,gone){const keep=[],isB=e=>e.kind==='review'||e.title==='Screens off, sleep'||/^Sleep/.test(e.title);
   for(const e of ev){
     if(e.done||e.user){keep.push(e);continue}
     if(isB(e)||e.s>=NB_CUT){if(gone)gone.push(e);continue}
@@ -1464,7 +1465,7 @@ function nbTrimList(ev,k,gone){const keep=[],isB=e=>e.kind==='review'||e.title==
   let le=0;for(const e of keep)if(!e.user&&e.s<NB_CUT&&e.e>le)le=e.e;
   const mk=(s,e,title,sub,x)=>Object.assign({date:k,s,e,title,sub:sub||'',tag:'',subj:'life',kind:'life'},x||{});
   if(le&&le<NB_CUT)keep.push(mk(le,NB_CUT,'Free time','Early night: tomorrow is an 18-hour day.'));
-  keep.push(mk(NB_CUT,NB_CUT+15,'Review and check tomorrow','',{kind:'review'}),mk(NB_CUT+15,NB_CUT+30,'Screens off, sleep','In bed by 21:00. Tomorrow starts at 03:00.'),mk(NB_CUT+30,1500,'Sleep','Early night for tomorrow’s 18-hour day. Up at 03:00.',{tag:'Early bed',nb:true}));
+  keep.push(mk(NB_CUT,NB_CUT+15,'Review and check tomorrow','',{kind:'review'}),mk(NB_CUT+15,NB_CUT+30,'Screens off, sleep','In bed by 21:00. Tomorrow starts at 03:00.'),mk(NB_CUT+30,1500,'Sleep from '+hmN(NB_CUT+30),'Early night for tomorrow’s 18-hour day. Up at 03:00.',{tag:'Early bed',nb:true}));
   return keep}
 function buildPlan(hist){
   const p2=n=>String(n).padStart(2,'0'),kOf=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
@@ -1797,7 +1798,7 @@ const stall=u=>{const N=(UNIT_BY[u]||{}).need;return N&&left[u]===unitLen(UNIT_B
       {const len=Math.min(60,LONG_H-sum);if(len>=30){due();const r=recall(t,len);if(r)acc(r)}}
       /* the day must end with the review by 00:00 (1440): study stops at 23:45 even if the 18 hours are not full (workout and meals sit outside them) */
       while(sum<LONG_H&&fill<30){if(LONG_END-t<40)break;due();const rem=Math.min(LONG_H-sum,LONG_END-t);if(rem<30)break;filler(rem>180?150:rem)}
-      L(t,t+15,'Review and check tomorrow',{kind:'review'});L(t+15,t+30,'Screens off, sleep',{sub:'Tomorrow is a normal day again: up at 07:00.'});if(t+30<1500)L(t+30,1500,'Sleep',{sub:'Up at 07:00 tomorrow.'});
+      L(t,t+15,'Review and check tomorrow',{kind:'review'});L(t+15,t+30,'Screens off, sleep',{sub:'Tomorrow is a normal day again: up at 07:00.'});if(t+30<1500)L(t+30,1500,'Sleep from '+hmN(t+30),{sub:'Up at 07:00 tomorrow.'});
     };
     if(LONGD){LB.add(k);longDay()}else if(july){
       /* July: full papers most days */
@@ -1965,6 +1966,8 @@ const CKEY='lockin-plan-v2',PLAN_V=22;let N15_DEF='2026-12-24';/* v22: the 15-ho
 let CS=null;
 try{const s=JSON.parse(localStorage.getItem(CKEY)||'null');if(s&&s.v>=2&&s.v<=PLAN_V)CS=s/* every saved version up to PLAN_V must load: with <=14 (v61-v62) or <=15 after a bump, every reload rebuilt the plan and dropped every tick (bug in v61-v62, fixed 26 Nov 2026) */}catch(e){}
 if(!CS)CS={v:PLAN_V,days:buildPlan().days,off:{},fresh:true,n15:N15_DEF};
+/* v22: a v22 plan never falls back to the old 16 Dec start. If the start key is missing or broken, Day 1 is the plan's own n15 (the key is written back) */
+try{if(CS&&CS.v===PLAN_V&&!CS.fresh&&/^\d{4}-\d{2}-\d{2}$/.test(CS.n15||'')&&!/^\d{4}-\d{2}-\d{2}$/.test(localStorage.getItem(START_KEY)||'')){const[y0,m0,d0]=CS.n15.split('-').map(Number);START=new Date(y0,m0-1,d0);try{localStorage.setItem(START_KEY,CS.n15)}catch(e){}}}catch(e){}
 /* if the browser's storage is full, say so loudly instead of silently losing the change */
 let _sfw=0;function storageFull(){const n=Date.now();if(n-_sfw<8000)return;_sfw=n;try{toast('Storage is full, so this change was NOT saved. Make a backup now, then delete some progress photos.')}catch(e){alert('Storage is full, so this change was NOT saved. Make a backup now.')}}
 const saveCS=()=>{window.CSN=(window.CSN||0)+1;/* plan save count: Shadow's graph cache key */try{localStorage.setItem(CKEY,JSON.stringify(CS));return true}catch(e){storageFull();return false}};
@@ -2185,7 +2188,7 @@ function evHtml(k){
   flush();
   return list.map(e=>{
     const[l,n]=L.get(e),top=(Math.max(e.s,D0)-D0)/60*HH,h=Math.max(16,(Math.min(e.e,D1)-Math.max(e.s,D0))/60*HH-2),short=e.e-e.s<45;
-    return `<div class="ev ${e.subj}${e.done?' done':''}${e.fixed?' live':''}${short?' short':''}${e.kind==='class'||e.fixed?' cls':''}${n>1?' shr':''}${h<80?' tiny':''}${h<46?' mini':''}" data-id="${e.id}"${n>1||h<80?` title="${esc(e.title||'Untitled')}, ${hm(e.s)}–${hm(e.e)}"`:''} style="--di:${(new Date(k+'T00:00').getDay()+6)%7};--ei:${list.indexOf(e)};top:${top}px;height:${h}px;left:calc(${l/n*100}% + 2px);width:calc(${100/n}% - 5px)">`+
+    return `<div class="ev ${e.subj}${e.done?' done':''}${e.fixed?' live':''}${short?' short':''}${e.kind==='class'||e.fixed?' cls':''}${n>1?' shr':''}${h<80?' tiny':''}${h<46?' mini':''}${/^Short break/.test(e.title||'')?' brk':''}" data-id="${e.id}"${n>1||h<80?` title="${esc(e.title||'Untitled')}, ${hm(e.s)}–${hm(e.e)}"`:''} style="--di:${(new Date(k+'T00:00').getDay()+6)%7};--ei:${list.indexOf(e)};top:${top}px;height:${h}px;left:calc(${l/n*100}% + 2px);width:calc(${100/n}% - 5px)">`+
       `<div class="et">${e.fixed?'<span class="lv">LIVE</span>':''}${esc(e.title||'Untitled')}${short?` <span class="em">${hm(e.s)}</span>`:''}</div>`+
       (short?'':`<div class="em">${hm(e.s)}${n>1&&e.e-e.s<=60?'':'–'+hm(e.e)}</div>${e.tag?`<span class="tg">${esc(e.tag)}</span>`:''}`)+
       (e.fixed?'':'<i class="rz"></i>')+'</div>';
@@ -2195,7 +2198,7 @@ function nowLine(){const m=planMin();return m<D0||m>D1?'':`<div class="nowline" 
 function renderWeek(){
   const wk=monOf(viewD),ds=[0,1,2,3,4,5,6].map(i=>addD(wk,i)),tk=kOf(today0);curKeys=ds.map(kOf);D0=curKeys.some(isLongDay)?LONG_START:390;cBody.style.height=((D1-D0)/60*HH)+'px';
   const a=ds[0],b=ds[6];
-  $('#cTitle').textContent=a.getMonth()===b.getMonth()?`${MON[a.getMonth()]} ${a.getFullYear()}`:`${M3(a.getMonth())} to ${M3(b.getMonth())} ${b.getFullYear()}`;
+  $('#cTitle').textContent=a.getMonth()===b.getMonth()?`${MON[a.getMonth()]} ${a.getFullYear()}`:(a.getFullYear()!==b.getFullYear()?`${M3(a.getMonth())} ${a.getFullYear()} to ${M3(b.getMonth())} ${b.getFullYear()}`:`${M3(a.getMonth())} to ${M3(b.getMonth())} ${b.getFullYear()}`);
   $('#cRange').textContent=`${a.getDate()} ${M3(a.getMonth())} to ${b.getDate()} ${M3(b.getMonth())}`;
   cHead.innerHTML='<div></div>'+ds.map((d,i)=>{const k=curKeys[i];return `<button class="dh${k===tk?' today':''}${CS.off[k]?' off':''}" data-k="${k}" aria-label="${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}, day options"><span>${DOW[d.getDay()].toUpperCase()}${CS.off[k]?' · OFF':''}${isLongDay(k)?' · LONG DAY':''}</span><b>${d.getDate()}</b>${isLongDay(k)?'<i class="dh-s">starts 03:00</i>':''}</button>`}).join('');
   let g='<div class="gut">'+(D0%60?`<div style="height:${(60-D0%60)/60*HH}px"></div>`:'');for(let h=Math.ceil(D0/60);h<D1/60;h++)g+=`<div>${p2(h%24)}:00</div>`;g+='</div>';
@@ -2468,7 +2471,7 @@ function longLine(p){const f=longFrame(p);return '18-hour day. Wake '+f.wake+' �
 function longHtml(p){const f=longFrame(p);return '<b>18-hour day</b><br>Wake '+f.wake+' · '+f.h+'\u00a0h of study · sleep '+f.off+'<br><small class="lg-nt">Meals, workout and breaks are not counted.</small>'}
 function longDayP(k){const day=(CS.days[k]||[]).filter(x=>(x.kind==='class'||x.kind==='study'||x.kind==='paper')&&!x.user);if(!day.length)return null;return {studyH:day.reduce((a,x)=>a+x.e-x.s,0)/60,end:Math.max(...day.map(x=>x.e))}}
 function longSection(k){const c=longCheck(k);
-  if(c.fixed){const q=longDayP(k);return '<p class="cp-p">'+(q?longHtml(q):'<b>18-hour day</b><br>Wake 03:00')+'</p><p class="cp-p">Fixed 18-hour day: every Monday. The night before ends at 21:00. It cannot be switched back to a normal day (a day off still removes it), and you can add one extra 18-hour day a week on another day.</p>'}
+  if(c.fixed){const q=longDayP(k);return '<p class="cp-p">'+(q?longHtml(q):'<b>18-hour day</b><br>Wake 03:00')+'</p><p class="cp-p">Fixed 18-hour day: every Monday, except in buffer weeks and in July. The night before ends at 21:00. It cannot be switched back to a normal day (a day off still removes it), and you can add one extra 18-hour day a week on another day.</p>'}
   if(c.on){const q=longDayP(k);return '<p class="cp-p">'+(q?longHtml(q):'<b>18-hour day</b><br>Wake 03:00')+'</p><p class="cp-p">The night before ends at 21:00.</p>'+(k>planKey()?'<div class="cp-btns"><button data-a="longoff">Back to a normal day</button></div>':'<p class="cp-hint">It has started, so it cannot be changed back.</p>')}
   const pv=c.ok?longPreview(k):null,cost=c.ok?longCost(k,pv):'';
   return (pv&&pv.ok?'<p class="cp-p">'+longHtml(pv)+'</p><p class="cp-p">Later classes move up to this day. The night before ends at 21:00.</p>':c.ok?'<p class="cp-p">Monday is the fixed 18-hour day. You can add one extra 18-hour day a week, not next to Monday: up at 03:00, later classes pulled forward, bed at 21:00 the night before.</p>':'')+(c.ok?'<p class="cp-cost" id="lgCost">'+cost+'</p>':'')+'<div class="cp-btns lg-b'+(c.ok?'':' lg-off')+'"><button data-a="long"'+(c.ok?'':' disabled aria-disabled="true" aria-describedby="lgWhy" title="'+esc(c.why)+'"')+'>Make this an 18-hour day</button>'+(c.ok?'':'<span class="cp-why" id="lgWhy">'+esc(c.why)+'</span>')+'</div>'}
@@ -2477,7 +2480,7 @@ let LGL='';
 /* which subject finishes later, and why: the other subject's classes were pulled forward first (turn order) */
 function longCause(p){const dd=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5),dc=p.f0.chem&&p.f1.chem?dd(p.f0.chem,p.f1.chem):0,dp=p.f0.phy&&p.f1.phy?dd(p.f0.phy,p.f1.phy):0,pl=n=>n+'\u00a0day'+(n>1?'s':'');
   if(dc>0&&dp<0)return 'Chemistry finishes '+pl(dc)+' later: the extra hours go to Physics classes first (turn order).';if(dp>0&&dc<0)return 'Physics finishes '+pl(dp)+' later: the extra hours go to Chemistry classes first (turn order).';return ''}
-function longCost(k,p0){try{const p=p0||longPreview(k);if(!p.ok||!p.f1)return 'See the cost before you confirm.';const dd=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5),w=(sj,nm)=>{const x=p.f0[sj]&&p.f1[sj]?dd(p.f0[sj],p.f1[sj]):0;return nm+(x>0?' finishes '+x+'\u00a0day'+(x>1?'s':'')+' later':x<0?' finishes '+(-x)+'\u00a0day'+(x<-1?'s':'')+' earlier':': no change')};const dc=p.f0.chem&&p.f1.chem?dd(p.f0.chem,p.f1.chem):0;const why=longCause(p);return esc(w('chem','Chemistry')+', '+w('phy','Physics')+'.')}catch(e){return 'See the cost before you confirm.'}}
+function longCost(k,p0){try{const p=p0||longPreview(k);if(!p.ok||!p.f1)return 'See the cost before you confirm.';const dd=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5),w=(sj,nm)=>{const x=p.f0[sj]&&p.f1[sj]?dd(p.f0[sj],p.f1[sj]):0;return nm+(x>0?' finishes '+x+'\u00a0day'+(x>1?'s':'')+' later':x<0?' finishes '+(-x)+'\u00a0day'+(x<-1?'s':'')+' earlier':': no change')};const dc=p.f0.chem&&p.f1.chem?dd(p.f0.chem,p.f1.chem):0;const dp=p.f0.phy&&p.f1.phy?dd(p.f0.phy,p.f1.phy):0,why=longCause(p)||(dc>0||dp>0?'Physics and Chemistry classes take turns in the plan, so a changed day can pull one subject forward and push the other back.':'');return esc(w('chem','Chemistry')+', '+w('phy','Physics')+'.')+(why&&(dc>0||dp>0)?'<br><small class="lg-nt">'+esc(why)+'</small>':'')}catch(e){return 'See the cost before you confirm.'}}
 const finBy=sj=>{let e='';for(const k in CS.days)if(k>e&&CS.days[k].some(x=>x.kind==='class'&&x.subj===sj&&!x.done))e=k;return e};
 /* what would happen: build it on a copy of the plan, read the result, put the plan back */
 function longPreview(k){const snap=JSON.stringify(CS),f0={phy:finBy('phy'),chem:finBy('chem')},loc={},nb=dkey(addDays(dOf(k),-1));
@@ -2675,20 +2678,20 @@ function weekStats(mon,end){
 function renderWeekly(){
   const t=new Date(today0),mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));const cl=mon<START;if(cl)mon.setTime(+START);const tk=dkey(t),mk=dkey(mon);
   const lm=new Date(mon);lm.setDate(mon.getDate()-7);const le=new Date(mon);le.setDate(mon.getDate()-1);
-  const W=weekStats(mon,tk),L=cl?weekStats(mon,dkey(le)):weekStats(lm,dkey(le));
+  const W=weekStats(mon,tk),L=cl?weekStats(mon,dkey(le)):weekStats(lm,dkey(addD(t,-7)));/* the same days of last week, not the whole week */
   const pct=W.plan?Math.round(W.done/W.plan*100):0,lpct=L.plan?Math.round(L.done/L.plan*100):null;
-  const diff=lpct==null?'':(pct>=lpct?`<span class="up">▲ ${pct-lpct}% vs last week</span>`:`<span class="dn">▼ ${lpct-pct}% vs last week</span>`);
+  const diff=lpct==null?'':(pct>=lpct?`<span class="up">▲ ${pct-lpct}% vs the same days last week</span>`:`<span class="dn">▼ ${lpct-pct}% vs the same days last week</span>`);
   let owe=0,od=null;for(const k in CS.days)for(const e of CS.days[k])if(e.cu&&!e.done){owe+=(e.e-e.s)/60;const d=e.cu.due||k;if(!od||d<od)od=d}
   const recAvg=W.rec.length?(W.rec.reduce((a,b)=>a+b,0)/W.rec.length).toFixed(1):'–';
   const marks=PP.log.filter(x=>x.t&&x.t>=mk&&x.t<=tk);
   const mbNew=MB.filter(m=>m.at>=mk&&m.at<=tk).length,mbDueN=mbDueNow().length,mbMast=MB.filter(m=>m.ok).length;
   const h1=x=>{const m=Math.round(x*60);return `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};/* hours as h:mm, the same as Home, Focus and Calendar (26 Nov 2026) */
-  $('#wrSub').textContent=`${fmtD(mk)} to ${fmtD(tk)}${t.getDay()===0?' · full week':' · so far'}`;
+  $('#wrSub').textContent=mk===tk?`${fmtD(mk)}, so far`:`${fmtD(mk)} to ${fmtD(tk)}${t.getDay()===0?(cl?' · first week':' · full week'):' · so far'}`;
   $('#wrBox').innerHTML=`<div class="wr-g">
     <div class="wr-t"><small>Study hours done / planned up to today</small><b>${h1(W.done)} / ${h1(W.plan)} h</b><span>${pct}% done ${diff}</span><div class="wr-bar"><i style="width:${Math.min(100,pct)}%"></i></div>
       <div class="wr-s">${['phy','chem','maths'].map(s=>`<div style="color:var(--${s})">${s==='maths'?'Maths':SUBJ[s]}<b>${h1(W.byS[s][1])} / ${h1(W.byS[s][0])} h</b></div>`).join('')}</div></div>
     <div class="wr-t"><small>Catch-up owed</small><b>${h1(owe)} h</b><span>${owe?`earliest due ${fmtD(od)}`:'Nothing owed. Clean week.'}</span></div>
-    <div class="wr-t"><small>Focus timer</small><b>${h1(W.focus/60)} h</b><span>${L.focus?`last week ${h1(L.focus/60)} h`:'counted from the Focus page'}</span></div>
+    <div class="wr-t"><small>Focus timer</small><b>${h1(W.focus/60)} h</b><span>${L.focus?`${cl?'last week':'same days last week'} ${h1(L.focus/60)} h`:'counted from the Focus page'}</span></div>
     <div class="wr-t"><small>Morning recall (1–5)</small><b>${recAvg}</b><span>${W.rec.length?`${W.rec.length} rating${W.rec.length>1?'s':''}${recAvg<=2.5?' · redo low ones from a blank page':''}`:'rate it after each morning consolidation block'}</span></div>
     <div class="wr-t"><small>Marks logged</small><b>${marks.length}</b><span>${marks.length?marks.map(x=>`${x.s==='maths'?'Maths':SUBJ[x.s]} ${x.y}: ${x.v}%`).join(' · '):'no paper marks this week'}</span></div>
     <div class="wr-t"><small>Mistake bank</small><b>${mbDueN} due</b><span>${mbNew} new this week · ${mbMast} mastered</span></div></div>`;
@@ -3299,7 +3302,9 @@ function missTry(){if(/\bpage-/.test(document.body.className)||document.querySel
 {let mk='';setTimeout(()=>{mk=planKey();if(!missTry()){let n=0;const iv=setInterval(()=>{if(missTry()||++n>200)clearInterval(iv)},3000)}},4800);
   setInterval(()=>{if(mk&&planKey()!==mk){mk=planKey();missTry()}},60000)}
 /* v22: the page holds 'today' from when it loaded. When the plan day changes (01:00) with the app open, reload once, unless a Focus or Pomodoro timer runs or a dialog is open (tried again a minute later). All data is in localStorage, so nothing is lost. */
-setInterval(()=>{try{if(planKey()!==todayKey&&!fRun&&!ptRun&&!document.querySelector('#v13chk,#missQ,#longQ,#calPop.show,.sh-ov,.sx-ov'))location.reload()}catch(e){}},60000);/* asked again when the day changes with the app open */
+setInterval(()=>{try{if(planKey()===todayKey)return;/* held back (and tried again a minute later) while he is typing, a form or dialog is open, a Focus/Pomodoro timer runs, full-screen Focus is open or he is on the Workout page */
+  const ae=document.activeElement,typing=ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable),dirty=Array.prototype.some.call(document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea'),e=>e.offsetParent&&e.value&&e.defaultValue!==e.value);
+  if(typing||dirty||fRun||ptRun||document.body.classList.contains('page-wo')||document.querySelector('#sxFs.on,#v13chk,#missQ,#longQ,#lightQ,#awQ,#rstQ,#calPop.show,.sh-ov,.sx-ov,.sx-pop'))return;location.reload()}catch(e){}},60000);
 /* ---------- Reset plan (9 Dec 2026): rebuild the whole plan from a chosen date, with options and a live preview ----------
    Same scheduler as every other rebuild (rebuildOrder with {from,fresh}); the preview runs on a deep copy and never touches CS.
    Start fresh = nothing counts as learned: the build runs with START = the chosen date (restored afterwards unless "Make this date Day 1"
