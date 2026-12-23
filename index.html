@@ -961,7 +961,7 @@ html.shadow #awQ{--aw-acc:#eceeec}html.shadow #awQ .aw-k{color:var(--ink-2)}html
 .aw-l{margin:14px 0 0;padding:0 2px}.lb-card .aw-l,.lb .aw-l{padding:0 20px 16px}.aw-l h4{margin:0 0 8px;font-weight:500}.aw-l h4 small{color:#7f7972;font-weight:400;margin-left:6px}.aw-r{display:grid;grid-template-columns:90px 1fr;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px}.aw-r b{font-weight:500;color:#b4ada4}.aw-r ol{margin:0;padding-left:18px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1a1918">
-<link rel="stylesheet" href="system.css"></head>
+<link rel="stylesheet" href="system.css?v=80"></head>
 <body>
 <div class="bg"></div>
 
@@ -3190,6 +3190,8 @@ function v22Restart(){const old=CS,raw=localStorage.getItem(CKEY)||JSON.stringif
   const f1=lastFin(CS);
   for(const v of [13,14,15,16,17,18,19])try{const K='lockin-v'+v+'-check',R=JSON.parse(localStorage.getItem(K)||'null');if(R&&!R.seen){R.seen=true;localStorage.setItem(K,JSON.stringify(R))}}catch(e){}
   for(const K of ['lockin-v20-check','lockin-v21-check'])try{const R=JSON.parse(localStorage.getItem(K)||'null');if(R&&!R.seen){R.seen=true;localStorage.setItem(K,JSON.stringify(R))}}catch(e){}
+  /* today's Baku lines were written for the old plan ("Day 8. Today: ..."): drop only today's lines and message count; every older day stays */
+  try{const S0=JSON.parse(localStorage.getItem('lockin-system-v1')||'null'),tk0=planKey();if(S0){let ch=false;for(const f of ['radio','msg'])if(S0[f]&&S0[f][tk0]){delete S0[f][tk0];ch=true}if(ch)localStorage.setItem('lockin-system-v1',JSON.stringify(S0))}}catch(e){}
   try{localStorage.setItem('lockin-v22-check',JSON.stringify({t:Date.now(),old:nOld,f0,f1,d1,copy:ck,seen:false}))}catch(e){}
   return true}
 function v22Report(){let R;try{R=JSON.parse(localStorage.getItem('lockin-v22-check')||'null')}catch(e){}if(V22MEM&&!(R&&R.seen&&R.why===V22MEM.why)){R=(R&&R.why===V22MEM.why)?R:V22MEM}if(!R||R.seen||document.getElementById('v13chk'))return;
@@ -4332,7 +4334,7 @@ addEventListener('hashchange',()=>go(HASHP[location.hash]||'Home'));
 
 </script>
 
-<script src="system.js"></script>
+<script src="system.js?v=80"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
