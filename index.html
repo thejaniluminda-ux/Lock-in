@@ -1304,7 +1304,7 @@ paintSnd();
 sndBtn.addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('lockin-sound',soundOn?'on':'off')}catch(e){}paintSnd()});
 
 /* ---------- Toast ---------- */
-let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2400)}
+let toastT;function toast(t){if(window.__needReload&&document.getElementById('staleP')&&!/could not be ticked|not saved|Reload/i.test(String(t)))return;/* a refused window never shows a success message */const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2400)}
 
 /* ---------- Toolbar ---------- */
 const vgo=p=>{if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return go(p);const t=document.startViewTransition(()=>go(p));t.ready.catch(()=>{});t.finished.catch(()=>{});t.updateCallbackDone.catch(()=>{})};
@@ -1975,21 +1975,40 @@ let _sfw=0;function storageFull(){const n=Date.now();if(n-_sfw<8000)return;_sfw=
 /* v22 review r3 (E): once this window has seen a stored plan it has not loaded, it NEVER writes its own plan again until it has been reloaded (window.__needReload = "out of date").
    Every later save is merge-only: ticks and unticks made here are carried into the stored plan, nothing else is written, CS_RAW (the plan this window really loaded) never moves forward.
    Any other change made here is refused and the screen is put back; a bar stays on screen with a Reload button. */
-function staleBar(){window.__needReload=true;const mk=()=>{if(document.getElementById('staleBar'))return;const b=document.createElement('div');b.id='staleBar';b.setAttribute('role','alert');
-  b.innerHTML='<span>Lock In changed in another window. Reload before you make changes here.</span><button type="button" id="staleGo">Reload</button>';document.body.appendChild(b);
-  b.querySelector('#staleGo').addEventListener('click',()=>{try{if(reloadHeld()&&!confirm('Reloading ends a running or paused Focus timer and closes anything open in this window. Reload anyway?'))return}catch(e){}location.reload()})};
+/* v22 review r4 (J): an out-of-date window reloads at once. If the reload has to wait (a Focus, practice or paper timer running or paused, a form or dialog open), a blocking panel covers the page: nothing behind it can be clicked or
+   reached by keyboard, so no edit can start, no toast can lie and no side record is written. The timer itself stays usable (pause / resume) from the panel; the window reloads by itself once nothing is held any more. */
+function staleNow(){window.__needReload=true;if(reloadHeld()){stalePanel();return}if(!window.__rlT)window.__rlT=setTimeout(()=>{try{if(reloadHeld())stalePanel();else location.reload()}catch(e){location.reload()}},500)}
+function stalePanel(){if(document.getElementById('staleP'))return;
+  const mk=()=>{if(document.getElementById('staleP'))return;const d=document.createElement('div');d.id='staleP';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','staleH');
+    d.innerHTML='<div class="sp-card" tabindex="-1"><h2 id="staleH">Lock In changed in another window.</h2><p>Reload to continue.</p><div class="sp-t" id="staleT" hidden></div><button type="button" id="staleGo" class="sp-go">Reload</button></div>';document.body.appendChild(d);
+    const go=d.querySelector('#staleGo'),tb=d.querySelector('#staleT');
+    const timers=()=>{const o=[];if(fRun||fLeft<fTotal-1)o.push({n:'Focus timer',run:fRun,left:fRun?Math.max(0,(fEnd-Date.now())/1000):fLeft,btn:'#fGo'});if(ptRun||(ptLeft>0&&ptLeft<ptTotal-1))o.push({n:'Paper timer',run:ptRun,left:ptRun?Math.max(0,(ptEnd-Date.now())/1000):ptLeft,btn:'#ptGo'});return o};
+    const fmt=x=>{x=Math.round(x);const h=Math.floor(x/3600),m=Math.floor(x%3600/60),q=x%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(q).padStart(2,'0')};
+    const draw=()=>{const T=timers();if(!T.length){tb.hidden=true;tb.innerHTML='';return}tb.hidden=false;if(tb.dataset.n!==String(T.length)||!tb.querySelector('button')){tb.dataset.n=String(T.length);tb.innerHTML=T.map((t,i)=>'<div class="sp-r"><span>'+t.n+'</span><b data-i="'+i+'"></b><button type="button" data-b="'+t.btn+'"></button></div>').join('')}
+      T.forEach((t,i)=>{tb.querySelector('b[data-i="'+i+'"]').textContent=fmt(t.left);tb.querySelectorAll('button')[i].textContent=t.run?'Pause':'Resume';tb.querySelectorAll('button')[i].dataset.b=t.btn})};
+    tb.addEventListener('click',e=>{const b=e.target.closest('button[data-b]');if(!b)return;const el=document.querySelector(b.dataset.b);if(el&&!el.disabled)el.click();setTimeout(draw,30)});
+    go.addEventListener('click',()=>{try{if(timers().length&&!confirm('Reloading ends the running or paused timer. Reload anyway?'))return}catch(e){}location.reload()});
+    draw();setInterval(()=>{draw();/* nothing held any more (the timer ended, the form behind was closed): reload by itself */try{const held=(()=>{d.style.display='none';const h=reloadHeld();d.style.display='';return h})();if(!held)location.reload()}catch(e){}},700);
+    /* keyboard: nothing outside the panel can be reached */
+    const inP=t=>t&&t.nodeType===1&&d.contains(t);
+    document.addEventListener('keydown',e=>{if(inP(e.target))return;e.preventDefault();e.stopPropagation();go.focus()},true);
+    document.addEventListener('focusin',e=>{if(!inP(e.target))go.focus()},true);
+    try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}go.focus()};
   if(document.body)mk();else document.addEventListener('DOMContentLoaded',mk)}
-function staleSave(cur){staleBar();let St=null,Bs=null;try{St=JSON.parse(cur);Bs=JSON.parse(CS_RAW)}catch(e){}
+function staleBar(){staleNow()}
+function staleSave(cur){staleNow();let St=null,Bs=null;try{St=JSON.parse(cur);Bs=JSON.parse(CS_RAW)}catch(e){}
   if(!(St&&St.v===PLAN_V&&St.days&&Bs&&Bs.days)){return false}
   const was={},diff={};let carried=0,lost=0;for(const k in Bs.days)for(const e of Bs.days[k])if(e.id)was[e.id]=!!e.done;
-  const car=window.__carried||(window.__carried={});for(const k in CS.days)for(const e of CS.days[k]){if(!e.id||!(e.id in was))continue;const now=!!e.done;if(now!==was[e.id])diff[e.id]=now;const known=(e.id in car)?car[e.id]:was[e.id];if(now===known)continue;/* a tick or an untick made here since the last merge (an untick after a carried tick included) */const x=(St.days[k]||[]).find(y=>y.id===e.id);if(!x){lost++;continue}car[e.id]=now;if(!!x.done!==now){x.done=now;carried++}}
+  const car=window.__carried||(window.__carried={});for(const k in CS.days)for(const e of CS.days[k]){if(!e.id||!(e.id in was))continue;const now=!!e.done;if(now!==was[e.id])diff[e.id]=now;const known=(e.id in car)?car[e.id]:was[e.id];if(now===known)continue;/* a tick or an untick made here since the last merge (an untick after a carried tick included) */const b0=(Bs.days[k]||[]).find(y=>y.id===e.id)||e;/* block ids are positions in the day and change when the plan is rebuilt: a tick is carried only to the same block (id, title, kind, start), else to the one block that day with the same class id and title, else not at all */
+      const same=y=>y.id===e.id&&y.title===b0.title&&y.kind===b0.kind&&y.s===b0.s;let x=(St.days[k]||[]).find(same);if(!x&&b0.iid){const c=(St.days[k]||[]).filter(y=>y.iid&&y.iid===b0.iid&&y.title===b0.title);if(c.length===1)x=c[0]}
+      if(!x){lost++;continue}car[e.id]=now;if(!!x.done!==now){x.done=now;carried++}}
   if(carried){try{localStorage.setItem(CKEY,JSON.stringify(St))}catch(e){storageFull();return false}}
   const ND=(k,v)=>k==='done'?undefined:v,other=JSON.stringify(CS,ND)!==JSON.stringify(Bs,ND);
   if(other){/* this window is out of date and the change is not a tick: refuse it, put the screen back (the plan as this window loaded it, plus its own ticks) */
     for(const k in Bs.days)for(const e of Bs.days[k])if(e.id&&(e.id in diff))e.done=diff[e.id];CS=Bs;
     try{toast('That change was not saved. Reload this window first.')}catch(e){}
     setTimeout(()=>{try{const a=document.querySelector('[data-go][aria-current]');go(a?a.dataset.go:'Home')}catch(e){}},0);return false}
-  if(lost){try{toast(lost+' tick'+(lost>1?'s':'')+' could not be carried over because that block changed in the other window.')}catch(e){}}
+  if(lost){try{toast('Your Focus time is saved, but '+(lost>1?lost+' blocks':'the block')+' could not be ticked. Tick '+(lost>1?'them':'it')+' after the reload.')}catch(e){}}
   return true}
 const saveCS=()=>{window.CSN=(window.CSN||0)+1;/* plan save count: Shadow's graph cache key */
   try{const cur=localStorage.getItem(CKEY);
@@ -2001,9 +2020,9 @@ function reloadHeld(){/* true while a reload would cost him something: typing, a
 
 /* v22: another Lock In window still running an older build can write its old plan over this one. Put the v22 plan back and say so */
 window.addEventListener('storage',e=>{try{if(e.key!==CKEY||!e.newValue||!CS||CS.v!==PLAN_V||UPG_FAIL)return;const n=JSON.parse(e.newValue);
-  if(n&&typeof n.v==='number'&&n.v>=PLAN_V&&e.newValue!==CS_RAW){staleBar();setTimeout(()=>{try{if(!reloadHeld())location.reload()}catch(x){}},800);return}/* a newer or equal plan from another window (a restored backup, new ticks): show it, never write ours over it */
+  if(n&&typeof n.v==='number'&&n.v>=PLAN_V&&e.newValue!==CS_RAW){staleNow();return}/* a newer or equal plan from another window (a restored backup, new ticks): show it, never write ours over it */
   if(n&&typeof n.v==='number'&&n.v<PLAN_V){/* an older plan appeared: a backup restored in another window (it reloads and upgrades it within seconds) or a window still running an older build. Wait, then look again: a v22 plan by then = reload to it, never write over it; still old = an old window, put ours back */
-    setTimeout(()=>{try{const c2=localStorage.getItem(CKEY),m=JSON.parse(c2||'null');if(m&&typeof m.v==='number'&&m.v>=PLAN_V){if(c2!==CS_RAW){staleBar();if(!reloadHeld())location.reload()}return}
+    setTimeout(()=>{try{const c2=localStorage.getItem(CKEY),m=JSON.parse(c2||'null');if(m&&typeof m.v==='number'&&m.v>=PLAN_V){if(c2!==CS_RAW)staleNow();return}
       if(window.__needReload)return;const t=JSON.stringify(CS);localStorage.setItem(CKEY,t);CS_RAW=t;toast('Another Lock In window is running an older version and tried to save over your new plan. The new plan was put back. Close the other Lock In window.')}catch(x){}},2500)}}catch(x){}});
 
 /* ---------- Date + countdown ---------- */
