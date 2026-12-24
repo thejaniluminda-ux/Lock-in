@@ -1304,7 +1304,7 @@ paintSnd();
 sndBtn.addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('lockin-sound',soundOn?'on':'off')}catch(e){}paintSnd()});
 
 /* ---------- Toast ---------- */
-let toastT;function toast(t){if(window.__needReload&&document.getElementById('staleP')&&!/could not be ticked|not saved|Reload/i.test(String(t)))return;/* a refused window never shows a success message */const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2400)}
+let toastT;function toast(t){if(window.__needReload&&document.getElementById('staleP')&&!/could not be ticked|not saved|Reload/i.test(String(t)))return;/* a refused window never shows a success message */if(window.__needReload&&/could not be ticked|not saved/i.test(String(t))){staleMsg(String(t));return}const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2400)}
 
 /* ---------- Toolbar ---------- */
 const vgo=p=>{if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return go(p);const t=document.startViewTransition(()=>go(p));t.ready.catch(()=>{});t.finished.catch(()=>{});t.updateCallbackDone.catch(()=>{})};
@@ -1977,23 +1977,26 @@ let _sfw=0;function storageFull(){const n=Date.now();if(n-_sfw<8000)return;_sfw=
    Any other change made here is refused and the screen is put back; a bar stays on screen with a Reload button. */
 /* v22 review r4 (J): an out-of-date window reloads at once. If the reload has to wait (a Focus, practice or paper timer running or paused, a form or dialog open), a blocking panel covers the page: nothing behind it can be clicked or
    reached by keyboard, so no edit can start, no toast can lie and no side record is written. The timer itself stays usable (pause / resume) from the panel; the window reloads by itself once nothing is held any more. */
-function staleNow(){window.__needReload=true;if(reloadHeld()){stalePanel();return}if(!window.__rlT)window.__rlT=setTimeout(()=>{try{if(reloadHeld())stalePanel();else location.reload()}catch(e){location.reload()}},500)}
+function staleNow(){window.__needReload=true;if(reloadHeld()){stalePanel();return}if(!window.__rlT)window.__rlT=setTimeout(()=>{try{if(reloadHeld()||Date.now()<(window.__msgHold||0))stalePanel();else location.reload()}catch(e){location.reload()}},500)}
+/* a refused-save message is shown inside the panel and the automatic reload waits until it has been up for 5 s */
+function staleMsg(t){window.__msgHold=Date.now()+5000;stalePanel();const m=document.getElementById('staleMsg');if(m){m.textContent=t;m.hidden=false}else setTimeout(()=>staleMsg(t),60)}
 function stalePanel(){if(document.getElementById('staleP'))return;
   const mk=()=>{if(document.getElementById('staleP'))return;const d=document.createElement('div');d.id='staleP';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','staleH');
-    d.innerHTML='<div class="sp-card" tabindex="-1"><h2 id="staleH">Lock In changed in another window.</h2><p>Reload to continue.</p><div class="sp-t" id="staleT" hidden></div><button type="button" id="staleGo" class="sp-go">Reload</button></div>';document.body.appendChild(d);
+    d.innerHTML='<div class="sp-card" tabindex="-1"><h2 id="staleH">Lock In changed in another window.</h2><p>Reload to continue.</p><p class="sp-m" id="staleMsg" role="status" hidden></p><div class="sp-t" id="staleT" hidden></div><button type="button" id="staleGo" class="sp-go">Reload</button></div>';document.body.appendChild(d);
     const go=d.querySelector('#staleGo'),tb=d.querySelector('#staleT');
     const timers=()=>{const o=[];if(fRun||fLeft<fTotal-1)o.push({n:'Focus timer',run:fRun,left:fRun?Math.max(0,(fEnd-Date.now())/1000):fLeft,btn:'#fGo'});if(ptRun||(ptLeft>0&&ptLeft<ptTotal-1))o.push({n:'Paper timer',run:ptRun,left:ptRun?Math.max(0,(ptEnd-Date.now())/1000):ptLeft,btn:'#ptGo'});try{if(MM&&document.getElementById('mmock').classList.contains('show'))o.push(MM.done?{n:'Mini-mock results',left:-1,btn:'[data-mmc]',lbl:'Close'}:{n:'Mini-mock',left:mmLeft(),btn:'[data-mmf]',lbl:'Finish'})}catch(e){}return o};
     const fmt=x=>{x=Math.round(x);const h=Math.floor(x/3600),m=Math.floor(x%3600/60),q=x%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(q).padStart(2,'0')};
     const draw=()=>{const T=timers();if(!T.length){tb.hidden=true;tb.innerHTML='';return}tb.hidden=false;if(tb.dataset.n!==String(T.length)||!tb.querySelector('button')){tb.dataset.n=String(T.length);tb.innerHTML=T.map((t,i)=>'<div class="sp-r"><span>'+t.n+'</span><b data-i="'+i+'"></b><button type="button" data-b="'+t.btn+'"></button></div>').join('')}
       T.forEach((t,i)=>{tb.querySelector('b[data-i="'+i+'"]').textContent=t.left<0?'':fmt(t.left);tb.querySelectorAll('button')[i].textContent=t.lbl||(t.run?'Pause':'Resume');tb.querySelectorAll('button')[i].dataset.b=t.btn})};
     tb.addEventListener('click',e=>{const b=e.target.closest('button[data-b]');if(!b)return;const el=document.querySelector(b.dataset.b);if(el&&!el.disabled)el.click();setTimeout(draw,30)});
-    go.addEventListener('click',()=>{try{if(timers().length&&!confirm('Reloading ends the running or paused timer or mini-mock, and marked answers are lost. Reload anyway?'))return}catch(e){}location.reload()});
-    draw();setInterval(()=>{draw();/* nothing held any more (the timer ended, the form behind was closed): reload by itself */try{const held=(()=>{d.style.display='none';const h=reloadHeld();d.style.display='';return h})();if(!held)location.reload()}catch(e){}},700);
+    const heldNow=()=>{d.style.display='none';const h=reloadHeld();d.style.display='';return h};
+    go.addEventListener('click',()=>{try{if((timers().length||heldNow())&&!confirm('Reloading loses what is open or typed here (a timer, mini-mock answers, typed text). Reload anyway?'))return}catch(e){}location.reload()});
+    draw();setInterval(()=>{draw();/* nothing held any more (the timer ended, the form behind was closed): reload by itself */try{if(!heldNow()&&Date.now()>=(window.__msgHold||0))location.reload()}catch(e){}},700);
     /* keyboard: nothing outside the panel can be reached */
     const inP=t=>t&&t.nodeType===1&&d.contains(t);
-    document.addEventListener('keydown',e=>{if(inP(e.target))return;e.preventDefault();e.stopPropagation();go.focus()},true);
-    document.addEventListener('focusin',e=>{if(!inP(e.target))go.focus()},true);
-    try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}go.focus()};
+    const card=d.querySelector('.sp-card');document.addEventListener('keydown',e=>{if(inP(e.target))return;e.preventDefault();e.stopPropagation();card.focus()},true);
+    document.addEventListener('focusin',e=>{if(!inP(e.target))card.focus()},true);
+    try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}card.focus()};
   if(document.body)mk();else document.addEventListener('DOMContentLoaded',mk)}
 function staleBar(){staleNow()}
 function staleSave(cur){staleNow();let St=null,Bs=null;try{St=JSON.parse(cur);Bs=JSON.parse(CS_RAW)}catch(e){}
@@ -3865,7 +3868,7 @@ function cfOpen(u){return CF.filter(x=>x.u===u&&!x.ok).length}
    In Shadow mode, up to 4 full sets a day earn 15 XP each (system.js ledger). */
 const AWKEY='lockin-aw-v1';
 function awBlock(){const m=planMin();return (CS.days[planKey()]||[]).find(e=>e.kind==='class'&&!e.fixed&&m>=e.s&&m<=e.e+5)}
-function awOpen(n,done){const b=awBlock();if(!b||document.getElementById('awQ'))return false;
+function awOpen(n,done){if(window.__needReload)return false;/* out-of-date window: no box in front of the panel, the break just starts */const b=awBlock();if(!b||document.getElementById('awQ'))return false;
   const A=lsGet(AWKEY,{}),k=planKey(),today=(A[k]||[]).filter(x=>x.pts.filter(p=>p.trim()).length>=3).length,sh=document.documentElement.classList.contains('shadow');
   const d=document.createElement('div');d.id='awQ';d.setAttribute('role','dialog');d.setAttribute('aria-label','Write 3 points from memory');
   const sj={phy:'Physics',chem:'Chemistry',maths:'Maths'}[b.subj]||'';

@@ -906,3 +906,5 @@ html.shadow #shx .sx-tx{justify-content:flex-end}html.shadow #shx .sx-tx div:las
 
 /* v22 K: soft fade above the button when the popup text scrolls */
 #calPop.scr .cp-btns.lg-b{box-shadow:0 -14px 14px -2px rgb(34,32,30)}
+
+#staleP .sp-m{margin:0 0 14px;padding:8px 10px;border-radius:10px;background:#3a2c10;color:#f3e3c4}
