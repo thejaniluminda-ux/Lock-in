@@ -903,3 +903,6 @@ html.shadow #shx .sx-tx{justify-content:flex-end}html.shadow #shx .sx-tx div:las
 #staleP button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 /* v22 review r3 F: the 18-hour button stays on screen while the popup text scrolls (1366x768 and 1366x650) */
 #calPop .cp-btns.lg-b{position:sticky;bottom:-16px;margin:8px -16px -16px;padding:10px 16px 16px;background:rgb(34,32,30);border-top:1px solid rgba(255,255,255,.08);border-radius:0 0 20px 20px;z-index:2}
+
+/* v22 K: soft fade above the button when the popup text scrolls */
+#calPop.scr .cp-btns.lg-b{box-shadow:0 -14px 14px -2px rgb(34,32,30)}

@@ -2425,7 +2425,11 @@ function bringBack(k){if(!CS.off[k]||k<=planKey())return;snapAct('day back',k);
   undoToast(msg)}
 
 /* ---- popover: block editor ---- */
-function showPop(r){popRect=r;pop.style.maxHeight='';pop.classList.add('show');const bar=document.querySelector('#calPage .cbar'),bb=bar&&bar.offsetParent?bar.getBoundingClientRect():null,y0=bb&&bb.bottom>0?Math.round(bb.bottom)+8:10;/* v19: never cover the calendar title bar */if(pop.offsetHeight>innerHeight-y0-10)pop.style.maxHeight=(innerHeight-y0-10)+'px';const w=pop.offsetWidth,h=pop.offsetHeight;let x=r.right+10;if(x+w>innerWidth-10)x=r.left-w-10;if(x<10)x=Math.max(10,(innerWidth-w)/2);let y=Math.min(r.top,innerHeight-h-10);y=Math.max(y0,y);{/* opened from a day header: sit below the header row so every day name and date stays readable */const hb=cHead&&cHead.offsetParent?cHead.getBoundingClientRect().bottom:0;if(hb&&r.top<hb&&r.bottom<=hb+2){y=Math.max(y,Math.round(hb)+6);if(y+h>innerHeight-10)pop.style.maxHeight=Math.max(200,innerHeight-10-y)+'px'}}pop.style.left=x+'px';pop.style.top=y+'px'}
+function showPop(r){popRect=r;pop.style.maxHeight='';pop.classList.remove('scr');pop.classList.add('show');const bar=document.querySelector('#calPage .cbar'),bb=bar&&bar.offsetParent?bar.getBoundingClientRect():null,y0=bb&&bb.bottom>0?Math.round(bb.bottom)+8:10;/* v19: never cover the calendar title bar */
+  /* v22 (K): when the whole text does not fit below the title bar, move the popup up (to 12 px from the top edge); only scroll when it still does not fit */
+  let h=pop.offsetHeight;const tooTall=h>innerHeight-24;if(tooTall){pop.style.maxHeight=(innerHeight-24)+'px';h=pop.offsetHeight}
+  const w=pop.offsetWidth,ymax=innerHeight-12-h;let x=r.right+10;if(x+w>innerWidth-10)x=r.left-w-10;if(x<10)x=Math.max(10,(innerWidth-w)/2);let y=Math.min(r.top,ymax);y=Math.max(y0,y);{/* opened from a day header: sit below the header row so every day name and date stays readable */const hb=cHead&&cHead.offsetParent?cHead.getBoundingClientRect().bottom:0;if(hb&&r.top<hb&&r.bottom<=hb+2)y=Math.max(y,Math.round(hb)+6)}
+  if(y>ymax)y=Math.max(12,ymax);pop.style.left=x+'px';pop.style.top=y+'px';if(pop.scrollHeight>pop.clientHeight+1)pop.classList.add('scr')}
 function closePop(){if(pop)pop.classList.remove('show','ask');formEv=null;serPend=null}
 function openForm(ev,isNew,r){
   formEv=ev;formNew=isNew;fSubj=ev.subj||'phy';pop.classList.remove('ask');
